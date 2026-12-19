@@ -1451,3 +1451,5 @@
 "Too Many Windows" = "Pārāk daudz logu";
 "You can have up to %lu windows. Close one to open another." = "Var būt atvērti līdz %lu logiem. Aizveriet vienu, lai atvērtu citu.";
 "Windows with unsaved changes stay open." = "Logi ar nesaglabātām izmaiņām paliek atvērti.";
+"Restore Windows" = "Atjaunot logus";
+"Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "Atjaunot logus: visi atvērtie logi atgriežas, kad WQ Files tiek palaists atkal. Ja izslēgts, atgriežas tikai priekšējais logs un tikai ar ieslēgtu “Atkārtoti atvērt pēdējo mapi”.";

@@ -1447,3 +1447,5 @@
 "Too Many Windows" = "Zu viele Fenster";
 "You can have up to %lu windows. Close one to open another." = "Du kannst bis zu %lu Fenster öffnen. Schließe eines, um ein weiteres zu öffnen.";
 "Windows with unsaved changes stay open." = "Fenster mit ungesicherten Änderungen bleiben offen.";
+"Restore Windows" = "Fenster wiederherstellen";
+"Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "Fenster wiederherstellen: Alle offenen Fenster kommen zurück, wenn WQ Files wieder startet. Wenn aus, nur das vordere Fenster, und nur mit „Letzten Ordner wieder öffnen“.";

@@ -1451,3 +1451,5 @@
 "Too Many Windows" = "Příliš mnoho oken";
 "You can have up to %lu windows. Close one to open another." = "Můžete mít nejvýše %lu oken. Jedno zavřete, abyste mohli otevřít další.";
 "Windows with unsaved changes stay open." = "Okna s neuloženými změnami zůstanou otevřená.";
+"Restore Windows" = "Obnovit okna";
+"Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "Obnovit okna: všechna otevřená okna se vrátí při dalším spuštění WQ Files. Když je vypnuto, vrátí se jen okno vpředu, a to jen se zapnutým „Znovu otevřít poslední složku“.";

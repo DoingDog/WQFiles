@@ -16,7 +16,9 @@ extern const NSUInteger WQWindowLimit;
 
 @interface WQWindowRecord : NSObject
 @property (nonatomic, readonly, copy) NSString *identifier;
-// The folder screens of the stack, oldest first; empty = the start screen.
+// The screens of the stack above the start screen, oldest first: folders
+// ({path, title, readOnly}) and tools ({screen: apps, clean or backups});
+// empty = the start screen.
 @property (nonatomic, copy) NSArray<NSDictionary *> *folders;
 @end
 
@@ -39,7 +41,7 @@ extern const NSUInteger WQWindowLimit;
 - (NSArray<WQWindowRecord *> *)recentlyUsed;
 @end
 
-// A folder entry as saved, or nil when it isn't one.
+// A folder or tool entry as saved, or nil when it is neither.
 NSDictionary *_Nullable WQWindowFolderEntry(id _Nullable entry);
 // The folders up to the first that no longer exists (its parent stays).
 NSArray<NSDictionary *> *WQWindowFoldersExisting(NSArray<NSDictionary *> *folders, BOOL (^exists)(NSString *path));

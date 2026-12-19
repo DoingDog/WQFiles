@@ -1451,3 +1451,5 @@
 "Too Many Windows" = "پنجره‌های بیش از حد";
 "You can have up to %lu windows. Close one to open another." = "حداکثر %lu پنجره می‌توانید داشته باشید. یکی را ببندید تا دیگری را باز کنید.";
 "Windows with unsaved changes stay open." = "پنجره‌هایی که تغییرات ذخیره‌نشده دارند باز می‌مانند.";
+"Restore Windows" = "بازیابی پنجره‌ها";
+"Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "بازیابی پنجره‌ها: همهٔ پنجره‌های باز هنگام اجرای دوبارهٔ WQ Files برمی‌گردند. وقتی خاموش است، فقط پنجرهٔ جلویی برمی‌گردد، آن هم فقط با «بازگشایی آخرین پوشه».";

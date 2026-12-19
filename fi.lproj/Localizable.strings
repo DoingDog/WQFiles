@@ -1451,3 +1451,5 @@
 "Too Many Windows" = "Liian monta ikkunaa";
 "You can have up to %lu windows. Close one to open another." = "Voit pitää auki enintään %lu ikkunaa. Sulje yksi avataksesi toisen.";
 "Windows with unsaved changes stay open." = "Ikkunat, joissa on tallentamattomia muutoksia, jäävät auki.";
+"Restore Windows" = "Palauta ikkunat";
+"Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "Palauta ikkunat: kaikki avoimet ikkunat palaavat, kun WQ Files käynnistyy uudelleen. Kun asetus on pois, palaa vain edessä oleva ikkuna, ja vain jos ”Avaa viimeisin kansio uudelleen” on päällä.";

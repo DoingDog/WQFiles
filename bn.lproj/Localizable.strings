@@ -1451,3 +1451,5 @@
 "Too Many Windows" = "অনেক বেশি উইন্ডো";
 "You can have up to %lu windows. Close one to open another." = "আপনি সর্বোচ্চ %luটি উইন্ডো রাখতে পারেন। আরেকটি খুলতে একটি বন্ধ করুন।";
 "Windows with unsaved changes stay open." = "সংরক্ষণ না করা পরিবর্তনসহ উইন্ডোগুলো খোলা থাকে।";
+"Restore Windows" = "উইন্ডো পুনরুদ্ধার";
+"Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "উইন্ডো পুনরুদ্ধার: WQ Files আবার চালু হলে সব খোলা উইন্ডো ফিরে আসে। বন্ধ থাকলে শুধু সামনের উইন্ডোটি ফিরে আসে, তাও কেবল \"সর্বশেষ ফোল্ডার আবার খুলুন\" চালু থাকলে।";

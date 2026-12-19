@@ -24,6 +24,9 @@ const NSUInteger WQWindowLimit = 12;
 NSDictionary *WQWindowFolderEntry(id entry)
 {
     if (![entry isKindOfClass:NSDictionary.class]) return nil;
+    // A tool opened in the window: Apps, Clean or Backups.
+    id screen = entry[@"screen"];
+    if (screen) return [@[@"apps", @"clean", @"backups"] containsObject:screen] ? @{ @"screen": screen } : nil;
     NSString *path = entry[@"path"];
     if (![path isKindOfClass:NSString.class] || ![path hasPrefix:@"/"]) return nil;
     NSString *title = [entry[@"title"] isKindOfClass:NSString.class] && [entry[@"title"] length] ? entry[@"title"]
@@ -35,7 +38,7 @@ NSArray<NSDictionary *> *WQWindowFoldersExisting(NSArray<NSDictionary *> *folder
 {
     NSMutableArray *kept = [NSMutableArray new];
     for (NSDictionary *folder in folders) {
-        if (!exists(folder[@"path"])) break;
+        if (!folder[@"screen"] && !exists(folder[@"path"])) break;   // a tool is always there
         [kept addObject:folder];
     }
     return kept;

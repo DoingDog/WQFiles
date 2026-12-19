@@ -1451,3 +1451,5 @@
 "Too Many Windows" = "Prea multe ferestre";
 "You can have up to %lu windows. Close one to open another." = "Puteți avea cel mult %lu ferestre. Închideți una pentru a deschide alta.";
 "Windows with unsaved changes stay open." = "Ferestrele cu modificări nesalvate rămân deschise.";
+"Restore Windows" = "Restaurează ferestrele";
+"Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "Restaurează ferestrele: toate ferestrele deschise revin când WQ Files pornește din nou. Când este dezactivat, revine doar fereastra din față și doar cu „Redeschide ultimul dosar”.";

@@ -1451,3 +1451,5 @@
 "Too Many Windows" = "Quá nhiều cửa sổ";
 "You can have up to %lu windows. Close one to open another." = "Bạn có thể mở tối đa %lu cửa sổ. Hãy đóng một cửa sổ để mở cửa sổ khác.";
 "Windows with unsaved changes stay open." = "Các cửa sổ có thay đổi chưa lưu vẫn được giữ mở.";
+"Restore Windows" = "Khôi phục cửa sổ";
+"Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "Khôi phục cửa sổ: tất cả cửa sổ đang mở sẽ trở lại khi WQ Files khởi động lại. Khi tắt, chỉ cửa sổ phía trước trở lại, và chỉ khi bật Mở lại Thư mục Cuối cùng.";

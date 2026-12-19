@@ -1451,3 +1451,5 @@
 "Too Many Windows" = "Túl sok ablak";
 "You can have up to %lu windows. Close one to open another." = "Legfeljebb %lu ablak lehet nyitva. Zárjon be egyet, hogy újat nyisson.";
 "Windows with unsaved changes stay open." = "A nem mentett módosításokat tartalmazó ablakok nyitva maradnak.";
+"Restore Windows" = "Ablakok visszaállítása";
+"Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "Ablakok visszaállítása: minden nyitott ablak visszatér, amikor a WQ Files újra elindul. Kikapcsolva csak az elöl lévő ablak tér vissza, és csak az „Utolsó mappa újbóli megnyitása” bekapcsolásával.";

@@ -1451,3 +1451,5 @@
 "Too Many Windows" = "윈도우가 너무 많음";
 "You can have up to %lu windows. Close one to open another." = "윈도우는 최대 %lu개까지 열 수 있습니다. 다른 윈도우를 열려면 하나를 닫으세요.";
 "Windows with unsaved changes stay open." = "저장하지 않은 변경 사항이 있는 윈도우는 열린 상태로 유지됩니다.";
+"Restore Windows" = "윈도우 복원";
+"Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "윈도우 복원: WQ Files를 다시 시작하면 열려 있던 모든 윈도우가 돌아옵니다. 끄면 맨 앞의 윈도우만, 그리고 '마지막 폴더 다시 열기'가 켜져 있을 때만 돌아옵니다.";

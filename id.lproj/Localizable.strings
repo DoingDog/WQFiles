@@ -1451,3 +1451,5 @@
 "Too Many Windows" = "Terlalu Banyak Jendela";
 "You can have up to %lu windows. Close one to open another." = "Anda dapat memiliki hingga %lu jendela. Tutup satu untuk membuka yang lain.";
 "Windows with unsaved changes stay open." = "Jendela dengan perubahan yang belum disimpan tetap terbuka.";
+"Restore Windows" = "Pulihkan Jendela";
+"Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "Pulihkan Jendela: semua jendela yang terbuka kembali saat WQ Files dibuka lagi. Jika nonaktif, hanya jendela di depan yang kembali, dan hanya dengan Buka Kembali Folder Terakhir.";

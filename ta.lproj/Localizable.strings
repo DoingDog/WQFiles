@@ -1451,3 +1451,5 @@
 "Too Many Windows" = "மிக அதிக சாளரங்கள்";
 "You can have up to %lu windows. Close one to open another." = "அதிகபட்சம் %lu சாளரங்கள் வைத்திருக்கலாம். மற்றொன்றைத் திறக்க ஒன்றை மூடவும்.";
 "Windows with unsaved changes stay open." = "சேமிக்காத மாற்றங்கள் உள்ள சாளரங்கள் திறந்தே இருக்கும்.";
+"Restore Windows" = "சாளரங்களை மீட்டமை";
+"Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "சாளரங்களை மீட்டமை: WQ Files மீண்டும் தொடங்கும்போது திறந்திருந்த எல்லாச் சாளரங்களும் திரும்ப வரும். அணைத்திருந்தால் முன்னால் உள்ள சாளரம் மட்டும், அதுவும் \"கடைசிக் கோப்புறையை மீண்டும் திற\" இயக்கத்தில் இருந்தால் மட்டுமே வரும்.";

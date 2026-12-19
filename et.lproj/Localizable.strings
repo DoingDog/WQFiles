@@ -1451,3 +1451,5 @@
 "Too Many Windows" = "Liiga palju aknaid";
 "You can have up to %lu windows. Close one to open another." = "Sul võib olla kuni %lu akent. Sulge üks, et teine avada.";
 "Windows with unsaved changes stay open." = "Salvestamata muudatustega aknad jäävad avatuks.";
+"Restore Windows" = "Taasta aknad";
+"Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "Taasta aknad: kõik avatud aknad tulevad tagasi, kui WQ Files uuesti käivitub. Kui see on väljas, tuleb tagasi ainult eesmine aken ja ainult siis, kui „Ava viimane kaust uuesti“ on sees.";

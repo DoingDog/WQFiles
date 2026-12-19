@@ -1447,3 +1447,5 @@
 "Too Many Windows" = "Per daug langų";
 "You can have up to %lu windows. Close one to open another." = "Galite turėti iki %lu langų. Uždarykite vieną, kad atidarytumėte kitą.";
 "Windows with unsaved changes stay open." = "Langai su neįrašytais pakeitimais lieka atidaryti.";
+"Restore Windows" = "Atkurti langus";
+"Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "Atkurti langus: visi atidaryti langai sugrįžta, kai WQ Files paleidžiama iš naujo. Kai išjungta, sugrįžta tik priekinis langas ir tik įjungus „Atidaryti paskutinį aplanką“.";

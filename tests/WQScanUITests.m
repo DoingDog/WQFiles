@@ -8,6 +8,7 @@
 #import "../WQAccess.h"
 #import "../WQDir.h"
 #import "../WQWindows.h"
+#import <objc/message.h>
 #include <sys/stat.h>
 
 UITabBarController *wq_windows_testing_tabs(BOOL atLaunch);
@@ -21,7 +22,7 @@ static void mark(NSString *name)
 }
 static void require(BOOL condition, NSString *name)
 {
-    if (!condition) { mark([@"FAIL-" stringByAppendingString:name]); abort(); }
+    if (!condition) { mark([@"FAIL-" stringByAppendingString:name]); exit(1); }   // no crash report
     NSLog(@"PASS: %@", name);
 }
 static NSDictionary *result(void)
@@ -214,12 +215,15 @@ static NSArray<NSString *> *folderTitles(UITabBarController *tabs)
         if ([vc isKindOfClass:WQDirViewController.class]) [titles addObject:vc.title ?: @""];
     return titles;
 }
-static UIBarButtonItem *windowsButton(UITabBarController *tabs)
+static UIBarButtonItem *windowsButtonOn(UIViewController *top)
 {
-    UIViewController *top = ((UINavigationController *)tabs.viewControllers.firstObject).topViewController;
     for (UIBarButtonItem *item in [top.navigationItem.leftBarButtonItems ?: @[] arrayByAddingObjectsFromArray:top.navigationItem.rightBarButtonItems ?: @[]])
         if ([item.accessibilityLabel isEqualToString:@"Windows"]) return item;
     return nil;
+}
+static UIBarButtonItem *windowsButton(UITabBarController *tabs)
+{
+    return windowsButtonOn(((UINavigationController *)tabs.viewControllers.firstObject).topViewController);
 }
 static UICollectionViewController *openSwitcher(UITabBarController *tabs)
 {
@@ -244,6 +248,7 @@ static UICollectionViewController *shownSwitcher(UITabBarController *tabs)
     NSString *b = [documents stringByAppendingPathComponent:@"WindowB"];
     if (!relaunch) {
         [NSUserDefaults.standardUserDefaults removeObjectForKey:WQWindowsDefaultsKey];
+        [NSUserDefaults.standardUserDefaults setBool:YES forKey:@"WQRestoreWindows"];   // Settings → Restore Windows
         for (NSString *dir in @[inner, b]) [NSFileManager.defaultManager createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
     }
     self.tabs = wq_windows_testing_tabs(relaunch);
@@ -266,7 +271,66 @@ static UICollectionViewController *shownSwitcher(UITabBarController *tabs)
                 WQWindowList *saved = savedWindows();
                 require(saved.windows.count == 2 && saved.current == 1 && [[saved.currentWindow.folders valueForKey:@"path"] isEqual:(@[a])],
                         @"relaunch-keeps-windows");
-                mark(@"windows-passed");
+                openSwitcher(tabs);
+                after(1.0, ^{
+                    // Home was last shown before the relaunch: its card still has its picture, in the card's shape.
+                    UICollectionViewController *switcher = shownSwitcher(tabs);
+                    UIImageView *preview = [[switcher.collectionView cellForItemAtIndexPath:[NSIndexPath indexPathForItem:0 inSection:0]] valueForKey:@"preview"];
+                    require(preview.image && preview.contentMode == UIViewContentModeScaleAspectFill, @"card-picture-survives-relaunch");
+                    require(fabs(preview.bounds.size.height - preview.bounds.size.width * 1.3) < 1.5 && preview.bounds.size.width > 50, @"card-shape");
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Warc-performSelector-leaks"
+                    [switcher performSelector:NSSelectorFromString(@"newWindow")];
+#pragma clang diagnostic pop
+                    after(1.2, ^{
+                        // + copies the window in front.
+                        WQWindowList *copied = savedWindows();
+                        require(copied.windows.count == 3 && copied.current == 2 && [[copied.currentWindow.folders valueForKey:@"path"] isEqual:(@[a])]
+                                && [folderTitles(tabs) isEqual:(@[@"WindowA"])], @"new-window-copies-front");
+                        openSwitcher(tabs);
+                        after(1.0, ^{
+                            UICollectionViewController *again = shownSwitcher(tabs);
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Warc-performSelector-leaks"
+                            [again performSelector:NSSelectorFromString(@"closeOthers")];
+#pragma clang diagnostic pop
+                            require(savedWindows().windows.count == 1, @"close-others");
+                            [again.collectionView layoutIfNeeded];   // the cards after the reload
+                            UICollectionViewCell *cell = [again.collectionView cellForItemAtIndexPath:[NSIndexPath indexPathForItem:0 inSection:0]];
+                            [(UIButton *)[cell valueForKey:@"closeButton"] sendActionsForControlEvents:UIControlEventTouchUpInside];
+                            after(1.2, ^{
+                                // The last one closed: a new window at Home, and the switcher is gone.
+                                require(!tabs.presentedViewController, @"closing-last-window-closes-switcher");
+                                require(savedWindows().windows.count == 1 && savedWindows().currentWindow.folders.count == 0, @"closing-last-window-leaves-new-one");
+                                require(folderTitles(tabs).count == 0, @"closing-last-window-shows-home");
+                                // Tools → Apps opens in the window, so what is opened from there stays with it.
+                                UINavigationController *window = tabs.viewControllers.firstObject;
+                                ((void (*)(id, SEL, NSInteger))objc_msgSend)(window.viewControllers.firstObject, NSSelectorFromString(@"openTab:"), 1);
+                                after(1.0, ^{
+                                    require(tabs.selectedIndex == 0 && [NSStringFromClass(window.topViewController.class) isEqualToString:@"WQAppsViewController"]
+                                            && windowsButtonOn(window.topViewController) != nil, @"tools-apps-opens-in-window");
+                                    require([savedWindows().currentWindow.folders isEqual:(@[@{ @"screen": @"apps" }])], @"apps-saved-with-window");
+                                    // + copies it, Apps included.
+                                    openSwitcher(tabs);
+                                    after(1.0, ^{
+                                        UICollectionViewController *switcher = shownSwitcher(tabs);
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Warc-performSelector-leaks"
+                                        [switcher performSelector:NSSelectorFromString(@"newWindow")];
+#pragma clang diagnostic pop
+                                        after(1.2, ^{
+                                            UINavigationController *copy = tabs.viewControllers.firstObject;
+                                            require(copy != window && savedWindows().windows.count == 2
+                                                    && [NSStringFromClass(copy.topViewController.class) isEqualToString:@"WQAppsViewController"]
+                                                    && [savedWindows().currentWindow.folders isEqual:(@[@{ @"screen": @"apps" }])], @"new-window-copies-apps");
+                                            mark(@"windows-passed");
+                                        });
+                                    });
+                                });
+                            });
+                        });
+                    });
+                });
             });
         });
         return;
@@ -308,7 +372,37 @@ static UICollectionViewController *shownSwitcher(UITabBarController *tabs)
                             [again.collectionView.delegate collectionView:again.collectionView didSelectItemAtIndexPath:[NSIndexPath indexPathForItem:1 inSection:0]];
                             after(1.2, ^{
                                 require(tabs.viewControllers.firstObject == windowA && savedWindows().current == 1, @"switch-back-keeps-stack");
-                                mark(@"windows-ready");
+                                // Tools → Apps on Home switches tabs: Windows is there too, on its start screen and above it.
+                                tabs.selectedIndex = 1;
+                                UINavigationController *appsNav = (UINavigationController *)tabs.selectedViewController;
+                                after(0.8, ^{
+                                    require(windowsButtonOn(appsNav.topViewController) != nil, @"windows-button-on-apps-tab");
+                                    [appsNav pushViewController:[[WQDirViewController alloc] initWithPath:b title:@"AppFolder"] animated:NO];
+                                    after(0.8, ^{
+                                        UIBarButtonItem *button = windowsButtonOn(appsNav.topViewController);
+                                        require(button != nil, @"windows-button-in-apps-folder");
+                                        [UIApplication.sharedApplication sendAction:button.action to:button.target from:button forEvent:nil];
+                                        after(1.0, ^{
+                                            UICollectionViewController *fromApps = shownSwitcher(tabs);
+                                            [fromApps.collectionView.delegate collectionView:fromApps.collectionView didSelectItemAtIndexPath:[NSIndexPath indexPathForItem:0 inSection:0]];
+                                            after(1.2, ^{
+                                                require(tabs.selectedIndex == 0 && tabs.viewControllers.firstObject == first && savedWindows().current == 0,
+                                                        @"switcher-from-apps-tab-goes-to-window");
+                                                [appsNav popToRootViewControllerAnimated:NO];
+                                                // Back to WindowA for the relaunch.
+                                                openSwitcher(tabs);
+                                                after(1.0, ^{
+                                                    UICollectionViewController *back = shownSwitcher(tabs);
+                                                    [back.collectionView.delegate collectionView:back.collectionView didSelectItemAtIndexPath:[NSIndexPath indexPathForItem:1 inSection:0]];
+                                                    after(1.2, ^{
+                                                        require(tabs.viewControllers.firstObject == windowA && savedWindows().current == 1, @"back-to-window-a");
+                                                        mark(@"windows-ready");
+                                                    });
+                                                });
+                                            });
+                                        });
+                                    });
+                                });
                             });
                         });
                     });

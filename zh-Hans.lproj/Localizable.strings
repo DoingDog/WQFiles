@@ -1451,3 +1451,5 @@
 "Too Many Windows" = "窗口过多";
 "You can have up to %lu windows. Close one to open another." = "最多可以打开 %lu 个窗口。关闭一个窗口后才能打开新窗口。";
 "Windows with unsaved changes stay open." = "有未保存更改的窗口会保持打开。";
+"Restore Windows" = "恢复窗口";
+"Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "恢复窗口：再次启动 WQ Files 时，所有打开的窗口都会回来。关闭时，只有最前面的窗口会回来，而且仅在开启“重新打开上次的文件夹”时。";

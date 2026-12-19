@@ -92,6 +92,23 @@ static void TestMissingFoldersCutTheStack(void)
     WQCheck(WQWindowFoldersExisting(folders, ^BOOL(NSString *__unused path) { return YES; }).count == 3);
 }
 
+// Apps, Clean and Backups opened in a window are kept with it; unknown
+// tools are dropped, and a tool never cuts the stack.
+static void TestToolScreens(void)
+{
+    WQCheck([WQWindowFolderEntry(@{ @"screen": @"apps" }) isEqual:(@{ @"screen": @"apps" })]);
+    WQCheck(WQWindowFolderEntry(@{ @"screen": @"clean", @"path": @"/x" })[@"path"] == nil);
+    WQCheck(WQWindowFolderEntry(@{ @"screen": @"terminal" }) == nil);
+    WQCheck(WQWindowFolderEntry(@{ @"screen": @5 }) == nil);
+    NSArray *stack = @[@{ @"screen": @"apps" }, folder(@"/c/app"), folder(@"/c/app/Library")];
+    WQWindowList *list = [[WQWindowList alloc] initWithSaved:nil];
+    [list addWindowWithFolders:stack];
+    WQWindowList *again = [[WQWindowList alloc] initWithSaved:list.savedForm];
+    WQCheck([again.currentWindow.folders isEqualToArray:stack]);
+    NSArray *kept = WQWindowFoldersExisting(stack, ^BOOL(NSString *path) { return ![path hasSuffix:@"Library"]; });
+    WQCheck(kept.count == 2 && [kept[0][@"screen"] isEqualToString:@"apps"]);
+}
+
 int main(void)
 {
     @autoreleasepool {
@@ -102,6 +119,7 @@ int main(void)
         TestNewWindowGoesNextToCurrent();
         TestClosing();
         TestMissingFoldersCutTheStack();
+        TestToolScreens();
         if (failures) { fprintf(stderr, "WQWindowsTests: %d failure(s)\n", failures); return 1; }
         printf("WQWindowsTests: passed\n");
     }

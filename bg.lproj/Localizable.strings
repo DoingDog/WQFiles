@@ -1451,3 +1451,5 @@
 "Too Many Windows" = "Твърде много прозорци";
 "You can have up to %lu windows. Close one to open another." = "Можете да имате до %lu прозореца. Затворете един, за да отворите друг.";
 "Windows with unsaved changes stay open." = "Прозорците с незапазени промени остават отворени.";
+"Restore Windows" = "Възстановяване на прозорците";
+"Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "Възстановяване на прозорците: всички отворени прозорци се връщат при следващото стартиране на WQ Files. Когато е изключено, се връща само предният прозорец и само при включено „Повторно отваряне на последната папка“.";

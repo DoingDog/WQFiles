@@ -1451,3 +1451,5 @@
 "Too Many Windows" = "Previše prozora";
 "You can have up to %lu windows. Close one to open another." = "Možete imati najviše %lu prozora. Zatvorite jedan da biste otvorili drugi.";
 "Windows with unsaved changes stay open." = "Prozori sa nesačuvanim izmenama ostaju otvoreni.";
+"Restore Windows" = "Vrati prozore";
+"Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "Vrati prozore: svi otvoreni prozori se vraćaju kada se WQ Files ponovo pokrene. Kada je isključeno, vraća se samo prednji prozor, i to samo uz „Ponovo otvori poslednju fasciklu“.";

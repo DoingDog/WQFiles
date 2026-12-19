@@ -1451,3 +1451,5 @@
 "Too Many Windows" = "For mange vinduer";
 "You can have up to %lu windows. Close one to open another." = "Du kan have op til %lu vinduer. Luk et for at åbne et andet.";
 "Windows with unsaved changes stay open." = "Vinduer med ændringer, der ikke er gemt, forbliver åbne.";
+"Restore Windows" = "Gendan vinduer";
+"Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "Gendan vinduer: alle åbne vinduer kommer tilbage, når WQ Files starter igen. Når det er slået fra, kommer kun det forreste vindue tilbage, og kun med “Åbn seneste mappe igen”.";
