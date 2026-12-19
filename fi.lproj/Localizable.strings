@@ -25,6 +25,7 @@
 "Backups" = "Varmuuskopiot";
 "Log" = "Loki";
 "Home" = "Koti";
+"Home (Apple’s app)" = "Koti";
 "Loading…" = "Ladataan…";
 "Open As" = "Avaa muodossa";
 "Plist Editor" = "Plist-muokkain";

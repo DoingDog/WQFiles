@@ -174,6 +174,9 @@ void wq_crash_install(NSString *dir, NSString *header, NSString *(^recentLog)(vo
         gPreviousExceptionHandler = NSGetUncaughtExceptionHandler();
         NSSetUncaughtExceptionHandler(wq_crash_exception);
         // Its own stack, so running out of stack can be reported as well.
+        // sigaltstack is per thread: this covers the main thread. A stack
+        // overflow on a queue's thread still ends the app, but leaves no
+        // report here (iOS's own crash log has it).
         static char alternate[64 * 1024];
         stack_t stack = { .ss_sp = alternate, .ss_size = sizeof(alternate), .ss_flags = 0 };
         sigaltstack(&stack, NULL);

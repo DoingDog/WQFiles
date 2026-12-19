@@ -1072,6 +1072,15 @@ static BOOL wq_backup_fd(NSString *path, int fd, NSString *unitStamp, NSString *
         return NO;
     }
     NSString *dest = [[root stringByAppendingPathComponent:stamp] stringByAppendingString:original];
+    // The copy sits deeper than the original (…/Backups/<stamp>/ in front).
+    // Past PATH_MAX it could still be made, folder by folder, but never
+    // opened again by its path: not restored, not listed, not removed. No
+    // backup means the change it was for is not made.
+    if (strlen(dest.fileSystemRepresentation) >= PATH_MAX) {
+        wq_log(@"backup: %@ -> its backup path would be too long", path);
+        if (errorText) *errorText = wq_errno(ENAMETOOLONG);
+        return NO;
+    }
     int parent = WQCreateDirectoriesNoLinks(dest.stringByDeletingLastPathComponent);
     if (parent < 0) {
         if (errorText) *errorText = wq_errno(errno);

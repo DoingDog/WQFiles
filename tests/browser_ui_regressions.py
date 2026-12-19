@@ -372,3 +372,17 @@ require(main, 'completion:^{ [defaults setObject:key forKey:@"WQHealthWarned"]; 
 require((ROOT / "WQWebServer.m").read_text(), "time(NULL) - ls.st_mtime > 3600", "leftovers of interrupted uploads are removed")
 
 print("December 19 third-pass checks, third batch: PASS")
+
+# Third pass, fourth batch: the items that were still open.
+apps = (ROOT / "WQApps.m").read_text()
+access = (ROOT / "WQAccess.m").read_text()
+require(access, "if (strlen(dest.fileSystemRepresentation) >= PATH_MAX) {", "no backup is made at a path that can't be opened again")
+require(apps, "wq_compare_backup_with_live(path, app.bundleID, app.container,\n            ^BOOL{ return stop.isCancelled; },", "a comparison can be stopped")
+if apps.count("[self showStop]") != 3:
+    raise AssertionError("Compare and both App Group lookups show Stop")
+require(apps, "wq_measure_tree(folder, stopMeasuring, &bytes)", "measuring an App Group can be stopped")
+require(apps, "return wq_has_usable_backup(a.backups);", "Backed Up lists apps with a backup that can be restored")
+require(apps, "BOOL hasBackup = wq_has_usable_backup(app.backups);", "an invalid backup doesn't mark the app as backed up")
+require((ROOT / "WQLaunchServices.m").read_text(), '@"com.apple.Home": @"Home (Apple’s app)"', "Apple's Home app has its own name, apart from the Home tab")
+
+print("December 19 third-pass checks, fourth batch: PASS")
