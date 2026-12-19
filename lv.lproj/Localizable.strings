@@ -670,7 +670,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · nav identifikatora";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · konteinera identitāte nav pieejama";
 "text" = "teksts";
-"Home.Button" = "Home.Button";
 "Please wait…" = "Lūdzu, uzgaidiet…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@ tiks pārrakstīts tajā pašā vietā. Pašreizējā versija vispirms tiek dublēta mapē Dublējumi.";
 "%@, %@" = "%@, %@";
@@ -1233,8 +1232,8 @@
 "Back Up App Group" = "Dublēt lietotņu grupu";
 "Back up ${bundleID}" = "Dublēt lietotnes datus: ${bundleID}";
 "Back up the App Group ${groupID}" = "Dublēt lietotņu grupu: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Dublē lietotņu grupas mapi un atgriež dublējumkopijas mapi. Dažas lietotnes lielāko daļu datu glabā grupā. Nepieciešams ieslēgt “Atļaut saīsnēm mainīt failus” WQ Files iestatījumos.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Dublē lietotnes Documents un Library un atgriež dublējumkopijas mapi. Nepieciešams ieslēgt “Atļaut saīsnēm mainīt failus” WQ Files iestatījumos.";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Dublē lietotņu grupas mapi un atgriež dublējumkopijas mapi. Dažas lietotnes lielāko daļu datu glabā grupā. Nepieciešams ieslēgt “Atļaut saīsnēm lasīt failus + Atļaut saīsnēm mainīt failus” WQ Files iestatījumos.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Dublē lietotnes Documents un Library un atgriež dublējumkopijas mapi. Nepieciešams ieslēgt “Atļaut saīsnēm lasīt failus + Atļaut saīsnēm mainīt failus” WQ Files iestatījumos.";
 "Backup" = "Dublējumkopija";
 "Clean App Caches" = "Notīrīt lietotnes kešatmiņu";
 "Clean the caches of ${bundleID}" = "Notīrīt lietotnes kešatmiņu: ${bundleID}";
@@ -1357,13 +1356,13 @@
 "Testing hotd0g" = "Notiek hotd0g pārbaude";
 "Connecting to Siri Shortcuts and listing the app folders…" = "Notiek savienošanās ar Siri Shortcuts un lietotņu mapju uzskaitīšana…";
 "Set Up hotd0g Without iCloud" = "Iestatīt hotd0g bez iCloud";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Izvēlieties jebkuru mapi sadaļā On My iPhone. WQ Files saglabā hotd0g FileProvider grāmatzīmi; pati mape netiek lasīta, kopēta vai mainīta. Tas jādara atkārtoti tikai tad, ja saglabātā grāmatzīme pārstās darboties.";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Izvēlieties jebkuru mapi sadaļā “Manā iPhone”. WQ Files saglabā hotd0g FileProvider grāmatzīmi; pati mape netiek lasīta, kopēta vai mainīta. Tas jādara atkārtoti tikai tad, ja saglabātā grāmatzīme pārstās darboties.";
 "Choose Folder" = "Izvēlēties mapi";
 "Local Setup Failed" = "Vietējais iestatījums neizdevās";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Atlasītais vienums nesniedza FileProvider grāmatzīmi. Izvēlieties mapi sadaļā On My iPhone vai pie cita failu nodrošinātāja. Skatiet Log.";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Atlasītais vienums nesniedza FileProvider grāmatzīmi. Izvēlieties mapi sadaļā “Manā iPhone” vai pie cita failu nodrošinātāja. Skatiet Log.";
 "hotd0g Still Can't Connect" = "hotd0g joprojām nevar izveidot savienojumu";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "Nesējs ir saglabāts, bet hotd0g nevarēja uzskaitīt mapi: %@\n\nSkatiet Log.";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g vietējais iestatījums: iOS 18 un iOS 27 hotd0g nepieciešama FileProvider grāmatzīme; iOS 15/16/17 tā nav vajadzīga. Ja iCloud Drive ir izslēgts, vienreiz izvēlieties mapi sadaļā On My iPhone; atlasītā mape netiek lasīta. Vietās, kur worse_query jau darbojas, tas nav obligāti — tikai hotd0g ātrākam tiešajam sarakstam. iOS 18 un labotajā iOS 27.3 WQ Files uzskaita lietotņu mapes caur hotd0g, nevis skenē visus failus.";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g vietējais iestatījums: iOS 18 un iOS 27 hotd0g nepieciešama FileProvider grāmatzīme; iOS 15/16/17 tā nav vajadzīga. Ja iCloud Drive ir izslēgts, vienreiz izvēlieties mapi sadaļā “Manā iPhone”; atlasītā mape netiek lasīta. Vietās, kur worse_query jau darbojas, tas nav obligāti — tikai hotd0g ātrākam tiešajam sarakstam. iOS 18 un labotajā iOS 27.3 WQ Files uzskaita lietotņu mapes caur hotd0g, nevis skenē visus failus.";
 "%@. The previous data was put back.%@" = "%@. Iepriekšējie dati tika atjaunoti.%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@, un arī iepriekšējo datu atjaunošana neizdevās (%@). Tie ir dublējumā %@; skatiet Žurnālu.%@";
 "%@ Some selected backups may still exist." = "%@ Daži atlasītie dublējumi joprojām var pastāvēt.";
@@ -1379,8 +1378,8 @@
 "Flow" = "Plūsma";
 "Minimal" = "Minimāls";
 "WQ Files requires iOS 15 or later." = "WQ Files nepieciešama iOS 15 vai jaunāka.";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "nav FileProvider nesēja; izvēlieties mapi sadaļā On My iPhone hotd0g vietējā iestatījumā";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "nav FileProvider nesēja, un vienkāršais grāmatzīmes maršruts šajā iOS versijā tiek noraidīts; izvēlieties mapi sadaļā On My iPhone hotd0g vietējā iestatījumā";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "nav FileProvider nesēja; izvēlieties mapi sadaļā “Manā iPhone” hotd0g vietējā iestatījumā";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "nav FileProvider nesēja, un vienkāršais grāmatzīmes maršruts šajā iOS versijā tiek noraidīts; izvēlieties mapi sadaļā “Manā iPhone” hotd0g vietējā iestatījumā";
 "failed" = "neizdevās";
 
 /* media errors */

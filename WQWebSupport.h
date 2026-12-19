@@ -34,6 +34,16 @@ static inline NSTimeInterval WQWebAuthLockout(NSUInteger failures)
     return steps >= 6 ? 600 : 15.0 * (double)(1u << steps);
 }
 
+// The same for all addresses together, starting much later: it only meets a
+// device that guesses from ever new addresses. Counted per address alone,
+// any device on the network could lock the owner out with eight guesses.
+static const NSUInteger kWQWebAuthFreeFailuresForAll = 64;
+static inline NSTimeInterval WQWebAuthLockoutForAll(NSUInteger failures)
+{
+    if (failures < kWQWebAuthFreeFailuresForAll) return 0;
+    return WQWebAuthLockout(failures - kWQWebAuthFreeFailuresForAll + kWQWebAuthFreeFailures);
+}
+
 static inline NSString *WQUploadCandidate(NSString *base, NSString *ext, NSString *suffix)
 {
     NSString *tail = ext.length ? [NSString stringWithFormat:@"%@.%@", suffix, ext] : suffix;

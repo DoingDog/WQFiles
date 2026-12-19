@@ -96,7 +96,7 @@ require(main, "config.requestCachePolicy = NSURLRequestReloadIgnoringLocalCacheD
 # hotd0g: a lost or silent service ends the connection instead of costing a
 # timeout per folder, and a stale connection cannot clear the current one.
 require(hotdog, "id<WQHDVoiceShortcuts> proxy = [connection remoteObjectProxyWithErrorHandler:", "each resolve has its own error handler")
-require(hotdog, "gHDLastConnectFailure = CFAbsoluteTimeGetCurrent();\n        gHDLastConnectDetail = [@\"connection lost: \" stringByAppendingString:reason];\n        // 4097", "a failed resolve drops the connection")
+require(hotdog, "gHDLastConnectFailure = CFAbsoluteTimeGetCurrent();\n            gHDLastConnectDetail = [@\"connection lost: \" stringByAppendingString:reason];\n            // 4097", "a failed resolve drops the connection")
 require(hotdog, "if ((__bridge const void *)gConnection == identity) {", "invalidation only clears its own connection")
 require(hotdog, "wq_hd_hold_extra(wq_hd_consume_scope(scope), @\"Mobile Documents bootstrap\");", "the bootstrap extension is not leaked")
 require(hotdog, "now - gHDLastCarrierAttempt < kWQHDCarrierSearchRetry", "the automatic carrier search is not repeated every few seconds")
@@ -110,7 +110,7 @@ require(apps, "BOOL purgeMissing = manifest != nil && WQAppsSupportRestorePurges
 require(apps, "if (_mutating) { [self.refreshControl endRefreshing]; return; }", "pull to refresh waits for a running restore")
 require(apps, "_busy = _scanning || _mutating;", "a scan cannot unlock the list under a running restore")
 webserver = (ROOT / "WQWebServer.m").read_text()
-require(webserver, "NSTimeInterval lockout = WQWebAuthLockout(++_authFailures);", "wrong Wi-Fi passwords lead to a lockout")
+require(webserver, "NSTimeInterval lockout = WQWebAuthLockout(failures);", "wrong Wi-Fi passwords lead to a lockout")
 require(webserver, "if (attempt && blockedFor > 0) {", "a locked-out sign-in is refused before the password is looked at")
 for name in ("WQSQLiteViewer.m", "WQSQLiteSave.m"):
     text = (ROOT / name).read_text()
@@ -270,3 +270,82 @@ require(sqlite_viewer, "if (!self->_rows.count) { self->_error = error; self->_d
 require(sqlite_viewer, "_rows.count && !_pageStopped) [self loadMore];", "a stopped page is not started again by the reload")
 
 print("December 19 third-pass checks: PASS")
+
+# Whole-project review of December 19 (third pass), second batch.
+import re as _re
+main = (ROOT / "main.m").read_text()
+apps = (ROOT / "WQApps.m").read_text()
+web = (ROOT / "WQWebServer.m").read_text()
+access = (ROOT / "WQAccess.m").read_text()
+trash = (ROOT / "WQTrash.m").read_text()
+sqlite_save = (ROOT / "WQSQLiteSave.m").read_text()
+shortcuts = (ROOT / "WQShortcuts.m").read_text()
+hotdog = (ROOT / "WQHotdog.m").read_text()
+launch_services = (ROOT / "WQLaunchServices.m").read_text()
+# SQLite sets: one rule for what holds rows, -journal restored like -wal.
+for label, text in (("WQAccess.m", access), ("WQSQLiteSave.m", sqlite_save)):
+    if _re.search(r"S_ISREG\((?:st|cs)\.st_mode\) && (?:st|cs)\.st_size > 0\)\s*\n\s*return WQLocalizedFormat\(@\"Not ", text):
+        raise AssertionError(f"{label}: a companion's size alone decides whether it holds rows")
+require(sqlite_save, 'return @[@"-wal", @"-journal", @"-shm"];', "restore resets -journal like -wal")
+require(sqlite_save, "if (!wq_sqlite_backup_is_set(backup)) return YES;", "restore agrees with delete on what a SQLite set is")
+forbid(trash, '[name hasSuffix:@"-wal"] || [name hasSuffix:@"-shm"]', "Recently Deleted hides companions by suffix")
+require(trash, "wq_sqlite_import_refusal(item.originalPath, [NSSet set])", "a lone -wal is not restored beside another database")
+if shortcuts.count("wq_sqlite_import_refusal(") < 2 or "wq_sqlite_family_pending_refusal(wanted)" not in shortcuts or "wq_sqlite_copy_refusal(path)" not in shortcuts:
+    raise AssertionError("Shortcuts copy and save keep the app's SQLite guards")
+require(web, "wq_sqlite_import_refusal([dir stringByAppendingPathComponent:name], [NSSet set])", "Wi-Fi upload keeps the import guard")
+# Apps
+forbid(apps, "_mutating = busy && !_scanning;", "a mutation started during a scan is not marked")
+require(apps, "gAppScanWatched != cancellation) return;", "an older scan's watchdog ends")
+forbid(apps, "generation:taskGeneration];\n                [self.tableView reloadData];", "two reloads per measured app")
+require(apps, "if (buttonState != _shownButtonState || resultChanged) {", "bar buttons rebuilt only when they change")
+# Windows
+exists = main.split("static BOOL wq_window_folder_exists(NSString *path)", 1)[1].split("\n}", 1)[0]
+require(exists, "errno == ENOENT || errno == ENOTDIR", "a window's folders are cut only when they are gone")
+manager = main.split("@implementation WQWindowManager", 1)[1].split("\n@end", 1)[0]
+forbid(manager, "dispatch_async(wq_io(), ^{\n        NSArray<NSDictionary *> *kept = WQWindowFoldersExisting", "window switch waits behind the file queue")
+require(manager, "generation != strongSelf->_switchGeneration", "a window built for an older tap is not shown")
+require(manager, "if (!folderShown) return;", "Log or Settings during the check keeps the folders to reopen")
+require(manager, "format.scale = MIN(1.0, 400.0 / MAX(view.bounds.size.width, 1.0));", "window pictures are card sized")
+# hotd0g
+lost = hotdog.split("resolveBookmarkData failed (%@); dropping the connection", 1)[1].split("return NO;", 1)[0]
+require(lost, "if (current) {\n            gProxy = nil;\n            gConnection = nil;\n            gHDConnected = NO;", "only the connection in use marks the route failed")
+require(hotdog, "BOOL ok = wq_hd_carrier_search(outBM, outBlob);\n    [searching unlock];", "callers wait for a carrier search under way")
+require(hotdog, "if (!ok && code != -1001) {", "no second and third wait after a timeout")
+# Wi-Fi lockout, Shortcuts own Library
+require(web, "_peerBlockedUntil[peer] = @(CFAbsoluteTimeGetCurrent() + lockout);", "wrong passwords block the guessing address")
+for action in ('[@"list "', '[@"get "'):
+    before = shortcuts.split(f"return wq_shortcut_perform({action}", 1)[0][-260:]
+    require(before, "wq_shortcut_is_private(", "reading actions stay out of WQ Files' own Library")
+# Performance
+require(main, "if (!asked) [blocks addObject:[arrived copy]];", "one thumbnail callback per screen and picture")
+require(launch_services, "if (now >= validatedAt && now - validatedAt < 1.0) return;", "the names store is not re-read for every lookup")
+# Translations
+serbian = (ROOT / "sr.lproj" / "Localizable.strings").read_text() + (ROOT / "sr.lproj" / "Localizable.stringsdict").read_text()
+if _re.search("[\u0400-\u04FF]", serbian):
+    raise AssertionError("sr is a Latin table: no Cyrillic values")
+for table in sorted(ROOT.glob("*.lproj/Localizable.strings")):
+    language = table.parent.name
+    if language in ("en.lproj", "fil.lproj"):
+        continue
+    for key, value in _re.findall(r'^"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)";', table.read_text(), _re.M):
+        if "On My iPhone" in value:
+            raise AssertionError(f"{language}: On My iPhone left in English in: {key[:50]}")
+    if '"Home.Button"' in table.read_text():
+        raise AssertionError(f"{language}: dead key Home.Button")
+
+print("December 19 third-pass checks, second batch: PASS")
+
+# The backup actions put an app's data where the Files app shows it: they
+# need Allow Shortcuts to Read Files like Copy and Move, before queuing and
+# again on the queue.
+apps = (ROOT / "WQApps.m").read_text()
+swift = (ROOT / "WQShortcuts.swift").read_text()
+for name in ("wq_shortcut_backup_app", "wq_shortcut_backup_group"):
+    body = apps.split(f"WQShortcutResult *{name}(", 1)[1].split("\n}\n", 1)[0]
+    if body.count("wq_shortcut_read_refusal()") != 2:
+        raise AssertionError(f"{name} needs the Read switch, before queuing and on the queue")
+for title in ('"Back Up App Data"', '"Back Up App Group"'):
+    described = swift.split(f"static let title: LocalizedStringResource = {title}", 1)[1].split("IntentDescription(", 1)[1][:420]
+    require(described, "Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files", f"{title} names both switches")
+
+print("backup actions need the Read switch: PASS")

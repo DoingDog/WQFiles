@@ -670,7 +670,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · पहचानकर्ता नहीं";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · कंटेनर की पहचान उपलब्ध नहीं";
 "text" = "टेक्स्ट";
-"Home.Button" = "Home.Button";
 "Please wait…" = "कृपया प्रतीक्षा करें…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@ उसी स्थान पर ओवरराइट होगा। पहले मौजूदा संस्करण का बैकअप Backups में लिया जाएगा।";
 "%@, %@" = "%@, %@";
@@ -1089,7 +1088,7 @@
 "From the inspector in %@. Tap a value to copy it." = "%@ में इंस्पेक्टर से। वैल्यू कॉपी करने के लिए टैप करें।";
 "Inspectors" = "इंस्पेक्टर";
 "No Custom Inspectors" = "कोई कस्टम इंस्पेक्टर नहीं";
-"No inspector is set up for .%@ files. Use one anyway?" = " .%@ फ़ाइलों के लिए कोई इंस्पेक्टर सेट नहीं है। फिर भी इस्तेमाल करें?";
+"No inspector is set up for .%@ files. Use one anyway?" = ".%@ फ़ाइलों के लिए कोई इंस्पेक्टर सेट नहीं है। फिर भी इस्तेमाल करें?";
 "Open Inspectors Folder" = "Inspectors फ़ोल्डर खोलें";
 "Row %lu of section %lu is not an object." = "सेक्शन %lu की पंक्ति %lu एक object नहीं है।";
 "Running the inspector…" = "इंस्पेक्टर चल रहा है…";
@@ -1233,8 +1232,8 @@
 "Back Up App Group" = "ऐप समूह का बैकअप लें";
 "Back up ${bundleID}" = "ऐप डेटा का बैकअप लें: ${bundleID}";
 "Back up the App Group ${groupID}" = "ऐप समूह का बैकअप लें: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "ऐप समूह के फ़ोल्डर का बैकअप लेकर बैकअप फ़ोल्डर लौटाता है। कुछ ऐप अपना अधिकतर डेटा समूह में रखते हैं। WQ Files की सेटिंग में “Shortcuts को फ़ाइलें बदलने दें” चालू होना चाहिए।";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "ऐप के Documents और Library का बैकअप लेकर बैकअप फ़ोल्डर लौटाता है। WQ Files की सेटिंग में “Shortcuts को फ़ाइलें बदलने दें” चालू होना चाहिए।";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "ऐप समूह के फ़ोल्डर का बैकअप लेकर बैकअप फ़ोल्डर लौटाता है। कुछ ऐप अपना अधिकतर डेटा समूह में रखते हैं। WQ Files की सेटिंग में “Shortcuts को फ़ाइलें पढ़ने दें + Shortcuts को फ़ाइलें बदलने दें” चालू होना चाहिए।";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "ऐप के Documents और Library का बैकअप लेकर बैकअप फ़ोल्डर लौटाता है। WQ Files की सेटिंग में “Shortcuts को फ़ाइलें पढ़ने दें + Shortcuts को फ़ाइलें बदलने दें” चालू होना चाहिए।";
 "Backup" = "बैकअप";
 "Clean App Caches" = "ऐप का कैश साफ़ करें";
 "Clean the caches of ${bundleID}" = "ऐप का कैश साफ़ करें: ${bundleID}";
@@ -1357,13 +1356,13 @@
 "Testing hotd0g" = "hotd0g का परीक्षण";
 "Connecting to Siri Shortcuts and listing the app folders…" = "Siri Shortcuts से कनेक्ट हो रहा है और ऐप फ़ोल्डर सूचीबद्ध कर रहा है…";
 "Set Up hotd0g Without iCloud" = "iCloud के बिना hotd0g सेट करें";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "On My iPhone के अंतर्गत कोई भी फ़ोल्डर चुनें। WQ Files hotd0g के लिए अपना FileProvider बुकमार्क सहेजता है; फ़ोल्डर स्वयं पढ़ा, कॉपी या बदला नहीं जाता। आपको यह फिर से केवल तब करना होगा जब सहेजा गया बुकमार्क काम करना बंद कर दे।";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "“मेरे iPhone पर” के अंतर्गत कोई भी फ़ोल्डर चुनें। WQ Files hotd0g के लिए अपना FileProvider बुकमार्क सहेजता है; फ़ोल्डर स्वयं पढ़ा, कॉपी या बदला नहीं जाता। आपको यह फिर से केवल तब करना होगा जब सहेजा गया बुकमार्क काम करना बंद कर दे।";
 "Choose Folder" = "फ़ोल्डर चुनें";
 "Local Setup Failed" = "लोकल सेटअप विफल";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "चुने गए आइटम ने FileProvider बुकमार्क प्रदान नहीं किया। On My iPhone या किसी अन्य फ़ाइल प्रदाता के अंतर्गत फ़ोल्डर चुनें। विवरण के लिए Log देखें।";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "चुने गए आइटम ने FileProvider बुकमार्क प्रदान नहीं किया। “मेरे iPhone पर” या किसी अन्य फ़ाइल प्रदाता के अंतर्गत फ़ोल्डर चुनें। विवरण के लिए Log देखें।";
 "hotd0g Still Can't Connect" = "hotd0g अब भी कनेक्ट नहीं हो सकता";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "कैरियर सहेजा गया, लेकिन hotd0g कोई फ़ोल्डर सूचीबद्ध नहीं कर सका: %@\n\nविवरण के लिए Log देखें।";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g लोकल सेटअप: iOS 18 और iOS 27 पर hotd0g को FileProvider बुकमार्क चाहिए; iOS 15/16/17 को किसी की ज़रूरत नहीं। iCloud Drive बंद होने पर, एक बार On My iPhone के अंतर्गत फ़ोल्डर चुनें; चुना गया फ़ोल्डर पढ़ा नहीं जाता। जहाँ worse_query पहले से काम करता है, यह वैकल्पिक है — केवल hotd0g की तेज़ सीधी सूची के लिए। iOS 18 और पैच किए गए iOS 27.3 पर, WQ Files सभी फ़ाइलों को स्कैन करने के बजाय hotd0g के माध्यम से ऐप फ़ोल्डर सूचीबद्ध करता है।";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g लोकल सेटअप: iOS 18 और iOS 27 पर hotd0g को FileProvider बुकमार्क चाहिए; iOS 15/16/17 को किसी की ज़रूरत नहीं। iCloud Drive बंद होने पर, एक बार “मेरे iPhone पर” के अंतर्गत फ़ोल्डर चुनें; चुना गया फ़ोल्डर पढ़ा नहीं जाता। जहाँ worse_query पहले से काम करता है, यह वैकल्पिक है — केवल hotd0g की तेज़ सीधी सूची के लिए। iOS 18 और पैच किए गए iOS 27.3 पर, WQ Files सभी फ़ाइलों को स्कैन करने के बजाय hotd0g के माध्यम से ऐप फ़ोल्डर सूचीबद्ध करता है।";
 "%@. The previous data was put back.%@" = "%@. पिछला डेटा वापस रखा गया।%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@, और पिछला डेटा वापस रखना भी विफल रहा (%@)। यह बैकअप %@ में है; लॉग देखें।%@";
 "%@ Some selected backups may still exist." = "%@ चुने गए कुछ बैकअप अभी भी मौजूद हो सकते हैं।";
@@ -1379,8 +1378,8 @@
 "Flow" = "प्रवाह";
 "Minimal" = "न्यूनतम";
 "WQ Files requires iOS 15 or later." = "WQ Files के लिए iOS 15 या बाद का संस्करण आवश्यक है।";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "कोई FileProvider कैरियर नहीं; hotd0g Local Setup में On My iPhone के अंतर्गत फ़ोल्डर चुनें";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "कोई FileProvider कैरियर नहीं, और इस iOS संस्करण पर सादा बुकमार्क मार्ग अस्वीकार किया जाता है; hotd0g Local Setup में On My iPhone के अंतर्गत फ़ोल्डर चुनें";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "कोई FileProvider कैरियर नहीं; hotd0g Local Setup में “मेरे iPhone पर” के अंतर्गत फ़ोल्डर चुनें";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "कोई FileProvider कैरियर नहीं, और इस iOS संस्करण पर सादा बुकमार्क मार्ग अस्वीकार किया जाता है; hotd0g Local Setup में “मेरे iPhone पर” के अंतर्गत फ़ोल्डर चुनें";
 "failed" = "विफल";
 
 /* media errors */

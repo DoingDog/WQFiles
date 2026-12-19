@@ -134,11 +134,12 @@ NSArray<WQDeletedItem *> *wq_recently_deleted_checked(NSString **problem)
     NSMutableDictionary *grantedParents = [NSMutableDictionary new];
     NSMutableArray<WQDeletedItem *> *deleted = [NSMutableArray new];
     for (WQDeletedItem *item in newest.allValues) {
-        // A -wal or -shm deleted together with its database (one unit) comes
-        // back with it: only the database is listed (review de650ed). A
-        // -journal stays listed, to be restored on its own.
+        // A -wal, -journal or -shm deleted together with its database (one
+        // unit) comes back with it: only the database is listed (review
+        // de650ed). Restore puts back what holds rows, see
+        // wq_sqlite_restore_sidecars.
         NSString *name = item.originalPath.lastPathComponent;
-        if ([name hasSuffix:@"-wal"] || [name hasSuffix:@"-shm"]) {
+        if (wq_sqlite_is_companion(name)) {
             NSString *database = [item.originalPath.stringByDeletingLastPathComponent
                                   stringByAppendingPathComponent:wq_sqlite_family_base(name)];
             if ([newest[database].unitPath isEqualToString:item.unitPath]) continue;
@@ -183,13 +184,19 @@ BOOL wq_restore_deleted(WQDeletedItem *item, NSString **errorText)
     for (NSString *folder in missing) {
         if (!wq_create_dir(folder, errorText)) { ok = NO; break; }
         NSDictionary *identity = wq_item_identity(folder);
-        if (!identity) break;   // cannot verify it later: leave it in place
+        if (!identity) continue;   // cannot verify it later: leave it in place, go on with the rest
         [created addObject:folder];
         [identities addObject:identity];
     }
     // All or nothing for a SQLite database (wq_restore_file_set): what can
     // be known to fail is checked first, and a database already put back is
     // taken out again when its -wal/-shm can't be reset.
+    // A -wal or -journal on its own, beside a database that is there now
+    // (the app made a new one): SQLite would read it as part of that one.
+    if (ok) {
+        NSString *refusal = wq_sqlite_import_refusal(item.originalPath, [NSSet set]);
+        if (refusal) { ok = NO; if (errorText) *errorText = refusal; }
+    }
     if (ok) ok = wq_restore_file_set(item.originalPath, item.backupPath, NO, [NSMutableArray new], errorText);
     if (!ok) {
         for (NSUInteger i = created.count; i-- > 0; ) {

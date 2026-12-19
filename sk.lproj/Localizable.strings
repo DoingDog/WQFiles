@@ -670,7 +670,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · bez identifikátora";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · identita kontajnera nie je dostupná";
 "text" = "text";
-"Home.Button" = "Home.Button";
 "Please wait…" = "Počkajte, prosím…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@ sa prepíše na mieste. Aktuálna verzia sa najprv zazálohuje do Záloh.";
 "%@, %@" = "%@, %@";
@@ -1233,8 +1232,8 @@
 "Back Up App Group" = "Zálohovať skupinu aplikácií";
 "Back up ${bundleID}" = "Zálohovať dáta aplikácie: ${bundleID}";
 "Back up the App Group ${groupID}" = "Zálohovať skupinu aplikácií: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Zálohuje priečinok skupiny aplikácií a vráti priečinok zálohy. Niektoré aplikácie ukladajú väčšinu dát v skupine. V nastaveniach WQ Files musí byť zapnuté „Povoliť Skratkám meniť súbory“.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Zálohuje Documents a Library aplikácie a vráti priečinok zálohy. V nastaveniach WQ Files musí byť zapnuté „Povoliť Skratkám meniť súbory“.";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Zálohuje priečinok skupiny aplikácií a vráti priečinok zálohy. Niektoré aplikácie ukladajú väčšinu dát v skupine. V nastaveniach WQ Files musí byť zapnuté „Povoliť Skratkám čítať súbory + Povoliť Skratkám meniť súbory“.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Zálohuje Documents a Library aplikácie a vráti priečinok zálohy. V nastaveniach WQ Files musí byť zapnuté „Povoliť Skratkám čítať súbory + Povoliť Skratkám meniť súbory“.";
 "Backup" = "Záloha";
 "Clean App Caches" = "Vyčistiť vyrovnávaciu pamäť aplikácie";
 "Clean the caches of ${bundleID}" = "Vyčistiť vyrovnávaciu pamäť aplikácie: ${bundleID}";
@@ -1357,13 +1356,13 @@
 "Testing hotd0g" = "Testovanie hotd0g";
 "Connecting to Siri Shortcuts and listing the app folders…" = "Pripájanie k Siri Shortcuts a vypisovanie priečinkov aplikácie…";
 "Set Up hotd0g Without iCloud" = "Nastaviť hotd0g bez iCloud";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Vyberte ľubovoľný priečinok v On My iPhone. WQ Files uloží záložku FileProvider pre hotd0g; samotný priečinok sa nečíta, nekopíruje ani nemení. Znova to musíte vykonať len vtedy, ak uložená záložka prestane fungovať.";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Vyberte ľubovoľný priečinok v „V mojom iPhone“. WQ Files uloží záložku FileProvider pre hotd0g; samotný priečinok sa nečíta, nekopíruje ani nemení. Znova to musíte vykonať len vtedy, ak uložená záložka prestane fungovať.";
 "Choose Folder" = "Vybrať priečinok";
 "Local Setup Failed" = "Miestne nastavenie zlyhalo";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Vybraná položka neposkytla záložku FileProvider. Vyberte priečinok v On My iPhone alebo u iného poskytovateľa súborov. Podrobnosti nájdete v Log.";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Vybraná položka neposkytla záložku FileProvider. Vyberte priečinok v „V mojom iPhone“ alebo u iného poskytovateľa súborov. Podrobnosti nájdete v Log.";
 "hotd0g Still Can't Connect" = "hotd0g sa stále nemôže pripojiť";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "Nosič je uložený, ale hotd0g nemohol vypísať priečinok: %@\n\nPodrobnosti nájdete v Log.";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "Lokálne nastavenie hotd0g: v iOS 18 a iOS 27 hotd0g potrebuje záložku FileProvider; iOS 15/16/17 žiadnu nepotrebujú. Keď je iCloud Drive vypnutý, raz vyberte priečinok v On My iPhone; vybraný priečinok sa nečíta. Tam, kde worse_query už funguje, je to voliteľné — len pre rýchlejší priamy výpis hotd0g. V iOS 18 a v opravenom iOS 27.3 vypisuje WQ Files priečinky aplikácií cez hotd0g namiesto prehľadávania všetkých súborov.";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "Lokálne nastavenie hotd0g: v iOS 18 a iOS 27 hotd0g potrebuje záložku FileProvider; iOS 15/16/17 žiadnu nepotrebujú. Keď je iCloud Drive vypnutý, raz vyberte priečinok v „V mojom iPhone“; vybraný priečinok sa nečíta. Tam, kde worse_query už funguje, je to voliteľné — len pre rýchlejší priamy výpis hotd0g. V iOS 18 a v opravenom iOS 27.3 vypisuje WQ Files priečinky aplikácií cez hotd0g namiesto prehľadávania všetkých súborov.";
 "%@. The previous data was put back.%@" = "%@. Predchádzajúce údaje boli obnovené.%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@ a obnovenie predchádzajúcich údajov tiež zlyhalo (%@). Sú v zálohe %@; pozri Protokol.%@";
 "%@ Some selected backups may still exist." = "%@ Niektoré vybrané zálohy môžu stále existovať.";
@@ -1379,8 +1378,8 @@
 "Flow" = "Tok";
 "Minimal" = "Minimálny";
 "WQ Files requires iOS 15 or later." = "WQ Files vyžaduje iOS 15 alebo novší.";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "žiadny nosič FileProvider; vyberte priečinok v On My iPhone v hotd0g Local Setup";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "žiadny nosič FileProvider a bežná cesta cez záložky je v tejto verzii iOS odmietnutá; vyberte priečinok v On My iPhone v hotd0g Local Setup";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "žiadny nosič FileProvider; vyberte priečinok v „V mojom iPhone“ v hotd0g Local Setup";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "žiadny nosič FileProvider a bežná cesta cez záložky je v tejto verzii iOS odmietnutá; vyberte priečinok v „V mojom iPhone“ v hotd0g Local Setup";
 "failed" = "zlyhalo";
 
 /* media errors */

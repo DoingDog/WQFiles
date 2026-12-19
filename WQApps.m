@@ -551,6 +551,7 @@ static const NSUInteger kWQCompareShown = 300;
     BOOL _resumeScan;
     BOOL _refreshingBackups;
     BOOL _mutating;   // busy with something other than the scan; see setBusy
+    NSInteger _shownButtonState;   // which bar buttons scanTaskChanged last built; 0: none yet
     NSString *_listNote;   // what the navigation prompt would say, where the tab bar covers it
 
     NSArray<WQAppItem *> *_apps;
@@ -1481,9 +1482,13 @@ WQShortcutResult *wq_shortcut_clean_all_caches(void)
 
 WQShortcutResult *wq_shortcut_backup_app(NSString *bundleID)
 {
-    WQShortcutResult *refusal = wq_shortcut_refusal(NO);
+    // The backup lands in Documents/AppBackups, which the Files app shows:
+    // like Copy and Move, it takes data out, so it needs the Read switch too.
+    WQShortcutResult *refusal = wq_shortcut_refusal(NO) ?: wq_shortcut_read_refusal();
     if (refusal) return refusal;
     return wq_shortcut_perform([@"back up " stringByAppendingString:bundleID ?: @"?"], WQShortcutGateChange, ^WQShortcutResult *{
+        WQShortcutResult *noReading = wq_shortcut_read_refusal();
+        if (noReading) return noReading;
         dev_t device = 0;
         ino_t inode = 0;
         NSString *error = nil;
@@ -1525,9 +1530,13 @@ static NSString *wq_shortcut_group_folder(NSString *groupID, dev_t *device, ino_
 
 WQShortcutResult *wq_shortcut_backup_group(NSString *groupID)
 {
-    WQShortcutResult *refusal = wq_shortcut_refusal(NO);
+    // The backup lands in Documents/AppBackups, which the Files app shows:
+    // like Copy and Move, it takes data out, so it needs the Read switch too.
+    WQShortcutResult *refusal = wq_shortcut_refusal(NO) ?: wq_shortcut_read_refusal();
     if (refusal) return refusal;
     return wq_shortcut_perform([@"back up " stringByAppendingString:groupID ?: @"?"], WQShortcutGateChange, ^WQShortcutResult *{
+        WQShortcutResult *noReading = wq_shortcut_read_refusal();
+        if (noReading) return noReading;
         dev_t device = 0;
         ino_t inode = 0;
         NSString *error = nil;
@@ -1703,12 +1712,18 @@ static BOOL wq_dir_size_cancellable(NSString *dir, NSString *taskID, WQScanCance
     _listNote = covered ? prompt : nil;
     if (!_scanning) [self.refreshControl endRefreshing];
     [self.tableView reloadData];
-    NSMutableArray *buttons = [NSMutableArray arrayWithObject:[self sortButton]];
-    if (_scanTask.running || _scanTask.userPaused) {
-        [buttons insertObject:[[UIBarButtonItem alloc] initWithTitle:WQLocalized(_scanTask.running ? @"Pause Scan" : @"Resume Scan")
-            style:UIBarButtonItemStylePlain target:self action:@selector(toggleScan)] atIndex:0];
+    // New bar buttons only when they change: built for every measured app,
+    // they closed an open Sort menu hundreds of times per scan.
+    NSInteger buttonState = 1 + (_scanTask.running ? 1 : 0) + (_scanTask.userPaused ? 2 : 0);
+    if (buttonState != _shownButtonState || resultChanged) {
+        _shownButtonState = buttonState;
+        NSMutableArray *buttons = [NSMutableArray arrayWithObject:[self sortButton]];
+        if (_scanTask.running || _scanTask.userPaused) {
+            [buttons insertObject:[[UIBarButtonItem alloc] initWithTitle:WQLocalized(_scanTask.running ? @"Pause Scan" : @"Resume Scan")
+                style:UIBarButtonItemStylePlain target:self action:@selector(toggleScan)] atIndex:0];
+        }
+        self.navigationItem.rightBarButtonItems = buttons;
     }
-    self.navigationItem.rightBarButtonItems = buttons;
     if (self.navigationController) wq_set_tab_busy(self.navigationController, WQLocalizedNullable(@"Apps"), !_scanTask.running ? WQTabBusyNone : wq_scan_task_waiting(_scanTask) ? WQTabBusyWaiting : WQTabBusyRunning);
     if (resultChanged && !_scanning && (self.view.window || _restoreBundleID)) [self refreshBackups];
 }
@@ -1834,8 +1849,10 @@ static BOOL wq_dir_size_cancellable(NSString *dir, NSString *taskID, WQScanCance
 - (void)setBusy:(BOOL)busy status:(NSString *)status
 {
     _busy = busy;
-    // Busy without a scan of this screen: a restore, backup, clear, import or comparison.
-    _mutating = busy && !_scanning;
+    // A restore, backup, clear, import or comparison. Also when one starts
+    // while a scan runs (the automatic rescan on coming back from Compare):
+    // the scan's end must not unlock the list under it.
+    _mutating = busy;
     _status = status;
     _fraction = -1;
     [self.tableView reloadData];
@@ -1859,6 +1876,10 @@ static void WQAppScanStep(NSString *step)
     }
 }
 
+// The scan the watchdog belongs to: a newer scan starts its own, and the
+// older chain ends instead of reporting the new scan's steps as well.
+static __weak WQScanCancellation *gAppScanWatched;
+
 static void WQAppScanWatch(WQScanCancellation *cancellation, NSUInteger lastSerial, NSUInteger reported)
 {
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(5 * NSEC_PER_SEC)), dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
@@ -1870,7 +1891,7 @@ static void WQAppScanWatch(WQScanCancellation *cancellation, NSUInteger lastSeri
             serial = gAppScanStepSerial;
             age = CFAbsoluteTimeGetCurrent() - gAppScanStepAt;
         }
-        if (!step) return;   // scan finished
+        if (!step || gAppScanWatched != cancellation) return;   // scan finished, or a newer one has its own watchdog
         NSUInteger nowReported = serial == lastSerial ? reported : 0;
         if (age >= 10 && nowReported < 6) {
             wq_log(@"app scan: still %@ after %.0f s%@", step, age, cancellation.isCancelled ? @" (screen left)" : @"");
@@ -1892,7 +1913,11 @@ static void WQAppScanWatch(WQScanCancellation *cancellation, NSUInteger lastSeri
     NSUInteger generation = ++_scanGeneration;
     _scanning = YES;
     _refreshingBackups = NO;
-    [self setBusy:YES status:WQLocalizedNullable(@"Scan queued; previous results kept")];
+    // The scan's own busy state: not setBusy, which is for mutations.
+    _busy = YES;
+    _status = WQLocalizedNullable(@"Scan queued; previous results kept");
+    _fraction = -1;
+    [self.tableView reloadData];
     NSString *home = [NSHomeDirectory() stringByResolvingSymlinksInPath];
     dispatch_async(wq_scan_queue(), ^{
         if (cancellation.isCancelled) return;
@@ -1908,7 +1933,6 @@ static void WQAppScanWatch(WQScanCancellation *cancellation, NSUInteger lastSeri
                     if (generation != self->_scanGeneration || cancellation.isCancelled) return;
                     self->_status = WQLocalizedFormat(@"Finding apps… %lld%%", total ? (long long)(done * 100 / total) : 0);
                     [self->_scanTask progress:self->_status fraction:total ? (float)((double)done / (double)total) : 0 generation:taskGeneration];
-                [self.tableView reloadData];
                 });
             });
         // Said before asking whether the names are loaded: that question
@@ -1920,7 +1944,6 @@ static void WQAppScanWatch(WQScanCancellation *cancellation, NSUInteger lastSeri
                 if (generation != self->_scanGeneration || cancellation.isCancelled) return;
                 self->_status = WQLocalized(@"Reading app names…");
                 [self->_scanTask progress:self->_status generation:taskGeneration];
-                [self.tableView reloadData];
             });
         }
         if (!cancellation.isCancelled && !wq_display_names_loaded()) {
@@ -1947,8 +1970,8 @@ static void WQAppScanWatch(WQScanCancellation *cancellation, NSUInteger lastSeri
             dispatch_async(dispatch_get_main_queue(), ^{
                 if (generation != self->_scanGeneration || cancellation.isCancelled) return;
                 self->_status = WQLocalizedFormat(@"Measuring %lu/%lu…", (unsigned long)i, (unsigned long)containers.count);
+                // The task's change notice reloads the list (scanTaskChanged): once per app, not twice.
                 [self->_scanTask progress:self->_status fraction:(float)((double)i / (double)containers.count) generation:taskGeneration];
-                [self.tableView reloadData];
             });
             NSString *shortName = c.lastPathComponent;
             WQAppScanStep([NSString stringWithFormat:@"getting access to %@ (%lu/%lu)", shortName, (unsigned long)i, (unsigned long)containers.count]);

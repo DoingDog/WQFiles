@@ -83,6 +83,9 @@ WQShortcutResult *wq_shortcut_perform(NSString *what, WQShortcutGate gate, WQSho
 // For WQApps.m: the refusal when the setting (and, with `deleting`, Allow
 // Deleting) is off; nil when the action may run.
 WQShortcutResult *_Nullable wq_shortcut_refusal(BOOL deleting);
+// Allow Shortcuts to Read Files is off: for actions that change something and
+// also take data to where the Files app shows it (Copy, Move, the backups).
+WQShortcutResult *_Nullable wq_shortcut_read_refusal(void);
 WQShortcutResult *wq_shortcut_failure(NSString *_Nullable message);
 
 NS_ASSUME_NONNULL_END

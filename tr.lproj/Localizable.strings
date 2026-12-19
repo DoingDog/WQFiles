@@ -670,7 +670,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · tanımlayıcı yok";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · konteyner kimliği kullanılamıyor";
 "text" = "metin";
-"Home.Button" = "Home.Button";
 "Please wait…" = "Lütfen bekleyin…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@ yerinde üzerine yazılacak. Mevcut sürümün yedeği önce Yedekler'e alınır.";
 "%@, %@" = "%@, %@";
@@ -1233,8 +1232,8 @@
 "Back Up App Group" = "Uygulama grubunu yedekle";
 "Back up ${bundleID}" = "Uygulama verilerini yedekle: ${bundleID}";
 "Back up the App Group ${groupID}" = "Uygulama grubunu yedekle: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Uygulama grubu klasörünü yedekler ve yedek klasörünü döndürür. Bazı uygulamalar verilerinin çoğunu bir grupta tutar. WQ Files ayarlarında “Kestirmelerin Dosyaları Değiştirmesine İzin Ver” seçeneğinin açık olması gerekir.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Uygulamanın Documents ve Library klasörlerini yedekler ve yedek klasörünü döndürür. WQ Files ayarlarında “Kestirmelerin Dosyaları Değiştirmesine İzin Ver” seçeneğinin açık olması gerekir.";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Uygulama grubu klasörünü yedekler ve yedek klasörünü döndürür. Bazı uygulamalar verilerinin çoğunu bir grupta tutar. WQ Files ayarlarında “Kestirmelerin Dosyaları Okumasına İzin Ver + Kestirmelerin Dosyaları Değiştirmesine İzin Ver” seçeneğinin açık olması gerekir.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Uygulamanın Documents ve Library klasörlerini yedekler ve yedek klasörünü döndürür. WQ Files ayarlarında “Kestirmelerin Dosyaları Okumasına İzin Ver + Kestirmelerin Dosyaları Değiştirmesine İzin Ver” seçeneğinin açık olması gerekir.";
 "Backup" = "Yedek";
 "Clean App Caches" = "Uygulama önbelleğini temizle";
 "Clean the caches of ${bundleID}" = "Uygulama önbelleğini temizle: ${bundleID}";
@@ -1357,13 +1356,13 @@
 "Testing hotd0g" = "hotd0g test ediliyor";
 "Connecting to Siri Shortcuts and listing the app folders…" = "Siri Shortcuts'a bağlanılıyor ve uygulama klasörleri listeleniyor…";
 "Set Up hotd0g Without iCloud" = "hotd0g'yi iCloud olmadan kur";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "On My iPhone altında herhangi bir klasör seçin. WQ Files, hotd0g için FileProvider yer imini kaydeder; klasörün kendisi okunmaz, kopyalanmaz veya değiştirilmez. Bunu yalnızca kaydedilen yer imi çalışmayı bırakırsa tekrar yapmanız gerekir.";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "“iPhone'umda” altında herhangi bir klasör seçin. WQ Files, hotd0g için FileProvider yer imini kaydeder; klasörün kendisi okunmaz, kopyalanmaz veya değiştirilmez. Bunu yalnızca kaydedilen yer imi çalışmayı bırakırsa tekrar yapmanız gerekir.";
 "Choose Folder" = "Klasör Seç";
 "Local Setup Failed" = "Yerel Kurulum Başarısız";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Seçilen öğe bir FileProvider yer imi sağlamadı. On My iPhone altında veya başka bir dosya sağlayıcısında bir klasör seçin. Ayrıntılar için Log'a bakın.";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Seçilen öğe bir FileProvider yer imi sağlamadı. “iPhone'umda” altında veya başka bir dosya sağlayıcısında bir klasör seçin. Ayrıntılar için Log'a bakın.";
 "hotd0g Still Can't Connect" = "hotd0g Hâlâ Bağlanamıyor";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "Taşıyıcı kaydedildi, ancak hotd0g bir klasörü listeleyemedi: %@\n\nAyrıntılar için Log'a bakın.";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g yerel kurulumu: iOS 18 ve iOS 27'de hotd0g bir FileProvider yer imi gerektirir; iOS 15/16/17'de gerekmez. iCloud Drive kapalıyken On My iPhone altında bir klasörü bir kez seçin; seçilen klasör okunmaz. worse_query'nin zaten çalıştığı yerlerde bu isteğe bağlıdır — yalnızca hotd0g'nin daha hızlı doğrudan listelemesi içindir. iOS 18 ve yamalı iOS 27.3'te WQ Files, tüm dosyaları taramak yerine uygulama klasörlerini hotd0g üzerinden listeler.";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g yerel kurulumu: iOS 18 ve iOS 27'de hotd0g bir FileProvider yer imi gerektirir; iOS 15/16/17'de gerekmez. iCloud Drive kapalıyken “iPhone'umda” altında bir klasörü bir kez seçin; seçilen klasör okunmaz. worse_query'nin zaten çalıştığı yerlerde bu isteğe bağlıdır — yalnızca hotd0g'nin daha hızlı doğrudan listelemesi içindir. iOS 18 ve yamalı iOS 27.3'te WQ Files, tüm dosyaları taramak yerine uygulama klasörlerini hotd0g üzerinden listeler.";
 "%@. The previous data was put back.%@" = "%@. Önceki veriler geri yüklendi.%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@ ve önceki verileri geri yüklemek de başarısız oldu (%@). %@ yedeğinde; Günlüğe bakın.%@";
 "%@ Some selected backups may still exist." = "%@ Seçilen bazı yedekler hâlâ mevcut olabilir.";
@@ -1379,8 +1378,8 @@
 "Flow" = "Akış";
 "Minimal" = "Minimalist";
 "WQ Files requires iOS 15 or later." = "WQ Files, iOS 15 veya üzerini gerektirir.";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "FileProvider taşıyıcısı yok; On My iPhone altında hotd0g yerel kurulumunda bir klasör seçin";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "FileProvider taşıyıcısı yok ve bu iOS sürümünde düz yer imi yolu reddediliyor; On My iPhone altında hotd0g yerel kurulumunda bir klasör seçin";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "FileProvider taşıyıcısı yok; “iPhone'umda” altında hotd0g yerel kurulumunda bir klasör seçin";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "FileProvider taşıyıcısı yok ve bu iOS sürümünde düz yer imi yolu reddediliyor; “iPhone'umda” altında hotd0g yerel kurulumunda bir klasör seçin";
 "failed" = "başarısız";
 
 /* media errors */

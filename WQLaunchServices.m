@@ -1424,11 +1424,18 @@ static void wq_load_ls_names_locked(void)
     BOOL force = gLSForceDiscovery;
     gLSForceDiscovery = NO;
     if (gLSLoaded && gLSStorePath && !force) {
+        // Looked at a moment ago: every name, bundle id and path lookup
+        // comes through here, and one Shortcuts app lookup alone opened and
+        // read the store some 1,600 times.
+        static NSTimeInterval validatedAt __attribute__((unused));
+#ifndef WQ_LS_TESTING   // the tests change the store and look at once
+        if (now >= validatedAt && now - validatedAt < 1.0) return;
+#endif
         struct stat current;
         if (wq_ls_candidate_info(gLSStorePath, &current)) {
             NSDictionary *signature = wq_ls_signature(&current);
             currentChanged = !wq_ls_signature_equal(signature, gLSStoreSignature);
-            if (!currentChanged) return;
+            if (!currentChanged) { validatedAt = now; return; }
         } else {
             currentChanged = YES;
         }

@@ -197,6 +197,7 @@ NSString *wq_sqlite_family_skipped_text(NSString *failedName);
 // Why a file of a SQLite set is not copied: its set has rows in a -wal or a
 // hot -journal that aren't in the database yet (a copy would miss them or
 // carry them without it). nil when copying it is fine. Grants as needed.
+BOOL wq_sqlite_companion_holds_changes(NSString *path, off_t size);
 NSString *_Nullable wq_sqlite_copy_refusal(NSString *path);
 
 // A name in dir that nothing uses yet: "Name", "Name 2", … (keeps the

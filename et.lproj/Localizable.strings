@@ -670,7 +670,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · identifikaator puudub";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · konteineri identiteet pole saadaval";
 "text" = "tekst";
-"Home.Button" = "Home.Button";
 "Please wait…" = "Palun oodake…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@ kirjutatakse samas asukohas üle. Praegusest versioonist luuakse esmalt varukoopia.";
 "%@, %@" = "%@, %@";
@@ -1047,7 +1046,7 @@
 "Theme" = "Teema";
 "Default" = "Vaikimisi";
 "Custom Color" = "Kohandatud värv";
-"by %@" = "autor %@ ";
+"by %@" = "autor %@";
 "Import Theme…" = "Impordi teema…";
 "Export Current Colors…" = "Ekspordi praegused värvid…";
 "A theme is a small .wqtheme file (JSON) with colors for dark and light mode. Export Current Colors gives you one to start from; the format is described in the README on GitHub. Open a .wqtheme file with WQ Files to install it." = "Teema on väike .wqtheme-fail (JSON), mis sisaldab tumeda ja heleda režiimi värve. Ekspordi praegused värvid annab lähtefaili; vormingut kirjeldatakse GitHubi README-failis. Installimiseks avage .wqtheme-fail WQ Filesiga.";
@@ -1233,8 +1232,8 @@
 "Back Up App Group" = "Varunda rakenduserühm";
 "Back up ${bundleID}" = "Varunda rakenduse andmed: ${bundleID}";
 "Back up the App Group ${groupID}" = "Varunda rakenduserühm: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Varundab rakenduserühma kausta ja tagastab varukoopia kausta. Mõni rakendus hoiab enamikku andmeid rühmas. Vajab WQ Filesi seadetes valikut „Luba otseteedel faile muuta”.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Varundab rakenduse kaustad Documents ja Library ning tagastab varukoopia kausta. Vajab WQ Filesi seadetes valikut „Luba otseteedel faile muuta”.";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Varundab rakenduserühma kausta ja tagastab varukoopia kausta. Mõni rakendus hoiab enamikku andmeid rühmas. Vajab WQ Filesi seadetes valikut „Luba otseteedel faile lugeda + Luba otseteedel faile muuta”.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Varundab rakenduse kaustad Documents ja Library ning tagastab varukoopia kausta. Vajab WQ Filesi seadetes valikut „Luba otseteedel faile lugeda + Luba otseteedel faile muuta”.";
 "Backup" = "Varukoopia";
 "Clean App Caches" = "Tühjenda rakenduse vahemälud";
 "Clean the caches of ${bundleID}" = "Tühjenda rakenduse vahemälud: ${bundleID}";
@@ -1357,13 +1356,13 @@
 "Testing hotd0g" = "hotd0g testimine";
 "Connecting to Siri Shortcuts and listing the app folders…" = "Ühendamine Siri Shortcutsiga ja rakenduste kaustade loendamine…";
 "Set Up hotd0g Without iCloud" = "hotd0g seadistamine ilma iCloudita";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Valige ükskõik milline kaust jaotises On My iPhone. WQ Files salvestab hotd0g jaoks FileProvider-i järjehoidja; kausta ennast ei loeta, ei kopeerita ega muudeta. Seda tuleb uuesti teha ainult siis, kui salvestatud järjehoidja lakkab töötamast.";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Valige ükskõik milline kaust jaotises „Minu iPhone'is”. WQ Files salvestab hotd0g jaoks FileProvider-i järjehoidja; kausta ennast ei loeta, ei kopeerita ega muudeta. Seda tuleb uuesti teha ainult siis, kui salvestatud järjehoidja lakkab töötamast.";
 "Choose Folder" = "Vali kaust";
 "Local Setup Failed" = "Kohalik seadistamine ebaõnnestus";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Valitud üksus ei andnud FileProvider-i järjehoidjat. Valige kaust jaotises On My iPhone või mõne muu failiteenuse pakkuja juures. Üksikasju vt Log.";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Valitud üksus ei andnud FileProvider-i järjehoidjat. Valige kaust jaotises „Minu iPhone'is” või mõne muu failiteenuse pakkuja juures. Üksikasju vt Log.";
 "hotd0g Still Can't Connect" = "hotd0g ei saa endiselt ühendust";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "Kandja on salvestatud, kuid hotd0g ei suutnud kausta loetleda: %@\n\nÜksikasju vt Log.";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g kohalik seadistus: iOS 18 ja iOS 27 puhul vajab hotd0g FileProvider-i järjehoidjat; iOS 15/16/17 ei vaja seda. Kui iCloud Drive on väljas, valige üks kord kaust jaotises On My iPhone; valitud kausta ei loeta. Seal, kus worse_query juba töötab, on see valikuline — ainult hotd0g kiirema otseloenduse jaoks. iOS 18 ja parandatud iOS 27.3 puhul loendab WQ Files rakenduste kaustu hotd0g kaudu, mitte ei skaneeri kõiki faile.";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g kohalik seadistus: iOS 18 ja iOS 27 puhul vajab hotd0g FileProvider-i järjehoidjat; iOS 15/16/17 ei vaja seda. Kui iCloud Drive on väljas, valige üks kord kaust jaotises „Minu iPhone'is”; valitud kausta ei loeta. Seal, kus worse_query juba töötab, on see valikuline — ainult hotd0g kiirema otseloenduse jaoks. iOS 18 ja parandatud iOS 27.3 puhul loendab WQ Files rakenduste kaustu hotd0g kaudu, mitte ei skaneeri kõiki faile.";
 "%@. The previous data was put back.%@" = "%@. Eelmised andmed taastati.%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@ ja ka eelmiste andmete taastamine ebaõnnestus (%@). Need on varukoopias %@; vt Logi.%@";
 "%@ Some selected backups may still exist." = "%@ Mõned valitud varukoopiad võivad veel alles olla.";
@@ -1379,8 +1378,8 @@
 "Flow" = "Voog";
 "Minimal" = "Minimaalne";
 "WQ Files requires iOS 15 or later." = "WQ Files vajab iOS-i 15 või uhemat.";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "FileProvider-i kandja puudub; valige kaust jaotises On My iPhone hotd0g kohalikus seadistuses";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "FileProvider-i kandja puudub ja tavaline järjehoidja tee lükatakse selles iOS-i versioonis tagasi; valige kaust jaotises On My iPhone hotd0g kohalikus seadistuses";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "FileProvider-i kandja puudub; valige kaust jaotises „Minu iPhone'is” hotd0g kohalikus seadistuses";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "FileProvider-i kandja puudub ja tavaline järjehoidja tee lükatakse selles iOS-i versioonis tagasi; valige kaust jaotises „Minu iPhone'is” hotd0g kohalikus seadistuses";
 "failed" = "ebaõnnestus";
 
 /* media errors */

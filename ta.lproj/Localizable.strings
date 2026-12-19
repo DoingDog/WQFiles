@@ -670,7 +670,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · அடையாளங்காட்டி இல்லை";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · container அடையாளம் கிடைக்கவில்லை";
 "text" = "உரை";
-"Home.Button" = "Home.Button";
 "Please wait…" = "காத்திருக்கவும்…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@ அதே இடத்தில் மேலெழுதப்படும். முதலில் தற்போதைய பதிப்பு Backups-இல் காப்புப்பிரதி எடுக்கப்படும்.";
 "%@, %@" = "%@, %@";
@@ -1089,7 +1088,7 @@
 "From the inspector in %@. Tap a value to copy it." = "%@ இல் உள்ள ஆய்வியிலிருந்து. மதிப்பை நகலெடுக்க அதைத் தட்டவும்.";
 "Inspectors" = "ஆய்விகள்";
 "No Custom Inspectors" = "தனிப்பயன் ஆய்விகள் இல்லை";
-"No inspector is set up for .%@ files. Use one anyway?" = " .%@ கோப்புகளுக்கு ஆய்வி அமைக்கப்படவில்லை. இருந்தாலும் ஒன்றைப் பயன்படுத்தவா?";
+"No inspector is set up for .%@ files. Use one anyway?" = ".%@ கோப்புகளுக்கு ஆய்வி அமைக்கப்படவில்லை. இருந்தாலும் ஒன்றைப் பயன்படுத்தவா?";
 "Open Inspectors Folder" = "ஆய்விகள் கோப்புறையைத் திற";
 "Row %lu of section %lu is not an object." = "பிரிவு %lu இன் வரிசை %lu ஒரு object அல்ல.";
 "Running the inspector…" = "ஆய்வியை இயக்குகிறது…";
@@ -1233,8 +1232,8 @@
 "Back Up App Group" = "செயலிக் குழுவைக் காப்புப் பிரதி எடு";
 "Back up ${bundleID}" = "செயலித் தரவைக் காப்புப் பிரதி எடு: ${bundleID}";
 "Back up the App Group ${groupID}" = "செயலிக் குழுவைக் காப்புப் பிரதி எடு: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "செயலிக் குழுவின் கோப்புறையைக் காப்புப் பிரதி எடுத்து, காப்புப் பிரதிக் கோப்புறையைத் தருகிறது. சில செயலிகள் பெரும்பாலான தரவைக் குழுவில் வைத்திருக்கும். WQ Files அமைப்புகளில் “கோப்புகளை மாற்ற Shortcuts-ஐ அனுமதி” இயக்கப்பட்டிருக்க வேண்டும்.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "செயலியின் Documents மற்றும் Library ஐக் காப்புப் பிரதி எடுத்து, காப்புப் பிரதிக் கோப்புறையைத் தருகிறது. WQ Files அமைப்புகளில் “கோப்புகளை மாற்ற Shortcuts-ஐ அனுமதி” இயக்கப்பட்டிருக்க வேண்டும்.";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "செயலிக் குழுவின் கோப்புறையைக் காப்புப் பிரதி எடுத்து, காப்புப் பிரதிக் கோப்புறையைத் தருகிறது. சில செயலிகள் பெரும்பாலான தரவைக் குழுவில் வைத்திருக்கும். WQ Files அமைப்புகளில் “கோப்புகளைப் படிக்க Shortcuts-ஐ அனுமதி + கோப்புகளை மாற்ற Shortcuts-ஐ அனுமதி” இயக்கப்பட்டிருக்க வேண்டும்.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "செயலியின் Documents மற்றும் Library ஐக் காப்புப் பிரதி எடுத்து, காப்புப் பிரதிக் கோப்புறையைத் தருகிறது. WQ Files அமைப்புகளில் “கோப்புகளைப் படிக்க Shortcuts-ஐ அனுமதி + கோப்புகளை மாற்ற Shortcuts-ஐ அனுமதி” இயக்கப்பட்டிருக்க வேண்டும்.";
 "Backup" = "காப்புப் பிரதி";
 "Clean App Caches" = "செயலியின் தற்காலிகச் சேமிப்பை அழி";
 "Clean the caches of ${bundleID}" = "செயலியின் தற்காலிகச் சேமிப்பை அழி: ${bundleID}";
@@ -1357,13 +1356,13 @@
 "Testing hotd0g" = "hotd0g சோதிக்கப்படுகிறது";
 "Connecting to Siri Shortcuts and listing the app folders…" = "Siri Shortcuts-உடன் இணைந்து ஆப் கோப்புறைகளைப் பட்டியலிடுகிறது…";
 "Set Up hotd0g Without iCloud" = "iCloud இல்லாமல் hotd0g அமைக்கவும்";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "On My iPhone-இன் கீழ் எந்தக் கோப்புறையையும் தேர்ந்தெடுக்கவும். WQ Files hotd0g-க்கான அதன் FileProvider புக்மார்க்கைச் சேமிக்கிறது; கோப்புறை படிக்கப்படவோ நகலெடுக்கப்படவோ மாற்றப்படவோ இல்லை. சேமிக்கப்பட்ட புக்மார்க் வேலை செய்வதை நிறுத்தினால் மட்டுமே இதை மீண்டும் செய்ய வேண்டும்.";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "“எனது iPhone-இல்”-இன் கீழ் எந்தக் கோப்புறையையும் தேர்ந்தெடுக்கவும். WQ Files hotd0g-க்கான அதன் FileProvider புக்மார்க்கைச் சேமிக்கிறது; கோப்புறை படிக்கப்படவோ நகலெடுக்கப்படவோ மாற்றப்படவோ இல்லை. சேமிக்கப்பட்ட புக்மார்க் வேலை செய்வதை நிறுத்தினால் மட்டுமே இதை மீண்டும் செய்ய வேண்டும்.";
 "Choose Folder" = "கோப்புறையைத் தேர்ந்தெடு";
 "Local Setup Failed" = "உள்ளூர் அமைப்பு தோல்வியடைந்தது";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "தேர்ந்தெடுத்த உருப்படி FileProvider புக்மார்க்கை வழங்கவில்லை. On My iPhone அல்லது வேறு கோப்பு வழங்குநரின் கீழ் ஒரு கோப்புறையைத் தேர்ந்தெடுக்கவும். விவரங்களுக்கு Log பார்க்கவும்.";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "தேர்ந்தெடுத்த உருப்படி FileProvider புக்மார்க்கை வழங்கவில்லை. “எனது iPhone-இல்” அல்லது வேறு கோப்பு வழங்குநரின் கீழ் ஒரு கோப்புறையைத் தேர்ந்தெடுக்கவும். விவரங்களுக்கு Log பார்க்கவும்.";
 "hotd0g Still Can't Connect" = "hotd0g இன்னும் இணைக்க முடியவில்லை";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "கேரியர் சேமிக்கப்பட்டது, ஆனால் hotd0g ஒரு கோப்புறையைப் பட்டியலிட முடியவில்லை: %@\n\nவிவரங்களுக்கு Log பார்க்கவும்.";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g உள்ளூர் அமைவு: iOS 18 மற்றும் iOS 27-இல் hotd0g-க்கு FileProvider புக்மார்க் தேவை; iOS 15/16/17-க்கு எதுவும் தேவையில்லை. iCloud Drive அணைக்கப்பட்டிருந்தால், ஒருமுறை On My iPhone-இன் கீழ் ஒரு கோப்புறையைத் தேர்ந்தெடுக்கவும்; தேர்ந்தெடுத்த கோப்புறை படிக்கப்படுவதில்லை. worse_query ஏற்கனவே வேலை செய்யும் இடத்தில், இது விருப்பமானது — hotd0g-இன் விரைவான நேரடிப் பட்டியலுக்கு மட்டுமே. iOS 18 மற்றும் இணைப்பு செய்யப்பட்ட iOS 27.3-இல், WQ Files எல்லாக் கோப்புகளையும் ஸ்கேன் செய்வதற்குப் பதிலாக hotd0g வழியாக ஆப் கோப்புறைகளைப் பட்டியலிடுகிறது.";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g உள்ளூர் அமைவு: iOS 18 மற்றும் iOS 27-இல் hotd0g-க்கு FileProvider புக்மார்க் தேவை; iOS 15/16/17-க்கு எதுவும் தேவையில்லை. iCloud Drive அணைக்கப்பட்டிருந்தால், ஒருமுறை “எனது iPhone-இல்”-இன் கீழ் ஒரு கோப்புறையைத் தேர்ந்தெடுக்கவும்; தேர்ந்தெடுத்த கோப்புறை படிக்கப்படுவதில்லை. worse_query ஏற்கனவே வேலை செய்யும் இடத்தில், இது விருப்பமானது — hotd0g-இன் விரைவான நேரடிப் பட்டியலுக்கு மட்டுமே. iOS 18 மற்றும் இணைப்பு செய்யப்பட்ட iOS 27.3-இல், WQ Files எல்லாக் கோப்புகளையும் ஸ்கேன் செய்வதற்குப் பதிலாக hotd0g வழியாக ஆப் கோப்புறைகளைப் பட்டியலிடுகிறது.";
 "%@. The previous data was put back.%@" = "%@. முந்தைய தரவு மீண்டும் வைக்கப்பட்டது.%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@, மேலும் முந்தைய தரவை மீண்டும் வைப்பதும் தோல்வியடைந்தது (%@). அது காப்புநகல் %@-இல் உள்ளது; பதிவைப் பார்க்கவும்.%@";
 "%@ Some selected backups may still exist." = "%@ தேர்ந்தெடுத்த சில காப்புநகல்கள் இன்னும் இருக்கக்கூடும்.";
@@ -1379,8 +1378,8 @@
 "Flow" = "பாய்வு";
 "Minimal" = "குறைந்தபட்ச";
 "WQ Files requires iOS 15 or later." = "WQ Files-க்கு iOS 15 அல்லது அதற்குப் பிந்தையது தேவை.";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "FileProvider கேரியர் இல்லை; hotd0g Local Setup-இல் On My iPhone-இன் கீழ் ஒரு கோப்புறையைத் தேர்ந்தெடுக்கவும்";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "FileProvider கேரியர் இல்லை, மேலும் இந்த iOS பதிப்பில் சாதாரண புக்மார்க் வழி நிராகரிக்கப்படுகிறது; hotd0g Local Setup-இல் On My iPhone-இன் கீழ் ஒரு கோப்புறையைத் தேர்ந்தெடுக்கவும்";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "FileProvider கேரியர் இல்லை; hotd0g Local Setup-இல் “எனது iPhone-இல்”-இன் கீழ் ஒரு கோப்புறையைத் தேர்ந்தெடுக்கவும்";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "FileProvider கேரியர் இல்லை, மேலும் இந்த iOS பதிப்பில் சாதாரண புக்மார்க் வழி நிராகரிக்கப்படுகிறது; hotd0g Local Setup-இல் “எனது iPhone-இல்”-இன் கீழ் ஒரு கோப்புறையைத் தேர்ந்தெடுக்கவும்";
 "failed" = "தோல்வி";
 
 /* media errors */

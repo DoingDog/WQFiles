@@ -670,7 +670,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · немає ідентифікатора";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · ідентифікатор контейнера недоступний";
 "text" = "текст";
-"Home.Button" = "Home.Button";
 "Please wait…" = "Зачекайте…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@ буде перезаписано на місці. Спочатку поточну версію буде скопійовано до резервних копій.";
 "%@, %@" = "%@, %@";
@@ -1233,8 +1232,8 @@
 "Back Up App Group" = "Створити резервну копію групи програм";
 "Back up ${bundleID}" = "Створити резервну копію даних програми: ${bundleID}";
 "Back up the App Group ${groupID}" = "Створити резервну копію групи програм: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Створює копію папки групи програм і повертає папку резервної копії. Деякі програми зберігають більшість даних у групі. Потрібно ввімкнути «Дозволити Shortcuts змінювати файли» у налаштуваннях WQ Files.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Створює копію Documents і Library програми й повертає папку резервної копії. Потрібно ввімкнути «Дозволити Shortcuts змінювати файли» у налаштуваннях WQ Files.";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Створює копію папки групи програм і повертає папку резервної копії. Деякі програми зберігають більшість даних у групі. Потрібно ввімкнути «Дозволити Shortcuts читати файли + Дозволити Shortcuts змінювати файли» у налаштуваннях WQ Files.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Створює копію Documents і Library програми й повертає папку резервної копії. Потрібно ввімкнути «Дозволити Shortcuts читати файли + Дозволити Shortcuts змінювати файли» у налаштуваннях WQ Files.";
 "Backup" = "Резервна копія";
 "Clean App Caches" = "Очистити кеш програми";
 "Clean the caches of ${bundleID}" = "Очистити кеш програми: ${bundleID}";
@@ -1357,13 +1356,13 @@
 "Testing hotd0g" = "Перевірка hotd0g";
 "Connecting to Siri Shortcuts and listing the app folders…" = "Підключення до Siri Shortcuts і перелік папок програм…";
 "Set Up hotd0g Without iCloud" = "Налаштування hotd0g без iCloud";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Виберіть будь-яку папку в розділі On My iPhone. WQ Files зберігає закладку FileProvider для hotd0g; сама папка не читається, не копіюється й не змінюється. Повторити це потрібно, лише якщо збережена закладка перестане працювати.";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Виберіть будь-яку папку в розділі «На iPhone». WQ Files зберігає закладку FileProvider для hotd0g; сама папка не читається, не копіюється й не змінюється. Повторити це потрібно, лише якщо збережена закладка перестане працювати.";
 "Choose Folder" = "Вибрати папку";
 "Local Setup Failed" = "Не вдалося виконати локальне налаштування";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Вибраний елемент не надав закладку FileProvider. Виберіть папку в розділі On My iPhone або в іншого постачальника файлів. Докладніше див. у Log.";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Вибраний елемент не надав закладку FileProvider. Виберіть папку в розділі «На iPhone» або в іншого постачальника файлів. Докладніше див. у Log.";
 "hotd0g Still Can't Connect" = "hotd0g досі не може підключитися";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "Носій збережено, але hotd0g не вдалося перелічити папку: %@\n\nДокладніше див. у Log.";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "Локальне налаштування hotd0g: в iOS 18 та iOS 27 hotd0g потрібна закладка FileProvider; iOS 15/16/17 обходяться без неї. Якщо iCloud Drive вимкнено, один раз виберіть папку в розділі On My iPhone; вибрана папка не читається. Там, де worse_query уже працює, це необов'язково — лише для швидшого прямого переліку hotd0g. В iOS 18 і виправленій iOS 27.3 WQ Files перелічує папки програм через hotd0g замість сканування всіх файлів.";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "Локальне налаштування hotd0g: в iOS 18 та iOS 27 hotd0g потрібна закладка FileProvider; iOS 15/16/17 обходяться без неї. Якщо iCloud Drive вимкнено, один раз виберіть папку в розділі «На iPhone»; вибрана папка не читається. Там, де worse_query уже працює, це необов'язково — лише для швидшого прямого переліку hotd0g. В iOS 18 і виправленій iOS 27.3 WQ Files перелічує папки програм через hotd0g замість сканування всіх файлів.";
 "%@. The previous data was put back.%@" = "%@. Попередні дані відновлено.%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@, і відновити попередні дані також не вдалося (%@). Вони в резервній копії %@; див. Журнал.%@";
 "%@ Some selected backups may still exist." = "%@ Деякі вибрані резервні копії можуть ще існувати.";
@@ -1379,8 +1378,8 @@
 "Flow" = "Потік";
 "Minimal" = "Мінімальний";
 "WQ Files requires iOS 15 or later." = "Для WQ Files потрібна iOS 15 або новіша.";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "немає носія FileProvider; виберіть папку в розділі On My iPhone у локальному налаштуванні hotd0g";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "немає носія FileProvider, і простий шлях через закладку відхиляється в цій версії iOS; виберіть папку в розділі On My iPhone у локальному налаштуванні hotd0g";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "немає носія FileProvider; виберіть папку в розділі «На iPhone» у локальному налаштуванні hotd0g";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "немає носія FileProvider, і простий шлях через закладку відхиляється в цій версії iOS; виберіть папку в розділі «На iPhone» у локальному налаштуванні hotd0g";
 "failed" = "не вдалося";
 
 /* media errors */

@@ -670,7 +670,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · ไม่มีตัวระบุ";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · ไม่มีข้อมูลตัวตนคอนเทนเนอร์";
 "text" = "ข้อความ";
-"Home.Button" = "Home.Button";
 "Please wait…" = "โปรดรอ…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@ จะถูกเขียนทับที่เดิม เวอร์ชันปัจจุบันจะถูกสำรองไปยังข้อมูลสำรองก่อน";
 "%@, %@" = "%@, %@";
@@ -1233,8 +1232,8 @@
 "Back Up App Group" = "สำรองข้อมูลกลุ่มแอป";
 "Back up ${bundleID}" = "สำรองข้อมูลแอป: ${bundleID}";
 "Back up the App Group ${groupID}" = "สำรองข้อมูลกลุ่มแอป: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "สำรองโฟลเดอร์ของกลุ่มแอปและส่งคืนโฟลเดอร์ข้อมูลสำรอง บางแอปเก็บข้อมูลส่วนใหญ่ไว้ในกลุ่ม ต้องเปิด “อนุญาตให้คำสั่งลัดเปลี่ยนแปลงไฟล์” ในการตั้งค่า WQ Files";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "สำรอง Documents และ Library ของแอปและส่งคืนโฟลเดอร์ข้อมูลสำรอง ต้องเปิด “อนุญาตให้คำสั่งลัดเปลี่ยนแปลงไฟล์” ในการตั้งค่า WQ Files";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "สำรองโฟลเดอร์ของกลุ่มแอปและส่งคืนโฟลเดอร์ข้อมูลสำรอง บางแอปเก็บข้อมูลส่วนใหญ่ไว้ในกลุ่ม ต้องเปิด “อนุญาตให้คำสั่งลัดอ่านไฟล์ + อนุญาตให้คำสั่งลัดเปลี่ยนแปลงไฟล์” ในการตั้งค่า WQ Files";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "สำรอง Documents และ Library ของแอปและส่งคืนโฟลเดอร์ข้อมูลสำรอง ต้องเปิด “อนุญาตให้คำสั่งลัดอ่านไฟล์ + อนุญาตให้คำสั่งลัดเปลี่ยนแปลงไฟล์” ในการตั้งค่า WQ Files";
 "Backup" = "ข้อมูลสำรอง";
 "Clean App Caches" = "ล้างแคชของแอป";
 "Clean the caches of ${bundleID}" = "ล้างแคชของแอป: ${bundleID}";
@@ -1357,13 +1356,13 @@
 "Testing hotd0g" = "กำลังทดสอบ hotd0g";
 "Connecting to Siri Shortcuts and listing the app folders…" = "กำลังเชื่อมต่อกับ Siri Shortcuts และแสดงรายการโฟลเดอร์ของแอป…";
 "Set Up hotd0g Without iCloud" = "ตั้งค่า hotd0g โดยไม่ใช้ iCloud";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "เลือกโฟลเดอร์ใดก็ได้ภายใต้ On My iPhone WQ Files จะบันทึก FileProvider bookmark สำหรับ hotd0g โดยโฟลเดอร์นั้นจะไม่ถูกอ่าน คัดลอก หรือแก้ไข คุณจะต้องทำอีกครั้งก็ต่อเมื่อ bookmark ที่บันทึกไว้ใช้งานไม่ได้แล้ว";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "เลือกโฟลเดอร์ใดก็ได้ภายใต้ “ใน iPhone ของฉัน” WQ Files จะบันทึก FileProvider bookmark สำหรับ hotd0g โดยโฟลเดอร์นั้นจะไม่ถูกอ่าน คัดลอก หรือแก้ไข คุณจะต้องทำอีกครั้งก็ต่อเมื่อ bookmark ที่บันทึกไว้ใช้งานไม่ได้แล้ว";
 "Choose Folder" = "เลือกโฟลเดอร์";
 "Local Setup Failed" = "การตั้งค่าโลคอลล้มเหลว";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "รายการที่เลือกไม่ได้ให้ FileProvider bookmark โปรดเลือกโฟลเดอร์ภายใต้ On My iPhone หรือผู้ให้บริการไฟล์อื่น ดูรายละเอียดได้ที่ Log";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "รายการที่เลือกไม่ได้ให้ FileProvider bookmark โปรดเลือกโฟลเดอร์ภายใต้ “ใน iPhone ของฉัน” หรือผู้ให้บริการไฟล์อื่น ดูรายละเอียดได้ที่ Log";
 "hotd0g Still Can't Connect" = "hotd0g ยังคงเชื่อมต่อไม่ได้";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "บันทึก carrier แล้ว แต่ hotd0g ไม่สามารถแสดงรายการโฟลเดอร์ได้: %@\n\nดูรายละเอียดได้ที่ Log";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "ตั้งค่า hotd0g ในเครื่อง: บน iOS 18 และ iOS 27 hotd0g ต้องมี FileProvider bookmark ส่วน iOS 15/16/17 ไม่ต้อง เมื่อปิด iCloud Drive ให้เลือกโฟลเดอร์ภายใต้ On My iPhone หนึ่งครั้ง โดยโฟลเดอร์ที่เลือกจะไม่ถูกอ่าน ในที่ที่ worse_query ทำงานได้อยู่แล้ว ขั้นตอนนี้เป็นทางเลือก — สำหรับการแสดงรายการโดยตรงที่เร็วกว่าของ hotd0g เท่านั้น บน iOS 18 และ iOS 27.3 ที่แพตช์แล้ว WQ Files จะแสดงรายการโฟลเดอร์ของแอปผ่าน hotd0g แทนการสแกนไฟล์ทั้งหมด";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "ตั้งค่า hotd0g ในเครื่อง: บน iOS 18 และ iOS 27 hotd0g ต้องมี FileProvider bookmark ส่วน iOS 15/16/17 ไม่ต้อง เมื่อปิด iCloud Drive ให้เลือกโฟลเดอร์ภายใต้ “ใน iPhone ของฉัน” หนึ่งครั้ง โดยโฟลเดอร์ที่เลือกจะไม่ถูกอ่าน ในที่ที่ worse_query ทำงานได้อยู่แล้ว ขั้นตอนนี้เป็นทางเลือก — สำหรับการแสดงรายการโดยตรงที่เร็วกว่าของ hotd0g เท่านั้น บน iOS 18 และ iOS 27.3 ที่แพตช์แล้ว WQ Files จะแสดงรายการโฟลเดอร์ของแอปผ่าน hotd0g แทนการสแกนไฟล์ทั้งหมด";
 "%@. The previous data was put back.%@" = "%@. ข้อมูลก่อนหน้าถูกนำกลับคืนแล้ว%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@ และการนำข้อมูลก่อนหน้ากลับคืนก็ล้มเหลวเช่นกัน (%@) ข้อมูลอยู่ในแบ็กอัป %@; ดูที่บันทึก%@";
 "%@ Some selected backups may still exist." = "%@ แบ็กอัปที่เลือกไว้อาจยังมีอยู่";
@@ -1379,8 +1378,8 @@
 "Flow" = "โฟลว์";
 "Minimal" = "มินิมอล";
 "WQ Files requires iOS 15 or later." = "WQ Files ต้องใช้ iOS 15 ขึ้นไป";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "ไม่มี FileProvider carrier; เลือกโฟลเดอร์ภายใต้ On My iPhone ในการตั้งค่าโลคอลของ hotd0g";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "ไม่มี FileProvider carrier และเส้นทาง bookmark แบบธรรมดาถูกปฏิเสธใน iOS เวอร์ชันนี้; เลือกโฟลเดอร์ภายใต้ On My iPhone ในการตั้งค่าโลคอลของ hotd0g";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "ไม่มี FileProvider carrier; เลือกโฟลเดอร์ภายใต้ “ใน iPhone ของฉัน” ในการตั้งค่าโลคอลของ hotd0g";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "ไม่มี FileProvider carrier และเส้นทาง bookmark แบบธรรมดาถูกปฏิเสธใน iOS เวอร์ชันนี้; เลือกโฟลเดอร์ภายใต้ “ใน iPhone ของฉัน” ในการตั้งค่าโลคอลของ hotd0g";
 "failed" = "ล้มเหลว";
 
 /* media errors */

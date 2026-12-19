@@ -113,7 +113,7 @@
 	<key>Copy %lu items</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
-		<string>Копирај %#@n@</string>
+		<string>Kopiraj %#@n@</string>
 		<key>n</key>
 		<dict>
 			<key>NSStringFormatSpecTypeKey</key>
@@ -121,11 +121,11 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lu</string>
 			<key>few</key>
-			<string>%lu ставке</string>
+			<string>%lu stavke</string>
 			<key>one</key>
-			<string>%lu ставку</string>
+			<string>%lu stavku</string>
 			<key>other</key>
-			<string>%lu ставки</string>
+			<string>%lu stavki</string>
 		</dict>
 	</dict>
 	<key>Copying %lu items</key>
@@ -139,11 +139,11 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>lu</string>
 			<key>few</key>
-			<string>Копирају се %lu ставке</string>
+			<string>Kopiraju se %lu stavke</string>
 			<key>one</key>
-			<string>Копира се %lu ставка</string>
+			<string>Kopira se %lu stavka</string>
 			<key>other</key>
-			<string>Копира се %lu ставки</string>
+			<string>Kopira se %lu stavki</string>
 		</dict>
 	</dict>
 	<key>Delete %lu items?</key>

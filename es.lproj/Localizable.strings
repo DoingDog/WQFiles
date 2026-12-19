@@ -670,7 +670,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · sin identificador";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · identidad del contenedor no disponible";
 "text" = "texto";
-"Home.Button" = "Inicio";
 "Please wait…" = "Espera…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@ se sobrescribirá directamente. Primero se hará una copia de seguridad de la versión actual en “Copias de seguridad”.";
 "%@, %@" = "%@, %@";
@@ -1233,8 +1232,8 @@
 "Back Up App Group" = "Respaldar un grupo de apps";
 "Back up ${bundleID}" = "Respaldar los datos de una app: ${bundleID}";
 "Back up the App Group ${groupID}" = "Respaldar un grupo de apps: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Crea una copia de la carpeta del grupo de apps y devuelve la carpeta de respaldo. Algunas apps guardan la mayor parte de sus datos en un grupo. Requiere activar «Permitir que Atajos cambie archivos» en los ajustes de WQ Files.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Crea una copia de Documents y Library de una app y devuelve la carpeta de respaldo. Requiere activar «Permitir que Atajos cambie archivos» en los ajustes de WQ Files.";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Crea una copia de la carpeta del grupo de apps y devuelve la carpeta de respaldo. Algunas apps guardan la mayor parte de sus datos en un grupo. Requiere activar «Permitir que Atajos lea archivos + Permitir que Atajos cambie archivos» en los ajustes de WQ Files.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Crea una copia de Documents y Library de una app y devuelve la carpeta de respaldo. Requiere activar «Permitir que Atajos lea archivos + Permitir que Atajos cambie archivos» en los ajustes de WQ Files.";
 "Backup" = "Copia de seguridad";
 "Clean App Caches" = "Limpiar la caché de una app";
 "Clean the caches of ${bundleID}" = "Limpiar la caché de una app: ${bundleID}";
@@ -1357,13 +1356,13 @@
 "Testing hotd0g" = "Probando hotd0g";
 "Connecting to Siri Shortcuts and listing the app folders…" = "Conectando con Siri Shortcuts y listando las carpetas de apps…";
 "Set Up hotd0g Without iCloud" = "Configurar hotd0g sin iCloud";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Elige cualquier carpeta dentro de On My iPhone. WQ Files guarda su marcador de FileProvider para hotd0g; la carpeta en sí no se lee, copia ni modifica. Solo tendrás que repetir esta operación si el marcador guardado deja de funcionar.";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Elige cualquier carpeta dentro de «En mi iPhone». WQ Files guarda su marcador de FileProvider para hotd0g; la carpeta en sí no se lee, copia ni modifica. Solo tendrás que repetir esta operación si el marcador guardado deja de funcionar.";
 "Choose Folder" = "Elegir carpeta";
 "Local Setup Failed" = "Error en la configuración local";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "El elemento seleccionado no proporcionó un marcador de FileProvider. Elige una carpeta dentro de On My iPhone u otro proveedor de archivos. Consulta Log para más detalles.";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "El elemento seleccionado no proporcionó un marcador de FileProvider. Elige una carpeta dentro de «En mi iPhone» u otro proveedor de archivos. Consulta Log para más detalles.";
 "hotd0g Still Can't Connect" = "hotd0g sigue sin poder conectarse";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "El portador está guardado, pero hotd0g no pudo listar una carpeta: %@\n\nConsulta Log para más detalles.";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "Configuración local de hotd0g: en iOS 18 e iOS 27 hotd0g necesita un marcador de FileProvider; iOS 15/16/17 no necesitan ninguno. Si iCloud Drive está desactivado, elige una vez una carpeta dentro de On My iPhone; la carpeta seleccionada no se lee. Donde worse_query ya funciona, esto es opcional — solo para la lista directa más rápida de hotd0g. En iOS 18 y iOS 27.3 parcheado, WQ Files lista las carpetas de apps a través de hotd0g en lugar de escanear todos los archivos.";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "Configuración local de hotd0g: en iOS 18 e iOS 27 hotd0g necesita un marcador de FileProvider; iOS 15/16/17 no necesitan ninguno. Si iCloud Drive está desactivado, elige una vez una carpeta dentro de «En mi iPhone»; la carpeta seleccionada no se lee. Donde worse_query ya funciona, esto es opcional — solo para la lista directa más rápida de hotd0g. En iOS 18 y iOS 27.3 parcheado, WQ Files lista las carpetas de apps a través de hotd0g en lugar de escanear todos los archivos.";
 "%@. The previous data was put back.%@" = "%@. Se han restaurado los datos anteriores.%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@, y restaurar los datos anteriores también falló (%@). Están en la copia de seguridad %@; consulta el Log.%@";
 "%@ Some selected backups may still exist." = "%@ Es posible que aún existan algunas copias de seguridad seleccionadas.";
@@ -1379,8 +1378,8 @@
 "Flow" = "Flujo";
 "Minimal" = "Mínimo";
 "WQ Files requires iOS 15 or later." = "WQ Files requiere iOS 15 o posterior.";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "no hay portador de FileProvider; elige una carpeta dentro de On My iPhone en la configuración local de hotd0g";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "no hay portador de FileProvider y la ruta del marcador simple se rechaza en esta versión de iOS; elige una carpeta dentro de On My iPhone en la configuración local de hotd0g";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "no hay portador de FileProvider; elige una carpeta dentro de «En mi iPhone» en la configuración local de hotd0g";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "no hay portador de FileProvider y la ruta del marcador simple se rechaza en esta versión de iOS; elige una carpeta dentro de «En mi iPhone» en la configuración local de hotd0g";
 "failed" = "error";
 
 /* media errors */

@@ -670,7 +670,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · 식별자 없음";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · 컨테이너 식별 정보 사용 불가";
 "text" = "텍스트";
-"Home.Button" = "홈";
 "Please wait…" = "잠시 기다려 주십시오…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@이(가) 원래 위치에 덮어쓰기됩니다. 현재 버전이 먼저 Backups에 백업됩니다.";
 "%@, %@" = "%@, %@";
@@ -1233,8 +1232,8 @@
 "Back Up App Group" = "앱 그룹 백업";
 "Back up ${bundleID}" = "앱 데이터 백업: ${bundleID}";
 "Back up the App Group ${groupID}" = "앱 그룹 백업: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "앱 그룹의 폴더를 백업하고 백업 폴더를 반환합니다. 일부 앱은 대부분의 데이터를 그룹에 저장합니다. WQ Files 설정에서 ‘단축어가 파일을 변경하도록 허용’을 켜야 합니다.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "앱의 Documents 및 Library를 백업하고 백업 폴더를 반환합니다. WQ Files 설정에서 ‘단축어가 파일을 변경하도록 허용’을 켜야 합니다.";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "앱 그룹의 폴더를 백업하고 백업 폴더를 반환합니다. 일부 앱은 대부분의 데이터를 그룹에 저장합니다. WQ Files 설정에서 ‘단축어가 파일을 읽도록 허용 + 단축어가 파일을 변경하도록 허용’을 켜야 합니다.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "앱의 Documents 및 Library를 백업하고 백업 폴더를 반환합니다. WQ Files 설정에서 ‘단축어가 파일을 읽도록 허용 + 단축어가 파일을 변경하도록 허용’을 켜야 합니다.";
 "Backup" = "백업";
 "Clean App Caches" = "앱 캐시 정리";
 "Clean the caches of ${bundleID}" = "앱 캐시 정리: ${bundleID}";
@@ -1357,13 +1356,13 @@
 "Testing hotd0g" = "hotd0g 테스트 중";
 "Connecting to Siri Shortcuts and listing the app folders…" = "Siri Shortcuts에 연결하고 앱 폴더를 나열하는 중…";
 "Set Up hotd0g Without iCloud" = "iCloud 없이 hotd0g 설정";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "On My iPhone 아래에서 아무 폴더나 선택하세요. WQ Files는 hotd0g용 FileProvider 북마크를 저장합니다. 폴더 자체는 읽거나 복사하거나 변경하지 않습니다. 저장된 북마크가 작동하지 않을 때만 다시 이 작업을 하면 됩니다.";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "‘나의 iPhone’ 아래에서 아무 폴더나 선택하세요. WQ Files는 hotd0g용 FileProvider 북마크를 저장합니다. 폴더 자체는 읽거나 복사하거나 변경하지 않습니다. 저장된 북마크가 작동하지 않을 때만 다시 이 작업을 하면 됩니다.";
 "Choose Folder" = "폴더 선택";
 "Local Setup Failed" = "로컬 설정 실패";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "선택한 항목이 FileProvider 북마크를 제공하지 않았습니다. On My iPhone 또는 다른 파일 제공자 아래에서 폴더를 선택하세요. 자세한 내용은 Log를 참조하세요.";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "선택한 항목이 FileProvider 북마크를 제공하지 않았습니다. ‘나의 iPhone’ 또는 다른 파일 제공자 아래에서 폴더를 선택하세요. 자세한 내용은 Log를 참조하세요.";
 "hotd0g Still Can't Connect" = "hotd0g 여전히 연결할 수 없음";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "캐리어는 저장되었지만 hotd0g가 폴더를 나열하지 못했습니다: %@\n\n자세한 내용은 Log를 참조하세요.";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g 로컬 설정: iOS 18 및 iOS 27에서 hotd0g에는 FileProvider 북마크가 필요하며 iOS 15/16/17에서는 필요하지 않습니다. iCloud Drive가 꺼져 있으면 On My iPhone 아래에서 폴더를 한 번 선택하세요. 선택한 폴더는 읽지 않습니다. worse_query가 이미 동작하는 환경에서는 이는 선택 사항이며 hotd0g의 더 빠른 직접 나열을 위한 것입니다. iOS 18 및 패치된 iOS 27.3에서 WQ Files는 모든 파일을 스캔하는 대신 hotd0g를 통해 앱 폴더를 나열합니다.";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g 로컬 설정: iOS 18 및 iOS 27에서 hotd0g에는 FileProvider 북마크가 필요하며 iOS 15/16/17에서는 필요하지 않습니다. iCloud Drive가 꺼져 있으면 ‘나의 iPhone’ 아래에서 폴더를 한 번 선택하세요. 선택한 폴더는 읽지 않습니다. worse_query가 이미 동작하는 환경에서는 이는 선택 사항이며 hotd0g의 더 빠른 직접 나열을 위한 것입니다. iOS 18 및 패치된 iOS 27.3에서 WQ Files는 모든 파일을 스캔하는 대신 hotd0g를 통해 앱 폴더를 나열합니다.";
 "%@. The previous data was put back.%@" = "%@. 이전 데이터가 복원되었습니다.%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@, 이전 데이터를 복원하는 것도 실패했습니다(%@). 백업 %@에 있습니다. 로그를 참조하세요.%@";
 "%@ Some selected backups may still exist." = "%@ 선택한 백업 중 일부가 여전히 존재할 수 있습니다.";
@@ -1379,8 +1378,8 @@
 "Flow" = "플로우";
 "Minimal" = "미니멀";
 "WQ Files requires iOS 15 or later." = "WQ Files에는 iOS 15 이상이 필요합니다.";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "FileProvider 캐리어가 없음. hotd0g 로컬 설정에서 On My iPhone 아래 폴더를 선택하세요";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "FileProvider 캐리어가 없고 이 iOS 버전에서는 일반 북마크 경로가 거부됨. hotd0g 로컬 설정에서 On My iPhone 아래 폴더를 선택하세요";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "FileProvider 캐리어가 없음. hotd0g 로컬 설정에서 ‘나의 iPhone’ 아래 폴더를 선택하세요";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "FileProvider 캐리어가 없고 이 iOS 버전에서는 일반 북마크 경로가 거부됨. hotd0g 로컬 설정에서 ‘나의 iPhone’ 아래 폴더를 선택하세요";
 "failed" = "실패";
 
 /* media errors */

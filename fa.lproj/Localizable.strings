@@ -670,7 +670,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · بدون شناسه";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · هویت کانتینر در دسترس نیست";
 "text" = "متن";
-"Home.Button" = "Home.Button";
 "Please wait…" = "لطفاً صبر کنید…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "‏%@ در همان محل بازنویسی می‌شود. ابتدا نسخهٔ فعلی در «نسخه‌های پشتیبان» ذخیره می‌شود.";
 "%@, %@" = "%@، %@";
@@ -1233,8 +1232,8 @@
 "Back Up App Group" = "پشتیبان‌گیری از گروه برنامه";
 "Back up ${bundleID}" = "پشتیبان‌گیری از داده‌های برنامه: ${bundleID}";
 "Back up the App Group ${groupID}" = "پشتیبان‌گیری از گروه برنامه: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "از پوشهٔ گروه برنامه پشتیبان می‌گیرد و پوشهٔ نسخه را برمی‌گرداند. برخی برنامه‌ها بیشتر داده‌هایشان را در گروه نگه می‌دارند. در تنظیمات WQ Files باید «اجازهٔ تغییر فایل‌ها به Shortcuts» فعال باشد.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "از Documents و Library برنامه پشتیبان می‌گیرد و پوشهٔ نسخهٔ پشتیبان را برمی‌گرداند. در تنظیمات WQ Files باید «اجازهٔ تغییر فایل‌ها به Shortcuts» فعال باشد.";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "از پوشهٔ گروه برنامه پشتیبان می‌گیرد و پوشهٔ نسخه را برمی‌گرداند. برخی برنامه‌ها بیشتر داده‌هایشان را در گروه نگه می‌دارند. در تنظیمات WQ Files باید «اجازهٔ خواندن فایل‌ها به Shortcuts + اجازهٔ تغییر فایل‌ها به Shortcuts» فعال باشد.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "از Documents و Library برنامه پشتیبان می‌گیرد و پوشهٔ نسخهٔ پشتیبان را برمی‌گرداند. در تنظیمات WQ Files باید «اجازهٔ خواندن فایل‌ها به Shortcuts + اجازهٔ تغییر فایل‌ها به Shortcuts» فعال باشد.";
 "Backup" = "نسخهٔ پشتیبان";
 "Clean App Caches" = "پاک کردن حافظه‌های پنهان برنامه";
 "Clean the caches of ${bundleID}" = "پاک کردن حافظه‌های پنهان برنامه: ${bundleID}";
@@ -1357,13 +1356,13 @@
 "Testing hotd0g" = "در حال آزمایش hotd0g";
 "Connecting to Siri Shortcuts and listing the app folders…" = "اتصال به Siri Shortcuts و فهرست کردن پوشه‌های برنامه…";
 "Set Up hotd0g Without iCloud" = "راه‌اندازی hotd0g بدون iCloud";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "هر پوشه‌ای زیر On My iPhone را انتخاب کنید. WQ Files نشانک FileProvider خود را برای hotd0g ذخیره می‌کند؛ خود پوشه خوانده، کپی یا تغییر داده نمی‌شود. فقط در صورتی که نشانک ذخیره‌شده دیگر کار نکند باید این کار را تکرار کنید.";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "هر پوشه‌ای زیر «در iPhone من» را انتخاب کنید. WQ Files نشانک FileProvider خود را برای hotd0g ذخیره می‌کند؛ خود پوشه خوانده، کپی یا تغییر داده نمی‌شود. فقط در صورتی که نشانک ذخیره‌شده دیگر کار نکند باید این کار را تکرار کنید.";
 "Choose Folder" = "انتخاب پوشه";
 "Local Setup Failed" = "راه‌اندازی محلی ناموفق بود";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "مورد انتخاب‌شده نشانک FileProvider ارائه نکرد. پوشه‌ای زیر On My iPhone یا ارائه‌دهنده فایل دیگری انتخاب کنید. برای جزئیات Log را ببینید.";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "مورد انتخاب‌شده نشانک FileProvider ارائه نکرد. پوشه‌ای زیر «در iPhone من» یا ارائه‌دهنده فایل دیگری انتخاب کنید. برای جزئیات Log را ببینید.";
 "hotd0g Still Can't Connect" = "hotd0g هنوز نمی‌تواند متصل شود";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "حامل ذخیره شد، اما hotd0g نتوانست پوشه‌ای را فهرست کند: %@\n\nبرای جزئیات Log را ببینید.";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "راه‌اندازی محلی hotd0g: در iOS 18 و iOS 27، hotd0g به نشانک FileProvider نیاز دارد؛ iOS 15/16/17 به هیچ‌کدام نیاز ندارد. با خاموش بودن iCloud Drive، یک بار پوشه‌ای زیر On My iPhone انتخاب کنید؛ پوشه انتخاب‌شده خوانده نمی‌شود. جایی که worse_query از قبل کار می‌کند، این اختیاری است — فقط برای فهرست مستقیم سریع‌تر hotd0g. در iOS 18 و iOS 27.3 وصله‌شده، WQ Files پوشه‌های برنامه را از طریق hotd0g فهرست می‌کند به‌جای پیمایش همه فایل‌ها.";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "راه‌اندازی محلی hotd0g: در iOS 18 و iOS 27، hotd0g به نشانک FileProvider نیاز دارد؛ iOS 15/16/17 به هیچ‌کدام نیاز ندارد. با خاموش بودن iCloud Drive، یک بار پوشه‌ای زیر «در iPhone من» انتخاب کنید؛ پوشه انتخاب‌شده خوانده نمی‌شود. جایی که worse_query از قبل کار می‌کند، این اختیاری است — فقط برای فهرست مستقیم سریع‌تر hotd0g. در iOS 18 و iOS 27.3 وصله‌شده، WQ Files پوشه‌های برنامه را از طریق hotd0g فهرست می‌کند به‌جای پیمایش همه فایل‌ها.";
 "%@. The previous data was put back.%@" = "%@. داده‌های قبلی بازگردانده شد.%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@، و بازگرداندن داده‌های قبلی هم ناموفق بود (%@). در پشتیبان %@ است؛ گزارش را ببینید.%@";
 "%@ Some selected backups may still exist." = "%@ ممکن است برخی از پشتیبان‌های انتخاب‌شده هنوز وجود داشته باشند.";
@@ -1379,8 +1378,8 @@
 "Flow" = "روان";
 "Minimal" = "حداقلی";
 "WQ Files requires iOS 15 or later." = "WQ Files به iOS 15 یا بالاتر نیاز دارد.";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "بدون حامل FileProvider؛ در hotd0g Local Setup پوشه‌ای زیر On My iPhone انتخاب کنید";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "بدون حامل FileProvider، و مسیر ساده نشانک در این نسخه iOS رد می‌شود؛ در hotd0g Local Setup پوشه‌ای زیر On My iPhone انتخاب کنید";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "بدون حامل FileProvider؛ در hotd0g Local Setup پوشه‌ای زیر «در iPhone من» انتخاب کنید";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "بدون حامل FileProvider، و مسیر ساده نشانک در این نسخه iOS رد می‌شود؛ در hotd0g Local Setup پوشه‌ای زیر «در iPhone من» انتخاب کنید";
 "failed" = "ناموفق";
 
 /* media errors */

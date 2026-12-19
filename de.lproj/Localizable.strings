@@ -670,7 +670,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · keine Kennung";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · Container-Identität nicht verfügbar";
 "text" = "Text";
-"Home.Button" = "Start";
 "Please wait…" = "Bitte warten…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@ wird direkt überschrieben. Die aktuelle Version wird zuerst in „Backups“ gesichert.";
 "%@, %@" = "%@, %@";
@@ -967,7 +966,7 @@
 "No access" = "Kein Zugriff";
 "This item belongs to %@ (mode %o). WQ Files runs as mobile (uid %d) and can't open it; no app without root can." = "Dieses Objekt gehört %@ (Modus %o). WQ Files läuft als mobile (uid %d) und kann es nicht öffnen; keine App ohne Root kann das.";
 "iOS %@ isn't supported" = "iOS %@ wird nicht unterstützt";
-"WQ Files needs iOS 26 or 27. The sandbox escape it uses only exists there, so on this version every folder stays closed.\n\nOn iOS 17 and 18, Cyanide can browse these folders." = "WQ Files braucht iOS 26 oder 27. Der Sandbox-Ausbruch, den es nutzt, gibt es nur dort, deshalb bleibt auf dieser Version jeder Ordner verschlossen.\n\nUnter iOS 17 und 18 kann Cyanide diese Ordner durchsuchen.";
+"WQ Files needs iOS 26 or 27. The sandbox escape it uses only exists there, so on this version every folder stays closed.\n\nOn iOS 17 and 18, Cyanide can browse these folders." = "WQ Files braucht iOS 26 oder 27. Den Sandbox-Ausbruch, den es nutzt, gibt es nur dort, deshalb bleibt auf dieser Version jeder Ordner verschlossen.\n\nUnter iOS 17 und 18 kann Cyanide diese Ordner durchsuchen.";
 "Cyanide on GitHub" = "Cyanide auf GitHub";
 "Scan paused" = "Scan pausiert";
 "Scan queued; previous results kept" = "Scan eingereiht; vorherige Ergebnisse bleiben";
@@ -1215,7 +1214,7 @@
 "WQ Files has no access to the current data right now. Try again." = "WQ Files hat gerade keinen Zugriff auf die aktuellen Daten. Versuche es erneut.";
 "This is not an App Group identifier. Group identifiers start with group., for example group.com.example.app." = "Das ist keine App-Group-Kennung. Gruppenkennungen beginnen mit group., zum Beispiel group.com.example.app.";
 "No App Group with this identifier was found. Use Copy Identifier in Apps → App Groups… to get it." = "Es wurde keine App Group mit dieser Kennung gefunden. Du erhältst sie mit „Kennung kopieren“ unter Apps → App Groups…";
-"This is not the folder of an app backup. List App Backups gives the folders that can be restored." = "Das ist kein Ordner eines App-Backups. Die Aktion „List App Backups“ liefert die Ordner, die wiederhergestellt werden können.";
+"This is not the folder of an app backup. List App Backups gives the folders that can be restored." = "Das ist kein Ordner eines App-Backups. Die Aktion „App-Backups auflisten“ liefert die Ordner, die wiederhergestellt werden können.";
 "This backup is unverified or was changed after it was made. Restore it in WQ Files, which shows what is different and asks first." = "Dieses Backup ist nicht verifiziert oder wurde nach dem Erstellen geändert. Stelle es in WQ Files wieder her: Dort wird angezeigt, was abweicht, und vorher gefragt.";
 "Current Data Keeps Changing" = "Aktuelle Daten ändern sich ständig";
 "%@ kept changing its files, so WQ Files could not make a clean copy of the current data before the restore. Nothing was changed.\n\nClose the app (swipe it away in the app switcher), wait a moment and try again. Or restore anyway: the copy of the current data is then taken as it is, and files being written at that moment may be incomplete in it. That copy is only needed to put the current data back." = "%@ hat seine Dateien ständig geändert, daher konnte WQ Files vor dem Wiederherstellen keine saubere Kopie der aktuellen Daten anlegen. Es wurde nichts geändert.\n\nSchließe die App (im App-Umschalter wegwischen), warte kurz und versuche es erneut. Oder stelle trotzdem wieder her: Die Kopie der aktuellen Daten wird dann so übernommen, wie sie ist, und Dateien, die in diesem Moment geschrieben werden, können darin unvollständig sein. Diese Kopie wird nur gebraucht, um die aktuellen Daten zurückzuholen.";
@@ -1224,14 +1223,14 @@
 
 /* Shortcuts action titles, descriptions, parameters, and summaries. */
 "App" = "App";
-"App or App Group" = "App oder App-Gruppe";
+"App or App Group" = "App oder App Group";
 "Back Up App Data" = "App-Daten sichern";
-"Back Up App Group" = "App-Gruppe sichern";
+"Back Up App Group" = "App Group sichern";
 "Back up ${bundleID}" = "${bundleID} sichern";
-"Back up the App Group ${groupID}" = "App-Gruppe ${groupID} sichern";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Sichert den Ordner einer App-Gruppe wie unter Apps → App-Gruppen… → Daten sichern und gibt den Sicherungsordner zurück. Manche Apps speichern den Großteil ihrer Daten in einer Gruppe. Erfordert „Kurzbefehlen das Ändern von Dateien erlauben“ in den Einstellungen von WQ Files.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Sichert Documents und Library einer App wie unter Apps → Sichern und gibt den Sicherungsordner zurück. Erfordert „Kurzbefehlen das Ändern von Dateien erlauben“ in den Einstellungen von WQ Files.";
-"Backup" = "Sicherung";
+"Back up the App Group ${groupID}" = "App Group ${groupID} sichern";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Sichert den Ordner einer App Group wie unter Apps → App Groups… → Daten sichern und gibt den Backup-Ordner zurück. Manche Apps speichern den Großteil ihrer Daten in einer Gruppe. Erfordert „Kurzbefehlen das Lesen von Dateien erlauben + Kurzbefehlen das Ändern von Dateien erlauben“ in den Einstellungen von WQ Files.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Sichert Documents und Library einer App wie unter Apps → Sichern und gibt den Backup-Ordner zurück. Erfordert „Kurzbefehlen das Lesen von Dateien erlauben + Kurzbefehlen das Ändern von Dateien erlauben“ in den Einstellungen von WQ Files.";
+"Backup" = "Backup";
 "Clean App Caches" = "App-Caches leeren";
 "Clean the caches of ${bundleID}" = "Caches von ${bundleID} leeren";
 "Clears Library/Caches and tmp of one app, like the Cache Cleaner, and gives the number of bytes freed. Needs Allow Shortcuts to Change Files and Allow Deleting in WQ Files." = "Leert Library/Caches und tmp einer App und gibt die Anzahl der freigegebenen Bytes zurück. Erfordert „Kurzbefehlen das Ändern von Dateien erlauben“ und „Löschen erlauben“ in WQ Files.";
@@ -1245,15 +1244,15 @@
 "Get File" = "Datei abrufen";
 "Gives a file from any app's container to the next action. Needs Allow Shortcuts to Read Files in WQ Files' settings." = "Gibt eine Datei aus dem Container einer App an die nächste Aktion weiter. Erfordert „Kurzbefehlen das Lesen von Dateien erlauben“ in den Einstellungen von WQ Files.";
 "Gives a file or folder a new name. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Benennt eine Datei oder einen Ordner um. Erfordert „Kurzbefehlen das Ändern von Dateien erlauben“ in den Einstellungen von WQ Files.";
-"Gives the folders of the backups WQ Files holds for an app or an App Group, newest first. Nothing is changed. Needs Allow Shortcuts to Read Files in WQ Files' settings." = "Gibt die Sicherungsordner einer App oder App-Gruppe zurück, den neuesten zuerst. Es wird nichts geändert. Erfordert „Kurzbefehlen das Lesen von Dateien erlauben“ in den Einstellungen von WQ Files.";
+"Gives the folders of the backups WQ Files holds for an app or an App Group, newest first. Nothing is changed. Needs Allow Shortcuts to Read Files in WQ Files' settings." = "Gibt die Backup-Ordner einer App oder App Group zurück, den neuesten zuerst. Es wird nichts geändert. Erfordert „Kurzbefehlen das Lesen von Dateien erlauben“ in den Einstellungen von WQ Files.";
 "Gives the paths of everything in a folder, in any app's container. Needs Allow Shortcuts to Read Files in WQ Files' settings." = "Gibt die Pfade aller Einträge in einem Ordner im Container einer App zurück. Erfordert „Kurzbefehlen das Lesen von Dateien erlauben“ in den Einstellungen von WQ Files.";
 "In Folder" = "Im Ordner";
 "Item" = "Objekt";
 "Leave empty to keep the file's name." = "Leer lassen, um den Dateinamen beizubehalten.";
 "List ${folder}" = "Inhalt von ${folder} auflisten";
-"List App Backups" = "App-Sicherungen auflisten";
+"List App Backups" = "App-Backups auflisten";
 "List Folder" = "Ordnerinhalt auflisten";
-"List the backups of ${identifier}" = "Sicherungen von ${identifier} auflisten";
+"List the backups of ${identifier}" = "Backups von ${identifier} auflisten";
 "Makes a folder inside a folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Erstellt einen Ordner in einem anderen Ordner. Erfordert „Kurzbefehlen das Ändern von Dateien erlauben“ in den Einstellungen von WQ Files.";
 "Move ${path} to ${folder}" = "${path} nach ${folder} verschieben";
 "Move File or Folder" = "Datei oder Ordner verschieben";
@@ -1263,16 +1262,16 @@
 "Rename ${path} to ${name}" = "${path} in ${name} umbenennen";
 "Rename File or Folder" = "Datei oder Ordner umbenennen";
 "Replace Existing" = "Vorhandene Datei ersetzen";
-"Replaces the data of an app or App Group with one of its WQ Files backups, like Restore in Apps, and gives the data folder. It does not ask: the current data is backed up first and put back if anything fails. Close the app first. A backup that is unverified or was changed after it was made is refused. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Ersetzt die Daten einer App oder App-Gruppe durch eine WQ-Files-Sicherung, wie beim Wiederherstellen unter Apps, und gibt den Datenordner zurück. Die Aktion fragt nicht nach. Die aktuellen Daten werden zuerst gesichert und bei einem Fehler zurückgespielt. Schließe die App vorher. Ungeprüfte oder nachträglich geänderte Sicherungen werden abgelehnt. Erfordert „Kurzbefehlen das Ändern von Dateien erlauben“ in den Einstellungen von WQ Files.";
-"Restore App Backup" = "App-Sicherung wiederherstellen";
-"Restore the backup ${backup}" = "Sicherung ${backup} wiederherstellen";
+"Replaces the data of an app or App Group with one of its WQ Files backups, like Restore in Apps, and gives the data folder. It does not ask: the current data is backed up first and put back if anything fails. Close the app first. A backup that is unverified or was changed after it was made is refused. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Ersetzt die Daten einer App oder App Group durch ein WQ-Files-Backup, wie beim Wiederherstellen unter Apps, und gibt den Datenordner zurück. Die Aktion fragt nicht nach. Die aktuellen Daten werden zuerst gesichert und bei einem Fehler zurückgespielt. Schließe die App vorher. Ungeprüfte oder nachträglich geänderte Backups werden abgelehnt. Erfordert „Kurzbefehlen das Ändern von Dateien erlauben“ in den Einstellungen von WQ Files.";
+"Restore App Backup" = "App-Backup wiederherstellen";
+"Restore the backup ${backup}" = "Backup ${backup} wiederherstellen";
 "Save ${file} in ${folder}" = "${file} in ${folder} speichern";
 "Save File" = "Datei speichern";
 "Saves a file into a folder of any app's container. Without Replace, a file of the same name is kept and the new one gets a number. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Speichert eine Datei in einem Ordner im Container einer App. Ohne Ersetzen bleibt eine gleichnamige Datei erhalten und die neue erhält eine Nummer. Erfordert „Kurzbefehlen das Ändern von Dateien erlauben“ in den Einstellungen von WQ Files.";
 "The app's bundle identifier or the group's identifier, for example com.example.app or group.com.example.app." = "Die Bundle-ID der App oder die Gruppen-ID, zum Beispiel com.example.app oder group.com.example.app.";
 "The app's bundle identifier, for example com.example.app." = "Die Bundle-ID der App, zum Beispiel com.example.app.";
-"The backup's folder, as List App Backups or Back Up App Data gives it." = "Der Sicherungsordner, den „App-Sicherungen auflisten“ oder „App-Daten sichern“ zurückgibt.";
-"The file from before is kept in WQ Files' Backups." = "Die bisherige Datei bleibt in den Sicherungen von WQ Files erhalten.";
+"The backup's folder, as List App Backups or Back Up App Data gives it." = "Der Backup-Ordner, den „App-Backups auflisten“ oder „App-Daten sichern“ zurückgibt.";
+"The file from before is kept in WQ Files' Backups." = "Die bisherige Datei bleibt in den Backups von WQ Files erhalten.";
 "The full path of the file or folder." = "Der vollständige Pfad der Datei oder des Ordners.";
 "The full path of the file." = "Der vollständige Pfad der Datei.";
 "The full path of the folder to copy into." = "Der vollständige Pfad des Ordners, in den kopiert werden soll.";
@@ -1345,21 +1344,21 @@
 "Access Route" = "Zugriffsweg";
 
 /* hotd0g dialogs, restore errors and UI labels */
-"Which sandbox-escape primitive reaches files. Automatic uses worse_query and falls back to hotd0g; Prefer hotd0g tries hotd0g first; worse_query only never uses it. On iOS 15/16/17/18 worse_query does not exist, so hotd0g is always used (on iOS 18 it needs a FileProvider carrier; iOS 15/16/17 need none). Where worse_query works, Prefer hotd0g keeps using worse_query if hotd0g has no carrier, so it never asks for a folder." = "Welche Sandbox-Escape-Primitive auf Dateien zugreift. „Automatisch“ verwendet worse_query und weicht auf hotd0g aus; „hotd0g bevorzugen“ versucht zuerst hotd0g; „Nur worse_query“ verwendet es nie. Auf iOS 15/16/17/18 gibt es worse_query nicht, daher wird immer hotd0g verwendet (auf iOS 18 braucht es einen FileProvider-Träger; iOS 15/16/17 brauchen keinen). Wo worse_query funktioniert, verwendet „hotd0g bevorzugen“ weiterhin worse_query, wenn hotd0g keinen Träger hat, und fragt daher nie nach einem Ordner.";
+"Which sandbox-escape primitive reaches files. Automatic uses worse_query and falls back to hotd0g; Prefer hotd0g tries hotd0g first; worse_query only never uses it. On iOS 15/16/17/18 worse_query does not exist, so hotd0g is always used (on iOS 18 it needs a FileProvider carrier; iOS 15/16/17 need none). Where worse_query works, Prefer hotd0g keeps using worse_query if hotd0g has no carrier, so it never asks for a folder." = "Welches Sandbox-Escape-Primitiv auf Dateien zugreift. „Automatisch“ verwendet worse_query und weicht auf hotd0g aus; „hotd0g bevorzugen“ versucht zuerst hotd0g; „Nur worse_query“ verwendet es nie. Auf iOS 15/16/17/18 gibt es worse_query nicht, daher wird immer hotd0g verwendet (auf iOS 18 braucht es einen FileProvider-Träger; iOS 15/16/17 brauchen keinen). Wo worse_query funktioniert, verwendet „hotd0g bevorzugen“ weiterhin worse_query, wenn hotd0g keinen Träger hat, und fragt daher nie nach einem Ordner.";
 "hotd0g Can't Connect" = "hotd0g kann keine Verbindung herstellen";
-"%@\n\nSee Log for details." = "%@\n\nSiehe Protokoll für Details.";
+"%@\n\nSee Log for details." = "%@\n\nDetails siehe Log.";
 "Using worse_query" = "worse_query wird verwendet";
 "hotd0g couldn't list the folders without a carrier, so WQ Files keeps using worse_query, which already works here. For the faster direct listing, set up a folder in hotd0g Local Setup." = "hotd0g konnte die Ordner ohne einen Träger nicht auflisten, daher verwendet WQ Files weiterhin worse_query, das hier bereits funktioniert. Für die schnellere direkte Auflistung richte in der lokalen hotd0g-Einrichtung einen Ordner ein.";
 "Testing hotd0g" = "hotd0g wird getestet";
-"Connecting to Siri Shortcuts and listing the app folders…" = "Verbindung zu Siri Shortcuts wird hergestellt, App-Ordner werden aufgelistet…";
+"Connecting to Siri Shortcuts and listing the app folders…" = "Verbindung zu den Siri-Kurzbefehlen wird hergestellt, App-Ordner werden aufgelistet…";
 "Set Up hotd0g Without iCloud" = "hotd0g ohne iCloud einrichten";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Wähle einen beliebigen Ordner unter On My iPhone. WQ Files speichert sein FileProvider-Lesezeichen für hotd0g; der Ordner selbst wird weder gelesen noch kopiert oder verändert. Du musst dies nur wiederholen, wenn das gespeicherte Lesezeichen nicht mehr funktioniert.";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Wähle einen beliebigen Ordner unter „Auf meinem iPhone“. WQ Files speichert sein FileProvider-Lesezeichen für hotd0g; der Ordner selbst wird weder gelesen noch kopiert oder verändert. Du musst dies nur wiederholen, wenn das gespeicherte Lesezeichen nicht mehr funktioniert.";
 "Choose Folder" = "Ordner wählen";
 "Local Setup Failed" = "Lokale Einrichtung fehlgeschlagen";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Das ausgewählte Element lieferte kein FileProvider-Lesezeichen. Wähle einen Ordner unter On My iPhone oder einen anderen Dateianbieter. Siehe Protokoll für Details.";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Das ausgewählte Objekt lieferte kein FileProvider-Lesezeichen. Wähle einen Ordner unter „Auf meinem iPhone“ oder einen anderen Dateianbieter. Details siehe Log.";
 "hotd0g Still Can't Connect" = "hotd0g kann weiterhin keine Verbindung herstellen";
-"The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "Der Träger ist gespeichert, aber hotd0g konnte keinen Ordner auflisten: %@\n\nSiehe Protokoll für Details.";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "Lokale hotd0g-Einrichtung: Auf iOS 18 und iOS 27 braucht hotd0g ein FileProvider-Lesezeichen; iOS 15/16/17 brauchen keins. Bei ausgeschaltetem iCloud Drive wähle einmal einen Ordner unter On My iPhone; der ausgewählte Ordner wird nicht gelesen. Wo worse_query bereits funktioniert, ist dies optional — nur für die schnellere direkte Auflistung von hotd0g. Auf iOS 18 und gepatchtem iOS 27.3 listet WQ Files App-Ordner über hotd0g statt alle Dateien zu scannen.";
+"The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "Der Träger ist gespeichert, aber hotd0g konnte keinen Ordner auflisten: %@\n\nDetails siehe Log.";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "Lokale hotd0g-Einrichtung: Auf iOS 18 und iOS 27 braucht hotd0g ein FileProvider-Lesezeichen; iOS 15/16/17 brauchen keins. Bei ausgeschaltetem iCloud Drive wähle einmal einen Ordner unter „Auf meinem iPhone“; der ausgewählte Ordner wird nicht gelesen. Wo worse_query bereits funktioniert, ist dies optional — nur für die schnellere direkte Auflistung von hotd0g. Auf iOS 18 und gepatchtem iOS 27.3 listet WQ Files App-Ordner über hotd0g statt alle Dateien zu scannen.";
 "%@. The previous data was put back.%@" = "%@. Die vorherigen Daten wurden wiederhergestellt.%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@, und auch das Zurücksetzen der vorherigen Daten ist fehlgeschlagen (%@). Sie liegen im Backup %@; siehe Log.%@";
 "%@ Some selected backups may still exist." = "%@ Einige ausgewählte Backups existieren möglicherweise noch.";
@@ -1375,8 +1374,8 @@
 "Flow" = "Fließend";
 "Minimal" = "Minimalistisch";
 "WQ Files requires iOS 15 or later." = "WQ Files erfordert iOS 15 oder neuer.";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "kein FileProvider-Träger; wähle in der lokalen hotd0g-Einrichtung einen Ordner unter On My iPhone";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "kein FileProvider-Träger, und der einfache Lesezeichen-Weg wird auf dieser iOS-Version abgelehnt; wähle in der lokalen hotd0g-Einrichtung einen Ordner unter On My iPhone";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "kein FileProvider-Träger; wähle in der lokalen hotd0g-Einrichtung einen Ordner unter „Auf meinem iPhone“";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "kein FileProvider-Träger, und der einfache Lesezeichen-Weg wird auf dieser iOS-Version abgelehnt; wähle in der lokalen hotd0g-Einrichtung einen Ordner unter „Auf meinem iPhone“";
 "failed" = "fehlgeschlagen";
 
 /* media errors */
@@ -1410,7 +1409,7 @@
 "Install with TrollStore needs URL Scheme turned on in TrollStore's settings; otherwise iOS opens the Magnifier app. Download in Browser saves the .tipa to open in TrollStore." = "„Mit TrollStore installieren“ braucht das eingeschaltete URL-Schema in den TrollStore-Einstellungen, sonst öffnet iOS die Lupe. „Im Browser laden“ speichert die .tipa zum Öffnen in TrollStore.";
 "Not copied: %@ holds changes of the same SQLite database that aren't in %@ yet, so a copy would miss them. Try again once its app has saved them, usually after it closes." = "Nicht kopiert: %@ enthält Änderungen derselben SQLite-Datenbank, die noch nicht in %@ stehen; einer Kopie würden sie fehlen. Versuch es erneut, sobald die App sie gespeichert hat, meist nachdem sie geschlossen wurde.";
 "Not copied: %@ belongs to the SQLite database %@ and is only copied together with it." = "Nicht kopiert: %@ gehört zur SQLite-Datenbank %@ und wird nur zusammen mit ihr kopiert.";
-"An interrupted restore was found, but its recovery journal can't be read. It was set aside, so new restores work again. The data from before that restore is kept in Backups." = "Eine unterbrochene Wiederherstellung wurde gefunden, aber ihr Wiederherstellungsprotokoll ist nicht lesbar. Es wurde beiseitegelegt, damit neue Wiederherstellungen wieder funktionieren. Die Daten von vor dieser Wiederherstellung bleiben unter Backups erhalten.";
+"An interrupted restore was found, but its recovery journal can't be read. It was set aside, so new restores work again. The data from before that restore is kept in Backups." = "Eine unterbrochene Wiederherstellung wurde gefunden, aber ihr Wiederherstellungsjournal ist nicht lesbar. Es wurde beiseitegelegt, damit neue Wiederherstellungen wieder funktionieren. Die Daten von vor dieser Wiederherstellung bleiben unter Backups erhalten.";
 "(The first %@ of %@ are shown.)" = "(Die ersten %@ von %@ werden angezeigt.)";
 "Only the start of this value is shown. To see all of it, export the result or select a shorter part with SQL, for example substr(c, 1, 100000)." = "Nur der Anfang dieses Werts wird angezeigt. Um ihn ganz zu sehen, exportiere das Ergebnis oder wähle mit SQL einen kürzeren Teil aus, zum Beispiel substr(c, 1, 100000).";
 "Only the start of this value is shown. Show all of it? Very long text can take a moment to appear." = "Nur der Anfang dieses Werts wird angezeigt. Ganz anzeigen? Sehr langer Text kann einen Moment brauchen.";

@@ -670,7 +670,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · ei tunnistetta";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · säilön identiteetti ei ole käytettävissä";
 "text" = "teksti";
-"Home.Button" = "Home.Button";
 "Please wait…" = "Odota…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@ korvataan paikallaan. Nykyisestä versiosta tehdään ensin varmuuskopio Varmuuskopioihin.";
 "%@, %@" = "%@, %@";
@@ -1233,8 +1232,8 @@
 "Back Up App Group" = "Varmuuskopioi appiryhmä";
 "Back up ${bundleID}" = "Varmuuskopioi apin tiedot: ${bundleID}";
 "Back up the App Group ${groupID}" = "Varmuuskopioi appiryhmä: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Varmuuskopioi sovellusryhmän kansion ja palauttaa varmuuskopiokansion. Jotkin sovellukset säilyttävät suurimman osan tiedoistaan ryhmässä. Vaatii asetuksen ”Salli Oikoteiden muuttaa tiedostoja” WQ Filesissa.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Varmuuskopioi sovelluksen Documents- ja Library-kansiot ja palauttaa varmuuskopiokansion. Vaatii asetuksen ”Salli Oikoteiden muuttaa tiedostoja” WQ Filesissa.";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Varmuuskopioi sovellusryhmän kansion ja palauttaa varmuuskopiokansion. Jotkin sovellukset säilyttävät suurimman osan tiedoistaan ryhmässä. Vaatii asetuksen ”Salli Oikoteiden lukea tiedostoja + Salli Oikoteiden muuttaa tiedostoja” WQ Filesissa.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Varmuuskopioi sovelluksen Documents- ja Library-kansiot ja palauttaa varmuuskopiokansion. Vaatii asetuksen ”Salli Oikoteiden lukea tiedostoja + Salli Oikoteiden muuttaa tiedostoja” WQ Filesissa.";
 "Backup" = "Varmuuskopio";
 "Clean App Caches" = "Tyhjennä apin välimuistit";
 "Clean the caches of ${bundleID}" = "Tyhjennä apin välimuistit: ${bundleID}";
@@ -1357,13 +1356,13 @@
 "Testing hotd0g" = "Testataan hotd0giä";
 "Connecting to Siri Shortcuts and listing the app folders…" = "Yhdistetään Siri Shortcutsiin ja listataan sovelluskansiot…";
 "Set Up hotd0g Without iCloud" = "Määritä hotd0g ilman iCloudia";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Valitse mikä tahansa kansio kohdasta On My iPhone. WQ Files tallentaa FileProvider-kirjanmerkin hotd0gille; itse kansiota ei lueta, kopioida eikä muuteta. Sinun tarvitsee tehdä tämä uudelleen vain, jos tallennettu kirjanmerkki lakkaa toimimasta.";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Valitse mikä tahansa kansio kohdasta ”Omassa iPhonessa”. WQ Files tallentaa FileProvider-kirjanmerkin hotd0gille; itse kansiota ei lueta, kopioida eikä muuteta. Sinun tarvitsee tehdä tämä uudelleen vain, jos tallennettu kirjanmerkki lakkaa toimimasta.";
 "Choose Folder" = "Valitse kansio";
 "Local Setup Failed" = "Paikallinen asennus epäonnistui";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Valittu kohde ei tarjonnut FileProvider-kirjanmerkkiä. Valitse kansio kohdasta On My iPhone tai toisesta tiedostopalvelusta. Katso lisätietoja Lokista.";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Valittu kohde ei tarjonnut FileProvider-kirjanmerkkiä. Valitse kansio kohdasta ”Omassa iPhonessa” tai toisesta tiedostopalvelusta. Katso lisätietoja Lokista.";
 "hotd0g Still Can't Connect" = "hotd0g ei edelleenkään voi muodostaa yhteyttä";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "Kantaja on tallennettu, mutta hotd0g ei voinut listata kansiota: %@\n\nKatso lisätietoja Lokista.";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0gin paikallinen asennus: iOS 18:ssa ja iOS 27:ssä hotd0g tarvitsee FileProvider-kirjanmerkin; iOS 15/16/17 ei tarvitse sitä. Kun iCloud Drive on pois päältä, valitse kerran kansio kohdasta On My iPhone; valittua kansiota ei lueta. Jos worse_query toimii jo, tämä on valinnainen — vain hotd0gin nopeampaa suoraa listausta varten. iOS 18:ssa ja paikatussa iOS 27.3:ssa WQ Files listaa sovelluskansiot hotd0gin kautta sen sijaan, että se skannaisi kaikki tiedostot.";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0gin paikallinen asennus: iOS 18:ssa ja iOS 27:ssä hotd0g tarvitsee FileProvider-kirjanmerkin; iOS 15/16/17 ei tarvitse sitä. Kun iCloud Drive on pois päältä, valitse kerran kansio kohdasta ”Omassa iPhonessa”; valittua kansiota ei lueta. Jos worse_query toimii jo, tämä on valinnainen — vain hotd0gin nopeampaa suoraa listausta varten. iOS 18:ssa ja paikatussa iOS 27.3:ssa WQ Files listaa sovelluskansiot hotd0gin kautta sen sijaan, että se skannaisi kaikki tiedostot.";
 "%@. The previous data was put back.%@" = "%@. Aiemmat tiedot palautettiin.%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@, ja myös aiempien tietojen palauttaminen epäonnistui (%@). Ne ovat varmuuskopiossa %@; katso Lokista.%@";
 "%@ Some selected backups may still exist." = "%@ Jotkin valitut varmuuskopiot voivat yhä olla olemassa.";
@@ -1379,8 +1378,8 @@
 "Flow" = "Virtaus";
 "Minimal" = "Minimaalinen";
 "WQ Files requires iOS 15 or later." = "WQ Files vaatii iOS 15:n tai uudemman.";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "ei FileProvider-kantajaa; valitse kansio kohdasta On My iPhone hotd0gin paikallisessa asennuksessa";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "ei FileProvider-kantajaa, ja tavallinen kirjanmerkkipolku hylätään tässä iOS-versiossa; valitse kansio kohdasta On My iPhone hotd0gin paikallisessa asennuksessa";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "ei FileProvider-kantajaa; valitse kansio kohdasta ”Omassa iPhonessa” hotd0gin paikallisessa asennuksessa";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "ei FileProvider-kantajaa, ja tavallinen kirjanmerkkipolku hylätään tässä iOS-versiossa; valitse kansio kohdasta ”Omassa iPhonessa” hotd0gin paikallisessa asennuksessa";
 "failed" = "epäonnistui";
 
 /* media errors */

@@ -17,6 +17,8 @@ int main(void)
         check(WQWebAuthLockout(0) == 0 && WQWebAuthLockout(7) == 0, @"the first wrong passwords cost nothing more");
         check(WQWebAuthLockout(8) == 15 && WQWebAuthLockout(9) == 30 && WQWebAuthLockout(12) == 240, @"then the wait doubles");
         check(WQWebAuthLockout(14) == 600 && WQWebAuthLockout(100000) == 600, @"and stops at ten minutes");
+        check(WQWebAuthLockoutForAll(8) == 0 && WQWebAuthLockoutForAll(63) == 0, @"eight guesses from one address don't lock everyone out");
+        check(WQWebAuthLockoutForAll(64) == 15 && WQWebAuthLockoutForAll(100000) == 600, @"all addresses together still have a limit");
         check([WQWebPathComponents(@"Documents/a%20b.txt") isEqualToArray:(@[@"Documents", @"a b.txt"])], @"percent-encoding is decoded");
         check([WQWebPathComponents(@"") isEqualToArray:@[]] && [WQWebPathComponents(@"//a///b/") isEqualToArray:(@[@"a", @"b"])],
               @"empty parts are dropped");

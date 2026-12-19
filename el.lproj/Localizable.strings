@@ -670,7 +670,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · χωρίς αναγνωριστικό";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · η ταυτότητα κοντέινερ δεν είναι διαθέσιμη";
 "text" = "κείμενο";
-"Home.Button" = "Home.Button";
 "Please wait…" = "Περιμένετε…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "Το %@ θα αντικατασταθεί επιτόπου. Δημιουργείται πρώτα αντίγραφο ασφαλείας της τρέχουσας έκδοσης στα Αντίγραφα ασφαλείας.";
 "%@, %@" = "%@, %@";
@@ -1233,8 +1232,8 @@
 "Back Up App Group" = "Δημιουργία αντιγράφου ομάδας εφαρμογών";
 "Back up ${bundleID}" = "Δημιουργία αντιγράφου δεδομένων εφαρμογής: ${bundleID}";
 "Back up the App Group ${groupID}" = "Δημιουργία αντιγράφου ομάδας εφαρμογών: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Δημιουργεί αντίγραφο του φακέλου ομάδας εφαρμογών και επιστρέφει τον φάκελο του αντιγράφου. Ορισμένες εφαρμογές διατηρούν τα περισσότερα δεδομένα τους σε ομάδα. Απαιτεί τη ρύθμιση «Να επιτρέπεται στις Συντομεύσεις η αλλαγή αρχείων» στο WQ Files.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Δημιουργεί αντίγραφο των Documents και Library μιας εφαρμογής και επιστρέφει τον φάκελο του αντιγράφου. Απαιτεί τη ρύθμιση «Να επιτρέπεται στις Συντομεύσεις η αλλαγή αρχείων» στο WQ Files.";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Δημιουργεί αντίγραφο του φακέλου ομάδας εφαρμογών και επιστρέφει τον φάκελο του αντιγράφου. Ορισμένες εφαρμογές διατηρούν τα περισσότερα δεδομένα τους σε ομάδα. Απαιτεί τη ρύθμιση «Να επιτρέπεται στις Συντομεύσεις η ανάγνωση αρχείων + Να επιτρέπεται στις Συντομεύσεις η αλλαγή αρχείων» στο WQ Files.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Δημιουργεί αντίγραφο των Documents και Library μιας εφαρμογής και επιστρέφει τον φάκελο του αντιγράφου. Απαιτεί τη ρύθμιση «Να επιτρέπεται στις Συντομεύσεις η ανάγνωση αρχείων + Να επιτρέπεται στις Συντομεύσεις η αλλαγή αρχείων» στο WQ Files.";
 "Backup" = "Αντίγραφο ασφαλείας";
 "Clean App Caches" = "Εκκαθάριση προσωρινής μνήμης εφαρμογής";
 "Clean the caches of ${bundleID}" = "Εκκαθάριση προσωρινής μνήμης εφαρμογής: ${bundleID}";
@@ -1357,13 +1356,13 @@
 "Testing hotd0g" = "Δοκιμή του hotd0g";
 "Connecting to Siri Shortcuts and listing the app folders…" = "Σύνδεση με το Siri Shortcuts και προβολή των φακέλων εφαρμογών…";
 "Set Up hotd0g Without iCloud" = "Ρύθμιση του hotd0g χωρίς iCloud";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Επιλέξτε οποιονδήποτε φάκελο στην On My iPhone. Το WQ Files αποθηκεύει τον σελιδοδείκτη FileProvider για το hotd0g· ο ίδιος ο φάκελος δεν διαβάζεται, δεν αντιγράφεται και δεν αλλάζει. Χρειάζεται να το επαναλάβετε μόνο αν ο αποθηκευμένος σελιδοδείκτης πάψει να λειτουργεί.";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Επιλέξτε οποιονδήποτε φάκελο στην «Στο iPhone μου». Το WQ Files αποθηκεύει τον σελιδοδείκτη FileProvider για το hotd0g· ο ίδιος ο φάκελος δεν διαβάζεται, δεν αντιγράφεται και δεν αλλάζει. Χρειάζεται να το επαναλάβετε μόνο αν ο αποθηκευμένος σελιδοδείκτης πάψει να λειτουργεί.";
 "Choose Folder" = "Επιλογή φακέλου";
 "Local Setup Failed" = "Αποτυχία τοπικής ρύθμισης";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Το επιλεγμένο στοιχείο δεν παρείχε σελιδοδείκτη FileProvider. Επιλέξτε φάκελο στην On My iPhone ή άλλον πάροχο αρχείων. Δείτε το Log για λεπτομέρειες.";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Το επιλεγμένο στοιχείο δεν παρείχε σελιδοδείκτη FileProvider. Επιλέξτε φάκελο στην «Στο iPhone μου» ή άλλον πάροχο αρχείων. Δείτε το Log για λεπτομέρειες.";
 "hotd0g Still Can't Connect" = "Το hotd0g εξακολουθεί να μην μπορεί να συνδεθεί";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "Ο φορέας αποθηκεύτηκε, αλλά το hotd0g δεν μπόρεσε να εμφανίσει έναν φάκελο: %@\n\nΔείτε το Log για λεπτομέρειες.";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "Τοπική ρύθμιση hotd0g: στο iOS 18 και στο iOS 27, το hotd0g χρειάζεται σελιδοδείκτη FileProvider· τα iOS 15/16/17 δεν χρειάζονται κανέναν. Με το iCloud Drive απενεργοποιημένο, επιλέξτε μία φορά έναν φάκελο στην On My iPhone· ο επιλεγμένος φάκελος δεν διαβάζεται. Όπου το worse_query λειτουργεί ήδη, αυτό είναι προαιρετικό — μόνο για την ταχύτερη άμεση λίστα του hotd0g. Στο iOS 18 και στο επιδιορθωμένο iOS 27.3, το WQ Files εμφανίζει τους φακέλους εφαρμογών μέσω του hotd0g αντί να σαρώνει όλα τα αρχεία.";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "Τοπική ρύθμιση hotd0g: στο iOS 18 και στο iOS 27, το hotd0g χρειάζεται σελιδοδείκτη FileProvider· τα iOS 15/16/17 δεν χρειάζονται κανέναν. Με το iCloud Drive απενεργοποιημένο, επιλέξτε μία φορά έναν φάκελο στην «Στο iPhone μου»· ο επιλεγμένος φάκελος δεν διαβάζεται. Όπου το worse_query λειτουργεί ήδη, αυτό είναι προαιρετικό — μόνο για την ταχύτερη άμεση λίστα του hotd0g. Στο iOS 18 και στο επιδιορθωμένο iOS 27.3, το WQ Files εμφανίζει τους φακέλους εφαρμογών μέσω του hotd0g αντί να σαρώνει όλα τα αρχεία.";
 "%@. The previous data was put back.%@" = "%@. Τα προηγούμενα δεδομένα επαναφέρθηκαν.%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@, και η επαναφορά των προηγούμενων δεδομένων απέτυχε επίσης (%@). Βρίσκονται στο αντίγραφο ασφαλείας %@· δείτε το Αρχείο καταγραφής.%@";
 "%@ Some selected backups may still exist." = "%@ Ορισμένα επιλεγμένα αντίγραφα ασφαλείας μπορεί να υπάρχουν ακόμη.";
@@ -1379,8 +1378,8 @@
 "Flow" = "Ροή";
 "Minimal" = "Μινιμαλιστικό";
 "WQ Files requires iOS 15 or later." = "Το WQ Files απαιτεί iOS 15 ή νεότερο.";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "δεν υπάρχει φορέας FileProvider· επιλέξτε φάκελο στην On My iPhone στην Τοπική ρύθμιση του hotd0g";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "δεν υπάρχει φορέας FileProvider και η απλή διαδρομή σελιδοδείκτη απορρίπτεται σε αυτή τη έκδοση iOS· επιλέξτε φάκελο στην On My iPhone στην Τοπική ρύθμιση του hotd0g";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "δεν υπάρχει φορέας FileProvider· επιλέξτε φάκελο στην «Στο iPhone μου» στην Τοπική ρύθμιση του hotd0g";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "δεν υπάρχει φορέας FileProvider και η απλή διαδρομή σελιδοδείκτη απορρίπτεται σε αυτή τη έκδοση iOS· επιλέξτε φάκελο στην «Στο iPhone μου» στην Τοπική ρύθμιση του hotd0g";
 "failed" = "Απέτυχε";
 
 /* media errors */

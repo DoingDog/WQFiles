@@ -670,7 +670,6 @@
 "%@ · %@ · no identifier" = "%@・%@・識別子なし";
 "%@ · %@ · container identity unavailable" = "%@・%@・コンテナの識別情報を取得できません";
 "text" = "テキスト";
-"Home.Button" = "Home.Button";
 "Please wait…" = "お待ちください…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@ はその場で上書きされます。現在のバージョンは先にバックアップへ保存されます。";
 "%@, %@" = "%@、%@";
@@ -1229,8 +1228,8 @@
 "Back Up App Group" = "Appグループをバックアップ";
 "Back up ${bundleID}" = "アプリデータをバックアップ：${bundleID}";
 "Back up the App Group ${groupID}" = "Appグループをバックアップ：${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Appグループのフォルダをバックアップし、バックアップフォルダを返します。一部のアプリはデータの大半をグループに保存しています。 WQ Filesの設定で「ショートカットによるファイルの変更を許可」をオンにする必要があります。";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "アプリの Documents と Library をバックアップし、バックアップフォルダを返します。 WQ Filesの設定で「ショートカットによるファイルの変更を許可」をオンにする必要があります。";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Appグループのフォルダをバックアップし、バックアップフォルダを返します。一部のアプリはデータの大半をグループに保存しています。 WQ Filesの設定で「ショートカットによるファイルの読み取りを許可 + ショートカットによるファイルの変更を許可」をオンにする必要があります。";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "アプリの Documents と Library をバックアップし、バックアップフォルダを返します。 WQ Filesの設定で「ショートカットによるファイルの読み取りを許可 + ショートカットによるファイルの変更を許可」をオンにする必要があります。";
 "Backup" = "バックアップ";
 "Clean App Caches" = "アプリのキャッシュを消去";
 "Clean the caches of ${bundleID}" = "アプリのキャッシュを消去：${bundleID}";
@@ -1353,13 +1352,13 @@
 "Testing hotd0g" = "hotd0g をテスト中";
 "Connecting to Siri Shortcuts and listing the app folders…" = "Siri Shortcuts に接続し、アプリのフォルダを一覧表示しています…";
 "Set Up hotd0g Without iCloud" = "iCloud なしで hotd0g を設定";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "On My iPhone 内の任意のフォルダを選択してください。WQ Files は hotd0g 用の FileProvider ブックマークを保存します。フォルダ自体は読み取り、コピー、変更されません。保存されたブックマークが機能しなくなった場合にのみ、再度この操作が必要です。";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "「このiPhone内」 内の任意のフォルダを選択してください。WQ Files は hotd0g 用の FileProvider ブックマークを保存します。フォルダ自体は読み取り、コピー、変更されません。保存されたブックマークが機能しなくなった場合にのみ、再度この操作が必要です。";
 "Choose Folder" = "フォルダを選択";
 "Local Setup Failed" = "ローカル設定に失敗しました";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "選択した項目は FileProvider ブックマークを提供しませんでした。On My iPhone または別のファイルプロバイダ内のフォルダを選択してください。詳細は Log を参照してください。";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "選択した項目は FileProvider ブックマークを提供しませんでした。「このiPhone内」 または別のファイルプロバイダ内のフォルダを選択してください。詳細は Log を参照してください。";
 "hotd0g Still Can't Connect" = "hotd0g がまだ接続できません";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "キャリアは保存されましたが、hotd0g はフォルダを一覧表示できませんでした：%@\n\n詳細は Log を参照してください。";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g のローカル設定：iOS 18 と iOS 27 では hotd0g に FileProvider ブックマークが必要で、iOS 15/16/17 では不要です。iCloud Drive がオフの場合、On My iPhone 内のフォルダを一度選択してください。選択したフォルダは読み取られません。worse_query が既に機能する環境ではこれは任意で、hotd0g のより高速な直接一覧表示のためだけのものです。iOS 18 およびパッチ適用済みの iOS 27.3 では、WQ Files はすべてのファイルをスキャンする代わりに hotd0g 経由でアプリのフォルダを一覧表示します。";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g のローカル設定：iOS 18 と iOS 27 では hotd0g に FileProvider ブックマークが必要で、iOS 15/16/17 では不要です。iCloud Drive がオフの場合、「このiPhone内」 内のフォルダを一度選択してください。選択したフォルダは読み取られません。worse_query が既に機能する環境ではこれは任意で、hotd0g のより高速な直接一覧表示のためだけのものです。iOS 18 およびパッチ適用済みの iOS 27.3 では、WQ Files はすべてのファイルをスキャンする代わりに hotd0g 経由でアプリのフォルダを一覧表示します。";
 "%@. The previous data was put back.%@" = "%@。以前のデータは元に戻されました。%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@。また、以前のデータを元に戻すことにも失敗しました（%@）。データはバックアップ %@ にあります。ログを参照してください。%@";
 "%@ Some selected backups may still exist." = "%@ 選択されたバックアップの一部がまだ存在する可能性があります。";
@@ -1375,8 +1374,8 @@
 "Flow" = "フロー";
 "Minimal" = "ミニマル";
 "WQ Files requires iOS 15 or later." = "WQ Files には iOS 15 以降が必要です。";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "FileProvider キャリアがありません。hotd0g のローカル設定で On My iPhone 内のフォルダを選択してください";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "FileProvider キャリアがなく、この iOS バージョンでは通常のブックマーク経路が拒否されます。hotd0g のローカル設定で On My iPhone 内のフォルダを選択してください";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "FileProvider キャリアがありません。hotd0g のローカル設定で 「このiPhone内」 内のフォルダを選択してください";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "FileProvider キャリアがなく、この iOS バージョンでは通常のブックマーク経路が拒否されます。hotd0g のローカル設定で 「このiPhone内」 内のフォルダを選択してください";
 "failed" = "失敗しました";
 
 /* media errors */

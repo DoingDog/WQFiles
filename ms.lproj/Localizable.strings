@@ -670,7 +670,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · tiada pengecam";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · identiti bekas tidak tersedia";
 "text" = "teks";
-"Home.Button" = "Home.Button";
 "Please wait…" = "Sila tunggu…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@ akan ditindih di lokasi asal. Versi semasa disandarkan ke Sandaran terlebih dahulu.";
 "%@, %@" = "%@, %@";
@@ -1233,8 +1232,8 @@
 "Back Up App Group" = "Sandarkan Kumpulan Aplikasi";
 "Back up ${bundleID}" = "Sandarkan Data Aplikasi: ${bundleID}";
 "Back up the App Group ${groupID}" = "Sandarkan Kumpulan Aplikasi: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Menyandarkan folder kumpulan aplikasi dan mengembalikan folder sandaran. Sesetengah aplikasi menyimpan kebanyakan datanya di dalam kumpulan. Memerlukan “Benarkan Pintasan Mengubah Fail” dalam tetapan WQ Files.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Menyandarkan Documents dan Library bagi aplikasi dan mengembalikan folder sandaran. Memerlukan “Benarkan Pintasan Mengubah Fail” dalam tetapan WQ Files.";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Menyandarkan folder kumpulan aplikasi dan mengembalikan folder sandaran. Sesetengah aplikasi menyimpan kebanyakan datanya di dalam kumpulan. Memerlukan “Benarkan Pintasan Membaca Fail + Benarkan Pintasan Mengubah Fail” dalam tetapan WQ Files.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Menyandarkan Documents dan Library bagi aplikasi dan mengembalikan folder sandaran. Memerlukan “Benarkan Pintasan Membaca Fail + Benarkan Pintasan Mengubah Fail” dalam tetapan WQ Files.";
 "Backup" = "Sandaran";
 "Clean App Caches" = "Bersihkan Cache Aplikasi";
 "Clean the caches of ${bundleID}" = "Bersihkan Cache Aplikasi: ${bundleID}";
@@ -1357,13 +1356,13 @@
 "Testing hotd0g" = "Menguji hotd0g";
 "Connecting to Siri Shortcuts and listing the app folders…" = "Menyambung ke Siri Shortcuts dan menyenaraikan folder aplikasi…";
 "Set Up hotd0g Without iCloud" = "Sediakan hotd0g Tanpa iCloud";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Pilih mana-mana folder di bawah On My iPhone. WQ Files menyimpan penanda buku FileProvider untuk hotd0g; folder itu sendiri tidak dibaca, disalin atau diubah. Anda hanya perlu melakukan ini semula jika penanda buku yang disimpan tidak lagi berfungsi.";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Pilih mana-mana folder di bawah “Pada iPhone Saya”. WQ Files menyimpan penanda buku FileProvider untuk hotd0g; folder itu sendiri tidak dibaca, disalin atau diubah. Anda hanya perlu melakukan ini semula jika penanda buku yang disimpan tidak lagi berfungsi.";
 "Choose Folder" = "Pilih Folder";
 "Local Setup Failed" = "Persediaan Setempat Gagal";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Item yang dipilih tidak memberikan penanda buku FileProvider. Pilih folder di bawah On My iPhone atau pembekal fail lain. Lihat Log untuk butiran.";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Item yang dipilih tidak memberikan penanda buku FileProvider. Pilih folder di bawah “Pada iPhone Saya” atau pembekal fail lain. Lihat Log untuk butiran.";
 "hotd0g Still Can't Connect" = "hotd0g Masih Tidak Dapat Menyambung";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "Pembawa telah disimpan, tetapi hotd0g tidak dapat menyenaraikan folder: %@\n\nLihat Log untuk butiran.";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "Persediaan Setempat hotd0g: pada iOS 18 dan iOS 27 hotd0g memerlukan penanda buku FileProvider; iOS 15/16/17 tidak memerlukan. Dengan iCloud Drive dimatikan, pilih folder di bawah On My iPhone sekali; folder yang dipilih tidak dibaca. Di tempat worse_query sudah berfungsi, ini pilihan — hanya untuk penyenaraian langsung hotd0g yang lebih pantas. Pada iOS 18 dan iOS 27.3 yang ditampal, WQ Files menyenaraikan folder aplikasi melalui hotd0g dan bukannya mengimbas semua fail.";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "Persediaan Setempat hotd0g: pada iOS 18 dan iOS 27 hotd0g memerlukan penanda buku FileProvider; iOS 15/16/17 tidak memerlukan. Dengan iCloud Drive dimatikan, pilih folder di bawah “Pada iPhone Saya” sekali; folder yang dipilih tidak dibaca. Di tempat worse_query sudah berfungsi, ini pilihan — hanya untuk penyenaraian langsung hotd0g yang lebih pantas. Pada iOS 18 dan iOS 27.3 yang ditampal, WQ Files menyenaraikan folder aplikasi melalui hotd0g dan bukannya mengimbas semua fail.";
 "%@. The previous data was put back.%@" = "%@. Data sebelumnya telah dikembalikan.%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@, dan mengembalikan data sebelumnya juga gagal (%@). Ia ada dalam sandaran %@; lihat Log.%@";
 "%@ Some selected backups may still exist." = "%@ Sesetengah sandaran yang dipilih mungkin masih wujud.";
@@ -1379,8 +1378,8 @@
 "Flow" = "Aliran";
 "Minimal" = "Minimalis";
 "WQ Files requires iOS 15 or later." = "WQ Files memerlukan iOS 15 atau lebih baru.";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "tiada pembawa FileProvider; pilih folder di bawah On My iPhone dalam hotd0g Local Setup";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "tiada pembawa FileProvider, dan laluan penanda buku biasa ditolak pada versi iOS ini; pilih folder di bawah On My iPhone dalam hotd0g Local Setup";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "tiada pembawa FileProvider; pilih folder di bawah “Pada iPhone Saya” dalam hotd0g Local Setup";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "tiada pembawa FileProvider, dan laluan penanda buku biasa ditolak pada versi iOS ini; pilih folder di bawah “Pada iPhone Saya” dalam hotd0g Local Setup";
 "failed" = "gagal";
 
 /* media errors */

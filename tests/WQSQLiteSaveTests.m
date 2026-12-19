@@ -161,8 +161,57 @@ int main(int argc, const char *argv[])
         NSString *plain = [base stringByAppendingPathComponent:@"plain.txt"];
         [@"x" writeToFile:plain atomically:NO encoding:NSUTF8StringEncoding error:nil];
         [@"y" writeToFile:[plain stringByAppendingString:@"-wal"] atomically:NO encoding:NSUTF8StringEncoding error:nil];
-        check(wq_sqlite_restore_sidecars(plain, plain, nil, NULL) && sizeOf([plain stringByAppendingString:@"-wal"]) == 1,
+        NSString *plainUnit = [base stringByAppendingPathComponent:@"plain-unit"];
+        [fm createDirectoryAtPath:plainUnit withIntermediateDirectories:YES attributes:nil error:nil];
+        NSString *plainBackup = [plainUnit stringByAppendingPathComponent:@"plain.txt"];
+        [@"x" writeToFile:plainBackup atomically:NO encoding:NSUTF8StringEncoding error:nil];
+        check(wq_sqlite_restore_sidecars(plain, plainBackup, nil, NULL) && sizeOf([plain stringByAppendingString:@"-wal"]) == 1,
               @"files that aren't SQLite databases keep their -wal namesakes");
+        // A database without the plain header (an encrypted one), backed up
+        // with its -wal: delete and Recently Deleted go by the names, so
+        // restore brings the -wal back as well.
+        {
+            NSString *enc = [base stringByAppendingPathComponent:@"enc.db"];
+            NSString *encBackup = [plainUnit stringByAppendingPathComponent:@"enc.db"];
+            [@"not the sqlite header" writeToFile:encBackup atomically:NO encoding:NSUTF8StringEncoding error:nil];
+            [@"frames" writeToFile:[encBackup stringByAppendingString:@"-wal"] atomically:NO encoding:NSUTF8StringEncoding error:nil];
+            NSMutableArray *encUnits = [NSMutableArray new];
+            NSString *encError = nil;
+            check(wq_restore_file_set(enc, encBackup, NO, encUnits, &encError) && sizeOf([enc stringByAppendingString:@"-wal"]) == 6,
+                  @"a headerless database comes back with the -wal saved beside it");
+        }
+        // A hot rollback journal saved with its database comes back with it;
+        // a live journal of another database doesn't stay on top of a
+        // restored one.
+        {
+            NSString *rb = [base stringByAppendingPathComponent:@"rollback.db"];
+            NSString *rbBackup = [plainUnit stringByAppendingPathComponent:@"rollback.db"];
+            makeAppDB(rbBackup);
+            [fm removeItemAtPath:[rbBackup stringByAppendingString:@"-wal"] error:nil];
+            [fm removeItemAtPath:[rbBackup stringByAppendingString:@"-shm"] error:nil];
+            [@"hot journal" writeToFile:[rbBackup stringByAppendingString:@"-journal"] atomically:NO encoding:NSUTF8StringEncoding error:nil];
+            NSMutableArray *rbUnits = [NSMutableArray new];
+            NSString *rbError = nil;
+            check(wq_restore_file_set(rb, rbBackup, NO, rbUnits, &rbError) && sizeOf([rb stringByAppendingString:@"-journal"]) == 11,
+                  @"a -journal saved with its database is restored with it");
+            NSString *older = [plainUnit stringByAppendingPathComponent:@"older.db"];
+            [fm copyItemAtPath:rbBackup toPath:older error:nil];
+            check(wq_restore_file_set(rb, older, YES, rbUnits, &rbError) && sizeOf([rb stringByAppendingString:@"-journal"]) == 0,
+                  @"a live -journal is emptied when a database without one is restored over it");
+        }
+        // journal_mode=PERSIST leaves a full-size journal with a zeroed
+        // header after a clean close: it holds nothing.
+        {
+            NSString *idle = [base stringByAppendingPathComponent:@"idle.db-journal"];
+            NSMutableData *zeroed = [NSMutableData dataWithLength:512];
+            [zeroed writeToFile:idle atomically:NO];
+            check(!wq_sqlite_companion_holds_changes(idle, 512), @"a journal with a zeroed header holds no changes");
+            ((unsigned char *)zeroed.mutableBytes)[0] = 0xd9;
+            [zeroed writeToFile:idle atomically:NO];
+            check(wq_sqlite_companion_holds_changes(idle, 512), @"a journal with its header holds changes");
+            check(wq_sqlite_companion_holds_changes([base stringByAppendingPathComponent:@"some.db-wal"], 1), @"a -wal with bytes holds changes");
+            check(wq_sqlite_delete_refusal([base stringByAppendingPathComponent:@"-wal"]) == nil, @"a file named just -wal is no companion");
+        }
         // A backup whose -wal holds committed rows (database and -wal deleted
         // together), restored over a database with an empty live -wal: the
         // saved -wal comes back too, as when no live -wal exists.

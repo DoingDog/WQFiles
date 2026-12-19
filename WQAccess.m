@@ -1207,6 +1207,24 @@ BOOL wq_sqlite_is_companion(NSString *name)
     return ![wq_sqlite_family_base(name) isEqualToString:name];
 }
 
+// Whether a -wal or -journal of `size` bytes holds rows its database doesn't
+// have yet. A -wal does whenever it isn't empty. A -journal can be left at
+// full size by a clean close (journal_mode=PERSIST): SQLite zeroes its
+// header then, and such a journal holds nothing. One that can't be read
+// counts as holding rows.
+BOOL wq_sqlite_companion_holds_changes(NSString *path, off_t size)
+{
+    if (size <= 0) return NO;
+    if (![path hasSuffix:@"-journal"]) return YES;
+    int fd = wq_open_for_reading(path);
+    if (fd < 0) return YES;
+    unsigned char magic[8];
+    static const unsigned char zero[8] = {0};
+    ssize_t got = pread(fd, magic, sizeof magic, 0);
+    close(fd);
+    return !(got == (ssize_t)sizeof magic && memcmp(magic, zero, sizeof magic) == 0);
+}
+
 NSArray<NSNumber *> *wq_sqlite_family_order(NSArray<NSString *> *paths)
 {
     NSMutableArray<NSNumber *> *order = [NSMutableArray arrayWithCapacity:paths.count];
@@ -1271,8 +1289,9 @@ NSString *wq_sqlite_family_pending_refusal(NSString *path)
     if (lstat([dir stringByAppendingPathComponent:base].fileSystemRepresentation, &st) != 0 || !S_ISREG(st.st_mode)) return nil;
     for (NSString *suffix in @[@"-wal", @"-journal"]) {
         NSString *companion = [base stringByAppendingString:suffix];
-        if (lstat([dir stringByAppendingPathComponent:companion].fileSystemRepresentation, &st) == 0 &&
-            S_ISREG(st.st_mode) && st.st_size > 0)
+        NSString *side = [dir stringByAppendingPathComponent:companion];
+        if (lstat(side.fileSystemRepresentation, &st) == 0 &&
+            S_ISREG(st.st_mode) && wq_sqlite_companion_holds_changes(side, st.st_size))
             return WQLocalizedFormat(@"Not changed: %@ holds changes of the same SQLite database that aren't in %@ yet. Moving or renaming one of its files alone would lose them.", companion, base);
     }
     return nil;
@@ -1292,7 +1311,8 @@ NSString *wq_sqlite_copy_refusal(NSString *path)
     if (!wq_stat([dir stringByAppendingPathComponent:base], &st) || !S_ISREG(st.st_mode)) return nil;
     for (NSString *suffix in @[@"-wal", @"-journal"]) {
         NSString *companion = [base stringByAppendingString:suffix];
-        if (wq_stat([dir stringByAppendingPathComponent:companion], &st) && S_ISREG(st.st_mode) && st.st_size > 0)
+        NSString *side = [dir stringByAppendingPathComponent:companion];
+        if (wq_stat(side, &st) && S_ISREG(st.st_mode) && wq_sqlite_companion_holds_changes(side, st.st_size))
             return WQLocalizedFormat(@"Not copied: %@ holds changes of the same SQLite database that aren't in %@ yet, so a copy would miss them. Try again once its app has saved them, usually after it closes.", companion, base);
     }
     return nil;
@@ -1725,7 +1745,8 @@ NSString *wq_sqlite_import_refusal(NSString *dest, NSSet<NSString *> *incoming)
         NSString *companion = [name stringByAppendingString:suffix];
         if ([incoming containsObject:companion.lowercaseString]) continue;   // replaced by the import too
         struct stat cs;
-        if (wq_stat([dir stringByAppendingPathComponent:companion], &cs) && S_ISREG(cs.st_mode) && cs.st_size > 0)
+        NSString *side = [dir stringByAppendingPathComponent:companion];
+        if (wq_stat(side, &cs) && S_ISREG(cs.st_mode) && wq_sqlite_companion_holds_changes(side, cs.st_size))
             return WQLocalizedFormat(@"Not replaced: %@ holds changes of the SQLite database %@ that aren't in it yet, and they would be applied to the imported file. Delete %@ first (its files are deleted together), then import.", companion, name, name);
     }
     return nil;
@@ -2786,12 +2807,13 @@ BOOL wq_delete(NSString *path, NSString **errorText)
 NSString *wq_sqlite_delete_refusal(NSString *path)
 {
     NSString *name = path.lastPathComponent;
-    if (![name hasSuffix:@"-wal"] && ![name hasSuffix:@"-journal"]) return nil;
+    // A file named just "-wal" is no companion: it has no database.
+    if (!wq_sqlite_is_companion(name) || [name hasSuffix:@"-shm"]) return nil;
     NSString *base = wq_sqlite_family_base(name);
     NSString *dir = path.stringByDeletingLastPathComponent;
     struct stat st;
     if (!wq_stat([dir stringByAppendingPathComponent:base], &st) || !S_ISREG(st.st_mode)) return nil;
-    if (!wq_stat(path, &st) || !S_ISREG(st.st_mode) || st.st_size == 0) return nil;
+    if (!wq_stat(path, &st) || !S_ISREG(st.st_mode) || !wq_sqlite_companion_holds_changes(path, st.st_size)) return nil;
     return WQLocalizedFormat(@"Not deleted: %@ holds changes of the SQLite database %@ that aren't in it yet. Delete %@ instead: its files are deleted together and restored together.", name, base, base);
 }
 

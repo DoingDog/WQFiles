@@ -895,7 +895,33 @@ static void wq_hd_install_carrier(NSData *bm, NSString *blob)
 // the automatic sources above. Unlike dispatch_once, this cache can be
 // replaced after a successful picker result even when the first lookup failed.
 #if TARGET_OS_IPHONE && !TARGET_OS_SIMULATOR
+static BOOL wq_hd_carrier_search(NSData **outBM, NSString **outBlob);
+
+// One search at a time, and whoever arrives during it waits for its result.
+// Before, a second caller saw "searched a moment ago" and was told there is
+// no carrier while the first was still finding one: at first launch that
+// left the app lists empty.
 static BOOL wq_hd_carrier(NSData **outBM, NSString **outBlob)
+{
+    NSRecursiveLock *lock = wq_hd_lock();
+    [lock lock];
+    BOOL cached = gCarrierBM.length && gCarrierBlob.length;
+    if (cached) {
+        if (outBM) *outBM = gCarrierBM;
+        if (outBlob) *outBlob = gCarrierBlob;
+    }
+    [lock unlock];
+    if (cached) return YES;
+    static NSRecursiveLock *searching;   // recursive: a search that asks again gets "searched a moment ago"
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ searching = [NSRecursiveLock new]; });
+    [searching lock];
+    BOOL ok = wq_hd_carrier_search(outBM, outBlob);
+    [searching unlock];
+    return ok;
+}
+
+static BOOL wq_hd_carrier_search(NSData **outBM, NSString **outBlob)
 {
     NSRecursiveLock *lock = wq_hd_lock();
     [lock lock];
@@ -1311,7 +1337,9 @@ static BOOL wq_hd_connect_attempt(NSString **outError)
     NSString *error = nil;
     NSInteger code = 0;
     BOOL ok = wq_hd_probe_connection(NO, selfBM, &conn, &proxy, &error, &code);
-    if (!ok) {
+    // A service that didn't answer within the wait won't in the next two
+    // either: one wait instead of three for everyone queued behind this.
+    if (!ok && code != -1001) {
         // A cold siriactionsd can interrupt the first connection (4097).
         usleep(code == 4097 ? 150000 : 300000);
         ok = wq_hd_probe_connection(NO, selfBM, &conn, &proxy, &error, &code);
@@ -1465,20 +1493,25 @@ static BOOL wq_hd_resolve_bookmark(NSData *bm, NSString **outPath, NSData **outS
             : [NSString stringWithFormat:@"%@ %ld", connectionError.domain, (long)connectionError.code];
         wq_log(@"hotdog: resolveBookmarkData failed (%@); dropping the connection", reason);
         [lock lock];
-        if ((id)gConnection == (id)connection) {
+        // Only the connection in use says something about the route. One
+        // that a reset or a newer connection has replaced fails here because
+        // it was closed: stamping that as a fresh failure made the new
+        // connection count as lost, and every grant fail for the retry delay.
+        BOOL current = (id)gConnection == (id)connection;
+        if (current) {
             gProxy = nil;
             gConnection = nil;
+            gHDConnected = NO;
+            gHDLastConnectFailure = CFAbsoluteTimeGetCurrent();
+            gHDLastConnectDetail = [@"connection lost: " stringByAppendingString:reason];
+            // 4097: the connection was cut off, i.e. the service isn't running.
+            // A timeout alone doesn't say that; the next connection test decides.
+            if ([connectionError.domain isEqualToString:NSCocoaErrorDomain] && connectionError.code == 4097)
+                gHDServiceRefused = YES;
         }
-        gHDConnected = NO;
-        gHDLastConnectFailure = CFAbsoluteTimeGetCurrent();
-        gHDLastConnectDetail = [@"connection lost: " stringByAppendingString:reason];
-        // 4097: the connection was cut off, i.e. the service isn't running.
-        // A timeout alone doesn't say that; the next connection test decides.
-        if ([connectionError.domain isEqualToString:NSCocoaErrorDomain] && connectionError.code == 4097)
-            gHDServiceRefused = YES;
         [lock unlock];
         [connection invalidate];
-        wq_hd_set_status([@"connection lost: " stringByAppendingString:reason]);
+        if (current) wq_hd_set_status([@"connection lost: " stringByAppendingString:reason]);
         if (outError) *outError = timedOut ? @"resolveBookmarkData got no reply" : reason;
         return NO;
     }

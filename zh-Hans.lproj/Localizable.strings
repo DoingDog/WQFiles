@@ -670,7 +670,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · 无标识符";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · 容器标识不可用";
 "text" = "文本";
-"Home.Button" = "首页";
 "Please wait…" = "请稍候…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "将原地覆盖 %@。当前版本会先备份到“备份”。";
 "%@, %@" = "%@，%@";
@@ -1233,8 +1232,8 @@
 "Back Up App Group" = "备份应用组";
 "Back up ${bundleID}" = "备份应用数据：${bundleID}";
 "Back up the App Group ${groupID}" = "备份应用组：${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "备份应用组的文件夹，并返回备份文件夹。某些应用将大部分数据存储在应用组中。 需要在 WQ Files 的设置中开启“允许快捷指令更改文件”。";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "备份应用的 Documents 和 Library，并返回备份文件夹。 需要在 WQ Files 的设置中开启“允许快捷指令更改文件”。";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "备份应用组的文件夹，并返回备份文件夹。某些应用将大部分数据存储在应用组中。 需要在 WQ Files 的设置中开启“允许快捷指令读取文件 + 允许快捷指令更改文件”。";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "备份应用的 Documents 和 Library，并返回备份文件夹。 需要在 WQ Files 的设置中开启“允许快捷指令读取文件 + 允许快捷指令更改文件”。";
 "Backup" = "备份";
 "Clean App Caches" = "清理应用缓存";
 "Clean the caches of ${bundleID}" = "清理应用缓存：${bundleID}";
@@ -1357,13 +1356,13 @@
 "Testing hotd0g" = "正在测试 hotd0g";
 "Connecting to Siri Shortcuts and listing the app folders…" = "正在连接 Siri Shortcuts 并列出应用文件夹…";
 "Set Up hotd0g Without iCloud" = "在不使用 iCloud 的情况下设置 hotd0g";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "在 On My iPhone 下选择任意文件夹。WQ Files 会为其保存 hotd0g 的 FileProvider 书签；该文件夹本身不会被读取、复制或更改。只有当保存的书签失效时，你才需要再次执行此操作。";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "在 “我的 iPhone” 下选择任意文件夹。WQ Files 会为其保存 hotd0g 的 FileProvider 书签；该文件夹本身不会被读取、复制或更改。只有当保存的书签失效时，你才需要再次执行此操作。";
 "Choose Folder" = "选择文件夹";
 "Local Setup Failed" = "本地设置失败";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "所选项目未提供 FileProvider 书签。请在 On My iPhone 或其他文件提供程序下选择一个文件夹。详情请查看 Log。";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "所选项目未提供 FileProvider 书签。请在 “我的 iPhone” 或其他文件提供程序下选择一个文件夹。详情请查看 Log。";
 "hotd0g Still Can't Connect" = "hotd0g 仍无法连接";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "载体已保存，但 hotd0g 无法列出文件夹：%@\n\n详情请查看 Log。";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g 本地设置：在 iOS 18 和 iOS 27 上，hotd0g 需要 FileProvider 书签；iOS 15/16/17 不需要。关闭 iCloud 云盘时，请在 On My iPhone 下选择一个文件夹，只需一次；所选文件夹不会被读取。在 worse_query 已可用的地方，这是可选的——仅用于 hotd0g 更快的直接列表。在 iOS 18 和已修补的 iOS 27.3 上，WQ Files 通过 hotd0g 列出应用文件夹，而不是扫描所有文件。";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g 本地设置：在 iOS 18 和 iOS 27 上，hotd0g 需要 FileProvider 书签；iOS 15/16/17 不需要。关闭 iCloud 云盘时，请在 “我的 iPhone” 下选择一个文件夹，只需一次；所选文件夹不会被读取。在 worse_query 已可用的地方，这是可选的——仅用于 hotd0g 更快的直接列表。在 iOS 18 和已修补的 iOS 27.3 上，WQ Files 通过 hotd0g 列出应用文件夹，而不是扫描所有文件。";
 "%@. The previous data was put back.%@" = "%@。之前的数据已放回。%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@，并且放回之前的数据也失败了（%@）。它位于备份 %@ 中；请查看日志。%@";
 "%@ Some selected backups may still exist." = "%@ 部分所选备份可能仍然存在。";
@@ -1379,8 +1378,8 @@
 "Flow" = "流式";
 "Minimal" = "极简";
 "WQ Files requires iOS 15 or later." = "WQ Files 需要 iOS 15 或更高版本。";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "没有 FileProvider 载体；请在 hotd0g 本地设置中的 On My iPhone 下选择一个文件夹";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "没有 FileProvider 载体，并且在此 iOS 版本上普通书签途径被拒绝；请在 hotd0g 本地设置中的 On My iPhone 下选择一个文件夹";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "没有 FileProvider 载体；请在 hotd0g 本地设置中的 “我的 iPhone” 下选择一个文件夹";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "没有 FileProvider 载体，并且在此 iOS 版本上普通书签途径被拒绝；请在 hotd0g 本地设置中的 “我的 iPhone” 下选择一个文件夹";
 "failed" = "失败";
 
 /* media errors */

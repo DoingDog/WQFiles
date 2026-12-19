@@ -670,7 +670,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · няма идентификатор";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · идентичността на контейнера не е налична";
 "text" = "текст";
-"Home.Button" = "Home.Button";
 "Please wait…" = "Моля, изчакайте…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@ ще бъде презаписан на същото място. Първо текущата версия се копира в „Резервни копия“.";
 "%@, %@" = "%@, %@";
@@ -865,7 +864,7 @@
 "Files are copied to Backups first." = "Файловете първо се копират в „Резервни копия“.";
 "This folder can't be deleted: it holds an app's or the system's data." = "Тази папка не може да бъде изтрита: съдържа данни на приложение или системата.";
 "%@\n\nThis folder holds an app's or the system's data and can't be deleted here." = "%@\n\nТази папка съдържа данни на приложение или системата и не може да бъде изтрита тук.";
-"%lu files (%@) in total, including everything in the folders. Each file is copied to Backups first and can be restored from Recently Deleted." = "Общо %lu файла (%@), включително всичко в папките. Всеки файл първо се копира в „Резервни копия“ и може да бъде възстановен от „Наскоро изтрити“. ";
+"%lu files (%@) in total, including everything in the folders. Each file is copied to Backups first and can be restored from Recently Deleted." = "Общо %lu файла (%@), включително всичко в папките. Всеки файл първо се копира в „Резервни копия“ и може да бъде възстановен от „Наскоро изтрити“.";
 "%lu of %lu files" = "%lu от %lu файла";
 "%lu files were deleted (copies are in Backups), then:\n%@" = "Изтрити са %lu файла (копията са в „Резервни копия“), след което:\n%@";
 "%lu apps and extensions checked: none has 64 KB or more in its caches and temporary files." = "Проверени са %lu приложения и разширения: нито едно няма 64 KB или повече кеш и временни файлове.";
@@ -1039,7 +1038,7 @@
 "The file is too large for a theme (64 KB at most)." = "Файлът е твърде голям за тема (максимум 64 KB).";
 "Not a theme file: it must be a JSON object." = "Това не е файл с тема: трябва да е JSON обект.";
 "The theme needs a name (1 to 40 characters)." = "Темата трябва да има име (от 1 до 40 знака).";
-"The theme needs “dark” or “light” colors." = "Темата трябва да съдържа цветове за „dark“ или „light“. ";
+"The theme needs “dark” or “light” colors." = "Темата трябва да съдържа цветове за „dark“ или „light“.";
 "The theme could not be saved." = "Темата не можа да бъде запазена.";
 "Theme Installed" = "Темата е инсталирана";
 "Not a Theme" = "Това не е тема";
@@ -1064,7 +1063,7 @@
 "One color for every card" = "Един цвят за всички карти";
 "Each card in its icon's color" = "Всяка карта в цвета на иконата си";
 "Use Icon Colors" = "Използване на цветовете на иконите";
-"Colored Cards: the cards on the start screen take on the color of their icon, or the one color picked under Card Color." = "Цветни карти: картите на началния екран използват цвета на иконата си или един цвят, избран в „Цвят на картите“. ";
+"Colored Cards: the cards on the start screen take on the color of their icon, or the one color picked under Card Color." = "Цветни карти: картите на началния екран използват цвета на иконата си или един цвят, избран в „Цвят на картите“.";
 "No Matches" = "Няма съвпадения";
 "The Show filter hides everything in this list." = "Филтърът „Показване“ скрива всичко в този списък.";
 "Empty Folder" = "Празна папка";
@@ -1233,8 +1232,8 @@
 "Back Up App Group" = "Архивиране на група приложения";
 "Back up ${bundleID}" = "Архивиране на данните на приложение: ${bundleID}";
 "Back up the App Group ${groupID}" = "Архивиране на група приложения: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Архивира папката на групата приложения и връща папката на архива. Някои приложения пазят повечето си данни в група. Изисква „Разрешаване на Shortcuts да променя файлове“ в настройките на WQ Files.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Архивира Documents и Library на приложение и връща папката на архива. Изисква „Разрешаване на Shortcuts да променя файлове“ в настройките на WQ Files.";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Архивира папката на групата приложения и връща папката на архива. Някои приложения пазят повечето си данни в група. Изисква „Разрешаване на Shortcuts да чете файлове + Разрешаване на Shortcuts да променя файлове“ в настройките на WQ Files.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Архивира Documents и Library на приложение и връща папката на архива. Изисква „Разрешаване на Shortcuts да чете файлове + Разрешаване на Shortcuts да променя файлове“ в настройките на WQ Files.";
 "Backup" = "Архив";
 "Clean App Caches" = "Изчистване на кеша на приложение";
 "Clean the caches of ${bundleID}" = "Изчистване на кеша на приложение: ${bundleID}";
@@ -1357,13 +1356,13 @@
 "Testing hotd0g" = "Тестване на hotd0g";
 "Connecting to Siri Shortcuts and listing the app folders…" = "Свързване със Siri Shortcuts и изброяване на папките на приложението…";
 "Set Up hotd0g Without iCloud" = "Настройване на hotd0g без iCloud";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Изберете произволна папка в On My iPhone. WQ Files запазва отметка FileProvider за hotd0g; самата папка не се чете, копира или променя. Трябва да направите това отново само ако запазената отметка спре да работи.";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Изберете произволна папка в „На iPhone“. WQ Files запазва отметка FileProvider за hotd0g; самата папка не се чете, копира или променя. Трябва да направите това отново само ако запазената отметка спре да работи.";
 "Choose Folder" = "Избор на папка";
 "Local Setup Failed" = "Локалното настройване е неуспешно";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Избраният елемент не предостави отметка FileProvider. Изберете папка в On My iPhone или при друг доставчик на файлове. Вижте Log за подробности.";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Избраният елемент не предостави отметка FileProvider. Изберете папка в „На iPhone“ или при друг доставчик на файлове. Вижте Log за подробности.";
 "hotd0g Still Can't Connect" = "hotd0g все още не може да се свърже";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "Носителят е запазен, но hotd0g не можа да изброи папка: %@\n\nВижте Log за подробности.";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "Локална настройка на hotd0g: в iOS 18 и iOS 27 hotd0g се нуждае от отметка FileProvider; iOS 15/16/17 не се нуждаят от такава. Когато iCloud Drive е изключен, изберете веднъж папка в On My iPhone; избраната папка не се чете. Където worse_query вече работи, това е по избор — само за по-бързото директно изброяване на hotd0g. В iOS 18 и в поправения iOS 27.3 WQ Files изброява папките на приложенията чрез hotd0g, вместо да сканира всички файлове.";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "Локална настройка на hotd0g: в iOS 18 и iOS 27 hotd0g се нуждае от отметка FileProvider; iOS 15/16/17 не се нуждаят от такава. Когато iCloud Drive е изключен, изберете веднъж папка в „На iPhone“; избраната папка не се чете. Където worse_query вече работи, това е по избор — само за по-бързото директно изброяване на hotd0g. В iOS 18 и в поправения iOS 27.3 WQ Files изброява папките на приложенията чрез hotd0g, вместо да сканира всички файлове.";
 "%@. The previous data was put back.%@" = "%@. Предишните данни бяха възстановени.%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@, а връщането на предишните данни също е неуспешно (%@). Те са в резервно копие %@; вижте дневника.%@";
 "%@ Some selected backups may still exist." = "%@ Някои избрани резервни копия може все още да съществуват.";
@@ -1379,8 +1378,8 @@
 "Flow" = "Поток";
 "Minimal" = "Минимален";
 "WQ Files requires iOS 15 or later." = "WQ Files изисква iOS 15 или по-нова версия.";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "няма носител FileProvider; изберете папка в On My iPhone в hotd0g Local Setup";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "няма носител FileProvider и обичайният път през отметки се отхвърля в тази версия на iOS; изберете папка в On My iPhone в hotd0g Local Setup";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "няма носител FileProvider; изберете папка в „На iPhone“ в hotd0g Local Setup";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "няма носител FileProvider и обичайният път през отметки се отхвърля в тази версия на iOS; изберете папка в „На iPhone“ в hotd0g Local Setup";
 "failed" = "неуспешно";
 
 /* media errors */

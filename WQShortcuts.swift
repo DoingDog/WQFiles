@@ -269,7 +269,7 @@ struct WQCleanAllCachesIntent: AppIntent {
 struct WQBackUpAppIntent: AppIntent {
     static let title: LocalizedStringResource = "Back Up App Data"
     static let description = IntentDescription(
-        "Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings.",
+        "Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings.",
         categoryName: "Apps")
     static let openAppWhenRun = false
 
@@ -289,7 +289,7 @@ struct WQBackUpAppIntent: AppIntent {
 struct WQBackUpAppGroupIntent: AppIntent {
     static let title: LocalizedStringResource = "Back Up App Group"
     static let description = IntentDescription(
-        "Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings.",
+        "Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings.",
         categoryName: "Apps")
     static let openAppWhenRun = false
 

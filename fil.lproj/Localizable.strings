@@ -670,7 +670,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · walang identifier";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · hindi available ang identity ng container";
 "text" = "teksto";
-"Home.Button" = "Home.Button";
 "Please wait…" = "Mangyaring maghintay…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "Mapapatungan ang %@ sa kasalukuyang lokasyon. Iba-backup muna sa Mga Backup ang kasalukuyang bersyon.";
 "%@, %@" = "%@, %@";
@@ -1233,8 +1232,8 @@
 "Back Up App Group" = "I-backup ang grupo ng app";
 "Back up ${bundleID}" = "I-backup ang data ng app: ${bundleID}";
 "Back up the App Group ${groupID}" = "I-backup ang grupo ng app: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Bina-backup ang folder ng grupo ng app at ibinabalik ang folder ng backup. Sa grupo iniimbak ng ilang app ang karamihan ng data nila. Kailangang i-on ang “Payagan ang Shortcuts na Baguhin ang mga File” sa settings ng WQ Files.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Bina-backup ang Documents at Library ng app at ibinabalik ang folder ng backup. Kailangang i-on ang “Payagan ang Shortcuts na Baguhin ang mga File” sa settings ng WQ Files.";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Bina-backup ang folder ng grupo ng app at ibinabalik ang folder ng backup. Sa grupo iniimbak ng ilang app ang karamihan ng data nila. Kailangang i-on ang “Payagan ang Shortcuts na Basahin ang mga File + Payagan ang Shortcuts na Baguhin ang mga File” sa settings ng WQ Files.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Bina-backup ang Documents at Library ng app at ibinabalik ang folder ng backup. Kailangang i-on ang “Payagan ang Shortcuts na Basahin ang mga File + Payagan ang Shortcuts na Baguhin ang mga File” sa settings ng WQ Files.";
 "Backup" = "Backup";
 "Clean App Caches" = "Linisin ang cache ng app";
 "Clean the caches of ${bundleID}" = "Linisin ang cache ng app: ${bundleID}";

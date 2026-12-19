@@ -670,7 +670,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · brez identifikatorja";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · identiteta vsebnika ni na voljo";
 "text" = "besedilo";
-"Home.Button" = "Home.Button";
 "Please wait…" = "Počakajte…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@ bo prepisan na mestu. Trenutna različica se najprej varnostno kopira v Varnostne kopije.";
 "%@, %@" = "%@, %@";
@@ -1233,8 +1232,8 @@
 "Back Up App Group" = "Varnostno kopiraj skupino aplikacij";
 "Back up ${bundleID}" = "Varnostno kopiraj podatke aplikacije: ${bundleID}";
 "Back up the App Group ${groupID}" = "Varnostno kopiraj skupino aplikacij: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Varnostno kopira mapo skupine aplikacij ter vrne mapo kopije. Nekatere aplikacije večino podatkov hranijo v skupini. Zahteva nastavitev »Dovoli Bližnjicam spreminjanje datotek« v WQ Files.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Varnostno kopira Documents in Library aplikacije ter vrne mapo varnostne kopije. Zahteva nastavitev »Dovoli Bližnjicam spreminjanje datotek« v WQ Files.";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Varnostno kopira mapo skupine aplikacij ter vrne mapo kopije. Nekatere aplikacije večino podatkov hranijo v skupini. Zahteva nastavitev »Dovoli Bližnjicam branje datotek + Dovoli Bližnjicam spreminjanje datotek« v WQ Files.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Varnostno kopira Documents in Library aplikacije ter vrne mapo varnostne kopije. Zahteva nastavitev »Dovoli Bližnjicam branje datotek + Dovoli Bližnjicam spreminjanje datotek« v WQ Files.";
 "Backup" = "Varnostna kopija";
 "Clean App Caches" = "Počisti predpomnilnik aplikacije";
 "Clean the caches of ${bundleID}" = "Počisti predpomnilnik aplikacije: ${bundleID}";
@@ -1357,13 +1356,13 @@
 "Testing hotd0g" = "Preizkušanje hotd0g";
 "Connecting to Siri Shortcuts and listing the app folders…" = "Povezovanje s Siri Shortcuts in naštevanje map aplikacije…";
 "Set Up hotd0g Without iCloud" = "Nastavi hotd0g brez iCloud";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Izberite poljubno mapo v On My iPhone. WQ Files shrani zaznamek FileProvider za hotd0g; sama mapa se ne bere, ne kopira in ne spreminja. To morate znova narediti le, če shranjeni zaznamek preneha delovati.";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Izberite poljubno mapo v »V mojem iPhonu«. WQ Files shrani zaznamek FileProvider za hotd0g; sama mapa se ne bere, ne kopira in ne spreminja. To morate znova narediti le, če shranjeni zaznamek preneha delovati.";
 "Choose Folder" = "Izberi mapo";
 "Local Setup Failed" = "Lokalna nastavitev ni uspela";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Izbrani element ni zagotovil zaznamka FileProvider. Izberite mapo v On My iPhone ali pri drugem ponudniku datotek. Podrobnosti so v Log.";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Izbrani element ni zagotovil zaznamka FileProvider. Izberite mapo v »V mojem iPhonu« ali pri drugem ponudniku datotek. Podrobnosti so v Log.";
 "hotd0g Still Can't Connect" = "hotd0g se še vedno ne more povezati";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "Nosilec je shranjen, vendar hotd0g ni mogel našteti mape: %@\n\nPodrobnosti so v Log.";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "Lokalna nastavitev hotd0g: v iOS 18 in iOS 27 hotd0g potrebuje zaznamek FileProvider; iOS 15/16/17 ne potrebujeta nobenega. Ko je iCloud Drive izklopljen, enkrat izberite mapo v On My iPhone; izbrana mapa se ne bere. Kjer worse_query že deluje, je to neobvezno — le za hitrejši neposredni seznam hotd0g. V iOS 18 in v popravljenem iOS 27.3 WQ Files našteva mape aplikacij prek hotd0g, namesto da bi pregledal vse datoteke.";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "Lokalna nastavitev hotd0g: v iOS 18 in iOS 27 hotd0g potrebuje zaznamek FileProvider; iOS 15/16/17 ne potrebujeta nobenega. Ko je iCloud Drive izklopljen, enkrat izberite mapo v »V mojem iPhonu«; izbrana mapa se ne bere. Kjer worse_query že deluje, je to neobvezno — le za hitrejši neposredni seznam hotd0g. V iOS 18 in v popravljenem iOS 27.3 WQ Files našteva mape aplikacij prek hotd0g, namesto da bi pregledal vse datoteke.";
 "%@. The previous data was put back.%@" = "%@. Prejšnji podatki so bili povrnjeni.%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@ in tudi povrnitev prejšnjih podatkov ni uspela (%@). Ti so v varnostni kopiji %@; glejte Dnevnik.%@";
 "%@ Some selected backups may still exist." = "%@ Nekatere izbrane varnostne kopije morda še obstajajo.";
@@ -1379,8 +1378,8 @@
 "Flow" = "Pretok";
 "Minimal" = "Minimalen";
 "WQ Files requires iOS 15 or later." = "WQ Files zahteva iOS 15 ali novejši.";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "ni nosilca FileProvider; izberite mapo v On My iPhone v hotd0g Local Setup";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "ni nosilca FileProvider in običajna pot prek zaznamkov je v tej različici iOS zavrnjena; izberite mapo v On My iPhone v hotd0g Local Setup";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "ni nosilca FileProvider; izberite mapo v »V mojem iPhonu« v hotd0g Local Setup";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "ni nosilca FileProvider in običajna pot prek zaznamkov je v tej različici iOS zavrnjena; izberite mapo v »V mojem iPhonu« v hotd0g Local Setup";
 "failed" = "ni uspelo";
 
 /* media errors */

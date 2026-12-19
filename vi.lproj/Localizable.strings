@@ -670,7 +670,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · không có định danh";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · định danh vùng chứa không khả dụng";
 "text" = "văn bản";
-"Home.Button" = "Home.Button";
 "Please wait…" = "Vui lòng đợi…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@ sẽ bị ghi đè tại chỗ. Phiên bản hiện tại sẽ được sao lưu vào Bản sao lưu trước tiên.";
 "%@, %@" = "%@, %@";
@@ -1233,8 +1232,8 @@
 "Back Up App Group" = "Sao lưu nhóm ứng dụng";
 "Back up ${bundleID}" = "Sao lưu dữ liệu ứng dụng: ${bundleID}";
 "Back up the App Group ${groupID}" = "Sao lưu nhóm ứng dụng: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Sao lưu thư mục nhóm ứng dụng và trả về thư mục bản sao lưu. Một số ứng dụng lưu phần lớn dữ liệu trong nhóm. Cần bật “Cho phép Phím tắt thay đổi tệp” trong cài đặt WQ Files.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Sao lưu Documents và Library của ứng dụng và trả về thư mục bản sao lưu. Cần bật “Cho phép Phím tắt thay đổi tệp” trong cài đặt WQ Files.";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Sao lưu thư mục nhóm ứng dụng và trả về thư mục bản sao lưu. Một số ứng dụng lưu phần lớn dữ liệu trong nhóm. Cần bật “Cho phép Phím tắt đọc tệp + Cho phép Phím tắt thay đổi tệp” trong cài đặt WQ Files.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Sao lưu Documents và Library của ứng dụng và trả về thư mục bản sao lưu. Cần bật “Cho phép Phím tắt đọc tệp + Cho phép Phím tắt thay đổi tệp” trong cài đặt WQ Files.";
 "Backup" = "Bản sao lưu";
 "Clean App Caches" = "Dọn bộ nhớ đệm của ứng dụng";
 "Clean the caches of ${bundleID}" = "Dọn bộ nhớ đệm của ứng dụng: ${bundleID}";
@@ -1357,13 +1356,13 @@
 "Testing hotd0g" = "Đang kiểm tra hotd0g";
 "Connecting to Siri Shortcuts and listing the app folders…" = "Đang kết nối với Siri Shortcuts và liệt kê các thư mục ứng dụng…";
 "Set Up hotd0g Without iCloud" = "Thiết lập hotd0g không cần iCloud";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Chọn bất kỳ thư mục nào trong On My iPhone. WQ Files lưu bookmark FileProvider của nó cho hotd0g; bản thân thư mục không bị đọc, sao chép hay thay đổi. Bạn chỉ cần làm lại việc này nếu bookmark đã lưu ngừng hoạt động.";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Chọn bất kỳ thư mục nào trong “Trên iPhone của tôi”. WQ Files lưu bookmark FileProvider của nó cho hotd0g; bản thân thư mục không bị đọc, sao chép hay thay đổi. Bạn chỉ cần làm lại việc này nếu bookmark đã lưu ngừng hoạt động.";
 "Choose Folder" = "Chọn thư mục";
 "Local Setup Failed" = "Thiết lập cục bộ thất bại";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Mục đã chọn không cung cấp bookmark FileProvider. Hãy chọn một thư mục trong On My iPhone hoặc một nhà cung cấp tệp khác. Xem Log để biết chi tiết.";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Mục đã chọn không cung cấp bookmark FileProvider. Hãy chọn một thư mục trong “Trên iPhone của tôi” hoặc một nhà cung cấp tệp khác. Xem Log để biết chi tiết.";
 "hotd0g Still Can't Connect" = "hotd0g vẫn không thể kết nối";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "Carrier đã được lưu, nhưng hotd0g không thể liệt kê thư mục: %@\n\nXem Log để biết chi tiết.";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "Thiết lập cục bộ hotd0g: trên iOS 18 và iOS 27, hotd0g cần bookmark FileProvider; iOS 15/16/17 không cần. Khi iCloud Drive tắt, hãy chọn một thư mục trong On My iPhone một lần; thư mục đã chọn không bị đọc. Ở nơi worse_query đã hoạt động, việc này là tùy chọn — chỉ để hotd0g liệt kê trực tiếp nhanh hơn. Trên iOS 18 và iOS 27.3 đã vá, WQ Files liệt kê các thư mục ứng dụng qua hotd0g thay vì quét mọi tệp.";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "Thiết lập cục bộ hotd0g: trên iOS 18 và iOS 27, hotd0g cần bookmark FileProvider; iOS 15/16/17 không cần. Khi iCloud Drive tắt, hãy chọn một thư mục trong “Trên iPhone của tôi” một lần; thư mục đã chọn không bị đọc. Ở nơi worse_query đã hoạt động, việc này là tùy chọn — chỉ để hotd0g liệt kê trực tiếp nhanh hơn. Trên iOS 18 và iOS 27.3 đã vá, WQ Files liệt kê các thư mục ứng dụng qua hotd0g thay vì quét mọi tệp.";
 "%@. The previous data was put back.%@" = "%@. Dữ liệu trước đó đã được khôi phục.%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@, và việc khôi phục dữ liệu trước đó cũng thất bại (%@). Dữ liệu nằm trong bản sao lưu %@; xem Nhật ký.%@";
 "%@ Some selected backups may still exist." = "%@ Một số bản sao lưu đã chọn có thể vẫn còn tồn tại.";
@@ -1379,8 +1378,8 @@
 "Flow" = "Dòng chảy";
 "Minimal" = "Tối giản";
 "WQ Files requires iOS 15 or later." = "WQ Files yêu cầu iOS 15 trở lên.";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "không có carrier FileProvider; chọn một thư mục trong On My iPhone trong Thiết lập cục bộ hotd0g";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "không có carrier FileProvider và tuyến bookmark thông thường bị từ chối trên phiên bản iOS này; chọn một thư mục trong On My iPhone trong Thiết lập cục bộ hotd0g";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "không có carrier FileProvider; chọn một thư mục trong “Trên iPhone của tôi” trong Thiết lập cục bộ hotd0g";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "không có carrier FileProvider và tuyến bookmark thông thường bị từ chối trên phiên bản iOS này; chọn một thư mục trong “Trên iPhone của tôi” trong Thiết lập cục bộ hotd0g";
 "failed" = "thất bại";
 
 /* media errors */

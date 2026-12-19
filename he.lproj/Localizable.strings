@@ -670,7 +670,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · ללא מזהה";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · זהות המכולה אינה זמינה";
 "text" = "טקסט";
-"Home.Button" = "Home.Button";
 "Please wait…" = "אנא המתן…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@ יידרס במקומו. תחילה ייווצר גיבוי של הגרסה הנוכחית.";
 "%@, %@" = "%@, %@";
@@ -1233,8 +1232,8 @@
 "Back Up App Group" = "גיבוי קבוצת יישומים";
 "Back up ${bundleID}" = "גיבוי נתוני יישום: ${bundleID}";
 "Back up the App Group ${groupID}" = "גיבוי קבוצת יישומים: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "מגבה את תיקיית קבוצת היישומים ומחזירה את תיקיית הגיבוי. חלק מהיישומים שומרים את רוב הנתונים שלהם בקבוצה. צריך להפעיל את ״אפשר ל־Shortcuts לשנות קבצים״ בהגדרות WQ Files.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "מגבה את Documents ואת Library של יישום ומחזירה את תיקיית הגיבוי. צריך להפעיל את ״אפשר ל־Shortcuts לשנות קבצים״ בהגדרות WQ Files.";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "מגבה את תיקיית קבוצת היישומים ומחזירה את תיקיית הגיבוי. חלק מהיישומים שומרים את רוב הנתונים שלהם בקבוצה. צריך להפעיל את ״אפשר ל־Shortcuts לקרוא קבצים + אפשר ל־Shortcuts לשנות קבצים״ בהגדרות WQ Files.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "מגבה את Documents ואת Library של יישום ומחזירה את תיקיית הגיבוי. צריך להפעיל את ״אפשר ל־Shortcuts לקרוא קבצים + אפשר ל־Shortcuts לשנות קבצים״ בהגדרות WQ Files.";
 "Backup" = "גיבוי";
 "Clean App Caches" = "ניקוי המטמון של יישום";
 "Clean the caches of ${bundleID}" = "ניקוי המטמון של יישום: ${bundleID}";
@@ -1357,13 +1356,13 @@
 "Testing hotd0g" = "בודק את hotd0g";
 "Connecting to Siri Shortcuts and listing the app folders…" = "מתחבר ל-Siri Shortcuts ורושם את תיקיות האפליקציה…";
 "Set Up hotd0g Without iCloud" = "הגדרת hotd0g בלי iCloud";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "בחר תיקייה כלשהי תחת On My iPhone. WQ Files שומר את סימניית ה-FileProvider שלו עבור hotd0g; התיקייה עצמה אינה נקראת, מועתקת או משתנה. תצטרך לעשות זאת שוב רק אם הסימנייה השמורה תפסיק לעבוד.";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "בחר תיקייה כלשהי תחת ״ב־iPhone שלי״. WQ Files שומר את סימניית ה-FileProvider שלו עבור hotd0g; התיקייה עצמה אינה נקראת, מועתקת או משתנה. תצטרך לעשות זאת שוב רק אם הסימנייה השמורה תפסיק לעבוד.";
 "Choose Folder" = "בחר תיקייה";
 "Local Setup Failed" = "ההגדרה המקומית נכשלה";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "הפריט שנבחר לא סיפק סימניית FileProvider. בחר תיקייה תחת On My iPhone או ספק קבצים אחר. ראה Log לפרטים.";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "הפריט שנבחר לא סיפק סימניית FileProvider. בחר תיקייה תחת ״ב־iPhone שלי״ או ספק קבצים אחר. ראה Log לפרטים.";
 "hotd0g Still Can't Connect" = "hotd0g עדיין לא מצליח להתחבר";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "הנשא נשמר, אבל hotd0g לא הצליח לרשום תיקייה: %@\n\nראה Log לפרטים.";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "הגדרה מקומית של hotd0g: ב-iOS 18 וב-iOS 27 hotd0g זקוק לסימניית FileProvider; iOS 15/16/17 אינם זקוקים לכך. כש-iCloud Drive כבוי, בחר תיקייה תחת On My iPhone פעם אחת; התיקייה שנבחרה אינה נקראת. במקום שבו worse_query כבר עובד, זה אופציונלי — רק לרישום הישיר המהיר יותר של hotd0g. ב-iOS 18 וב-iOS 27.3 המתוקן, WQ Files רושם תיקיות אפליקציה דרך hotd0g במקום לסרוק את כל הקבצים.";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "הגדרה מקומית של hotd0g: ב-iOS 18 וב-iOS 27 hotd0g זקוק לסימניית FileProvider; iOS 15/16/17 אינם זקוקים לכך. כש-iCloud Drive כבוי, בחר תיקייה תחת ״ב־iPhone שלי״ פעם אחת; התיקייה שנבחרה אינה נקראת. במקום שבו worse_query כבר עובד, זה אופציונלי — רק לרישום הישיר המהיר יותר של hotd0g. ב-iOS 18 וב-iOS 27.3 המתוקן, WQ Files רושם תיקיות אפליקציה דרך hotd0g במקום לסרוק את כל הקבצים.";
 "%@. The previous data was put back.%@" = "%@. הנתונים הקודמים הוחזרו.%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@, והחזרת הנתונים הקודמים נכשלה גם כן (%@). הם בגיבוי %@; ראה את היומן.%@";
 "%@ Some selected backups may still exist." = "%@ ייתכן שחלק מהגיבויים שנבחרו עדיין קיימים.";
@@ -1379,8 +1378,8 @@
 "Flow" = "זורם";
 "Minimal" = "מינימלי";
 "WQ Files requires iOS 15 or later." = "WQ Files דורש iOS 15 ואילך.";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "אין נשא FileProvider; בחר תיקייה תחת On My iPhone ב-hotd0g Local Setup";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "אין נשא FileProvider, ומסלול הסימנייה הפשוט נדחה בגרסת iOS זו; בחר תיקייה תחת On My iPhone ב-hotd0g Local Setup";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "אין נשא FileProvider; בחר תיקייה תחת ״ב־iPhone שלי״ ב-hotd0g Local Setup";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "אין נשא FileProvider, ומסלול הסימנייה הפשוט נדחה בגרסת iOS זו; בחר תיקייה תחת ״ב־iPhone שלי״ ב-hotd0g Local Setup";
 "failed" = "נכשל";
 
 /* media errors */

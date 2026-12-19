@@ -173,7 +173,7 @@ static void wq_shortcut_sweep_exports(void)
 // Files app shows: with reading off, that was a way to read it anyway (#85).
 // So they need both switches. Checked again on the I/O queue, like the gates
 // in wq_shortcut_perform: a switch can be turned off while an action waits.
-static WQShortcutResult *wq_shortcut_read_refusal(void)
+WQShortcutResult *wq_shortcut_read_refusal(void)
 {
     if (wq_shortcuts_may_read()) return nil;
     return wq_shortcut_failure(WQLocalized(@"Shortcuts may not read files. Turn on Allow Shortcuts to Read Files in the settings of WQ Files."));
@@ -187,7 +187,9 @@ static WQShortcutResult *wq_shortcut_bad_path(void)
 WQShortcutResult *wq_shortcut_list(NSString *folderText)
 {
     NSString *folder = wq_shortcut_path(folderText);
-    if (!folder) return wq_shortcut_bad_path();
+    // Reading counts too: the preferences hold the switches, Application
+    // Support the journals with every container path.
+    if (!folder || wq_shortcut_is_private(folder)) return wq_shortcut_bad_path();
     return wq_shortcut_perform([@"list " stringByAppendingString:folder], WQShortcutGateRead, ^WQShortcutResult *{
         NSString *error = nil;
         NSArray<NSString *> *names = wq_list(folder, &error);
@@ -204,7 +206,7 @@ WQShortcutResult *wq_shortcut_list(NSString *folderText)
 WQShortcutResult *wq_shortcut_export(NSString *pathText)
 {
     NSString *path = wq_shortcut_path(pathText);
-    if (!path) return wq_shortcut_bad_path();
+    if (!path || wq_shortcut_is_private(path)) return wq_shortcut_bad_path();
     return wq_shortcut_perform([@"get " stringByAppendingString:path], WQShortcutGateRead, ^WQShortcutResult *{
         struct stat st;
         if (!wq_stat(path, &st)) return wq_shortcut_failure(WQLocalized(@"Not found."));
@@ -240,6 +242,10 @@ WQShortcutResult *wq_shortcut_copy(NSString *pathText, NSString *folderText)
         NSString *name = wq_shortcut_free_name(folder, path.lastPathComponent);
         if (!name) return wq_shortcut_failure(WQLocalized(@"No free name in this folder"));
         NSString *destination = [folder stringByAppendingPathComponent:name];
+        // As in the app: no copy of a database without the rows in its
+        // -wal, no -wal put beside another database.
+        NSString *sqlite = S_ISDIR(st.st_mode) ? nil : wq_sqlite_copy_refusal(path) ?: wq_sqlite_import_refusal(destination, [NSSet set]);
+        if (sqlite) return wq_shortcut_failure(sqlite);
         NSString *error = nil;
         BOOL ok = S_ISDIR(st.st_mode) ? wq_copy_tree_new(path, destination, nil, &error)
                                       : wq_create_file_from(destination, path, &error);
@@ -304,12 +310,17 @@ WQShortcutResult *wq_shortcut_save(NSString *localFile, NSString *folderText, NS
         NSString *error = nil;
         if (replace && wq_stat(wanted, &st)) {
             if (!S_ISREG(st.st_mode)) return wq_shortcut_failure(WQLocalized(@"WQ Files can't open this file."));
+            // New bytes under an old -wal would be read with its rows applied.
+            NSString *pending = wq_sqlite_family_pending_refusal(wanted);
+            if (pending) return wq_shortcut_failure(pending);
             // The file from before is kept in Backups first, as when the app replaces one.
             return wq_write_from_file(wanted, localFile, &error) ? wq_shortcut_done(wanted) : wq_shortcut_failure(error);
         }
         NSString *free = wq_shortcut_free_name(folder, name);
         if (!free) return wq_shortcut_failure(WQLocalized(@"No free name in this folder"));
         NSString *destination = [folder stringByAppendingPathComponent:free];
+        NSString *sqlite = wq_sqlite_import_refusal(destination, [NSSet set]);
+        if (sqlite) return wq_shortcut_failure(sqlite);
         return wq_create_file_from(destination, localFile, &error) ? wq_shortcut_done(destination) : wq_shortcut_failure(error);
     });
 }

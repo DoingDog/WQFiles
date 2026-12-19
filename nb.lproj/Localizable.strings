@@ -670,7 +670,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · ingen identifikator";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · containeridentitet utilgjengelig";
 "text" = "tekst";
-"Home.Button" = "Home.Button";
 "Please wait…" = "Vent litt…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@ overskrives på stedet. Den gjeldende versjonen sikkerhetskopieres først til Sikkerhetskopier.";
 "%@, %@" = "%@, %@";
@@ -1233,8 +1232,8 @@
 "Back Up App Group" = "Sikkerhetskopier appgruppe";
 "Back up ${bundleID}" = "Sikkerhetskopier appdata: ${bundleID}";
 "Back up the App Group ${groupID}" = "Sikkerhetskopier appgruppe: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Sikkerhetskopierer appgruppens mappe og returnerer sikkerhetskopimappen. Noen apper lagrer det meste av dataene sine i en gruppe. Krever «Tillat Snarveier å endre filer» i innstillingene til WQ Files.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Sikkerhetskopierer Documents og Library for en app og returnerer sikkerhetskopimappen. Krever «Tillat Snarveier å endre filer» i innstillingene til WQ Files.";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Sikkerhetskopierer appgruppens mappe og returnerer sikkerhetskopimappen. Noen apper lagrer det meste av dataene sine i en gruppe. Krever «Tillat Snarveier å lese filer + Tillat Snarveier å endre filer» i innstillingene til WQ Files.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Sikkerhetskopierer Documents og Library for en app og returnerer sikkerhetskopimappen. Krever «Tillat Snarveier å lese filer + Tillat Snarveier å endre filer» i innstillingene til WQ Files.";
 "Backup" = "Sikkerhetskopi";
 "Clean App Caches" = "Tøm appbuffere";
 "Clean the caches of ${bundleID}" = "Tøm appbuffere: ${bundleID}";
@@ -1357,13 +1356,13 @@
 "Testing hotd0g" = "Tester hotd0g";
 "Connecting to Siri Shortcuts and listing the app folders…" = "Kobler til Siri Shortcuts og lister appmappene…";
 "Set Up hotd0g Without iCloud" = "Sett opp hotd0g uten iCloud";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Velg en hvilken som helst mappe under On My iPhone. WQ Files lagrer FileProvider-bokmerket sitt for hotd0g; selve mappen leses, kopieres eller endres ikke. Du trenger bare å gjøre dette på nytt hvis det lagrede bokmerket slutter å fungere.";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Velg en hvilken som helst mappe under «På min iPhone». WQ Files lagrer FileProvider-bokmerket sitt for hotd0g; selve mappen leses, kopieres eller endres ikke. Du trenger bare å gjøre dette på nytt hvis det lagrede bokmerket slutter å fungere.";
 "Choose Folder" = "Velg mappe";
 "Local Setup Failed" = "Lokalt oppsett mislyktes";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Det valgte elementet ga ikke et FileProvider-bokmerke. Velg en mappe under On My iPhone eller en annen filleverandør. Se Logg for detaljer.";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Det valgte elementet ga ikke et FileProvider-bokmerke. Velg en mappe under «På min iPhone» eller en annen filleverandør. Se Logg for detaljer.";
 "hotd0g Still Can't Connect" = "hotd0g kan fortsatt ikke koble til";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "Bæreren er lagret, men hotd0g kunne ikke liste en mappe: %@\n\nSe Logg for detaljer.";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "Lokalt oppsett for hotd0g: på iOS 18 og iOS 27 trenger hotd0g et FileProvider-bokmerke; iOS 15/16/17 trenger ingen. Når iCloud Drive er slått av, velger du én gang en mappe under On My iPhone; den valgte mappen leses ikke. Der worse_query allerede fungerer, er dette valgfritt — bare for hotd0gs raskere direkte listing. På iOS 18 og patchet iOS 27.3 lister WQ Files appmapper via hotd0g i stedet for å skanne alle filer.";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "Lokalt oppsett for hotd0g: på iOS 18 og iOS 27 trenger hotd0g et FileProvider-bokmerke; iOS 15/16/17 trenger ingen. Når iCloud Drive er slått av, velger du én gang en mappe under «På min iPhone»; den valgte mappen leses ikke. Der worse_query allerede fungerer, er dette valgfritt — bare for hotd0gs raskere direkte listing. På iOS 18 og patchet iOS 27.3 lister WQ Files appmapper via hotd0g i stedet for å skanne alle filer.";
 "%@. The previous data was put back.%@" = "%@. De forrige dataene ble lagt tilbake.%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@, og det mislyktes også å legge tilbake de forrige dataene (%@). De ligger i sikkerhetskopien %@; se loggen.%@";
 "%@ Some selected backups may still exist." = "%@ Noen valgte sikkerhetskopier kan fortsatt finnes.";
@@ -1379,8 +1378,8 @@
 "Flow" = "Flytende";
 "Minimal" = "Minimalistisk";
 "WQ Files requires iOS 15 or later." = "WQ Files krever iOS 15 eller nyere.";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "ingen FileProvider-bærer; velg en mappe under On My iPhone i Lokalt oppsett for hotd0g";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "ingen FileProvider-bærer, og den vanlige bokmerkeruten avvises på denne iOS-versjonen; velg en mappe under On My iPhone i Lokalt oppsett for hotd0g";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "ingen FileProvider-bærer; velg en mappe under «På min iPhone» i Lokalt oppsett for hotd0g";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "ingen FileProvider-bærer, og den vanlige bokmerkeruten avvises på denne iOS-versjonen; velg en mappe under «På min iPhone» i Lokalt oppsett for hotd0g";
 "failed" = "mislyktes";
 
 /* media errors */

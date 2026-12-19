@@ -300,7 +300,7 @@
 "Data cleared" = "Duomenys išvalyti";
 "Partly cleared" = "Iš dalies išvalyta";
 "Freed about %@.%@ Open %@ to start fresh." = "Atlaisvinta apie %@. %@ Atidarykite %@, kad pradėtumėte iš naujo.";
-" %@. Keep the app closed and try again." = "%@. Laikykite programą uždarytą ir bandykite dar kartą.";
+" %@. Keep the app closed and try again." = " %@. Laikykite programą uždarytą ir bandykite dar kartą.";
 "Some items could not be removed (see Log)" = "Kai kurių elementų nepavyko pašalinti (žr. žurnalą)";
 "Clear %@?" = "Išvalyti %@?";
 "Deletes everything in the app's Documents, Library and tmp, like a fresh install. The optional backup covers Documents and Library only; tmp is discarded and cannot be restored. Logins, settings and offline content are lost. Close the app first." = "Ištrina viską programos Documents, Library ir tmp, tarsi šviežias diegimas. Pasirenkama atsarginė kopija apima tik Documents ir Library; tmp išmetamas ir jo atkurti negalima. Prisijungimai, nustatymai ir neprisijungus turinys prarandami. Pirmiausia uždarykite programą.";
@@ -313,7 +313,7 @@
 "Replaces the app's current Documents and Library with the backup from %@; tmp is left untouched. The current data is backed up first, and put back if anything fails. Close the app first: a running app can make the operation non-snapshot-consistent.%@" = "Pakeičia programos dabartinius Documents ir Library atsargine kopija iš %@; tmp paliekamas nepaliestas. Pirmiausia sukuriama dabartinių duomenų atsarginė kopija ir grąžinama, jei kas nors nepavyksta. Pirmiausia uždarykite programą: veikianti programa gali padaryti operaciją nenuoseklią momentinei kopijai.%@";
 "Restoring %@…" = "Atkuriama %@…";
 "Open %@ to use the restored Documents and Library. The data from before is kept as backup %@; tmp was not changed. Keep the app closed during this operation.%@" = "Atidarykite %@, kad naudotumėte atkurtus Documents ir Library. Ankstesni duomenys išsaugoti kaip atsarginė kopija %@; tmp nebuvo pakeistas. Laikykite programą uždarytą šios operacijos metu.%@";
-" The recovery journal is committed and will be cleaned up at the next launch." = "Atkūrimo žurnalas įrašytas ir bus išvalytas kitą kartą paleidus.";
+" The recovery journal is committed and will be cleaned up at the next launch." = " Atkūrimo žurnalas įrašytas ir bus išvalytas kitą kartą paleidus.";
 "The legacy backup is empty. Nothing was changed." = "Senoji atsarginė kopija tuščia. Nieko nebuvo pakeista.";
 "The selected app container is no longer safe to use (%@). Nothing was changed." = "Pasirinktas programos konteineris nebėra saugus naudoti (%@). Nieko nebuvo pakeista.";
 "The current data couldn't be backed up first (%@). Nothing was changed." = "Nepavyko pirmiausia sukurti dabartinių duomenų atsarginės kopijos (%@). Nieko nebuvo pakeista.";
@@ -323,7 +323,7 @@
 "The restore finished, but its recovery journal could not be committed (%@)" = "Atkūrimas baigtas, bet nepavyko įrašyti jo atkūrimo žurnalo (%@)";
 "Some files couldn't be written" = "Kai kurių failų nepavyko įrašyti";
 " Recovery will run again at the next launch because the journal could not be removed." = " Atkūrimas bus paleistas iš naujo kitą kartą paleidus, nes nepavyko pašalinti žurnalo.";
-" Recovery will run again at the next launch." = "Atkūrimas bus paleistas iš naujo kitą kartą paleidus.";
+" Recovery will run again at the next launch." = " Atkūrimas bus paleistas iš naujo kitą kartą paleidus.";
 "Automatic recovery of %@ failed: %@. The safety backup is %@; see Log." = "Automatinis %@ atkūrimas nepavyko: %@. Saugos atsarginė kopija yra %@; žr. žurnalą.";
 "An interrupted restore was found with an unknown recovery state. The journal was retained for manual recovery." = "Rastas nutrauktas atkūrimas su nežinoma atkūrimo būsena. Žurnalas išsaugotas rankiniam atkūrimui.";
 "An interrupted restore was found, but its recovery journal is invalid. The journal was retained for manual recovery%@." = "Rastas nutrauktas atkūrimas, bet jo atkūrimo žurnalas netinkamas. Žurnalas išsaugotas rankiniam atkūrimui%@.";
@@ -354,14 +354,14 @@
 "Crash Logs · osanalytics" = "Avarijų žurnalai · osanalytics";
 "Crash Logs · access limited" = "Avarijų žurnalai · prieiga ribota";
 "cache %@ · temp %@%@" = "podėlis %@ · laikinas %@%@";
-" · access limited" = "· prieiga ribota";
+" · access limited" = " · prieiga ribota";
 "Not cleanable" = "Negalima valyti";
 "This row has incomplete access or identity information. Scan again while the app is closed, or use its file browser entry to inspect it." = "Šioje eilutėje trūksta prieigos ar tapatybės informacijos. Nuskaitykite dar kartą, kai programa uždaryta, arba naudokite jos failų naršyklės įrašą apžiūrai.";
 "Show Crash Logs in File Browser" = "Rodyti avarijų žurnalus failų naršyklėje";
 "Show Caches in File Browser" = "Rodyti podėlius failų naršyklėje";
-" · Caches" = "· Podėliai";
+" · Caches" = " · Podėliai";
 "Show tmp in File Browser" = "Rodyti tmp failų naršyklėje";
-" · tmp" = "· tmp";
+" · tmp" = " · tmp";
 "Show App Data in File Browser" = "Rodyti programų duomenis failų naršyklėje";
 "Stopping after the current item…" = "Stabdoma po dabartinio elemento…";
 "Clean caches?" = "Išvalyti podėlius?";
@@ -370,10 +370,10 @@
 "Clean cancelled: %@. Scan again before retrying." = "Valymas atšauktas: %@. Prieš bandydami dar kartą, nuskaitykite iš naujo.";
 "Cleaning %lu of %lu: %@" = "Valoma %lu iš %lu: %@";
 "Stopped. Freed %@.%@" = "Sustabdyta. Atlaisvinta %@.%@";
-" Some items could not be removed (see Log)." = "Kai kurių elementų nepavyko pašalinti (žr. žurnalą).";
+" Some items could not be removed (see Log)." = " Kai kurių elementų nepavyko pašalinti (žr. žurnalą).";
 "Clean stopped: %@. Scan again before retrying." = "Valymas sustabdytas: %@. Prieš bandydami dar kartą, nuskaitykite iš naujo.";
 "Freed %@.%@" = "Atlaisvinta %@.%@";
-" Close running apps first." = "Pirmiausia uždarykite veikiančias programas.";
+" Close running apps first." = " Pirmiausia uždarykite veikiančias programas.";
 "%lu of %lu" = "%lu iš %lu";
 "%lu apps and extensions" = "%lu programos ir plėtiniai";
 "Share in progress" = "Dalijimasis vyksta";
@@ -526,7 +526,7 @@
 "Largest first" = "Didžiausi pirmi";
 "Oldest first" = "Seniausi pirmi";
 "Newest first" = "Naujausi pirmi";
-"created " = "sukurta";
+"created " = "sukurta ";
 "Apps aren't listed yet: this needs a scan of all files. Pull down to start it." = "Programos dar neišvardytos: reikia visų failų nuskaitymo. Patraukite žemyn, kad pradėtumėte.";
 "Not listed yet: this needs a scan of all files. Pull down to start it." = "Dar neišvardyta: reikia visų failų nuskaitymo. Patraukite žemyn, kad pradėtumėte.";
 "Scan all files?" = "Nuskaityti visus failus?";
@@ -543,7 +543,7 @@
 "about %.0f minutes" = "apie %.0f minutes";
 "about %.1f hours" = "apie %.1f valandas";
 "%.0f million" = "%.0f milijonų";
-" · %@ left" = "· liko %@";
+" · %@ left" = " · liko %@";
 "the app folders" = "programų aplankai";
 "Signing problem: no App Group" = "Parašo problema: nėra programų grupės";
 "Signing Help" = "Pagalba dėl parašo";
@@ -561,7 +561,7 @@
 "view" = "rodinys";
 "%@ rows" = "%@ eilutės";
 "%lu%@ rows · %lu columns" = "%lu%@ eilutės · %lu stulpeliai";
-" (first %lu)" = "(pirmos %lu)";
+" (first %lu)" = " (pirmos %lu)";
 "Row %ld" = "Eilutė %ld";
 "No rows" = "Nėra eilučių";
 "Only read-only statements can run here." = "Čia galima paleisti tik tik skaitymui teiginius.";
@@ -571,7 +571,7 @@
 "Cannot run" = "Nepavyko run";
 "Cannot export" = "Nepavyko export";
 "Read-only. This is a copy of the database%@ made when it was opened; the app's own file is not changed. Close the app first for an up-to-date copy." = "Tik skaitymui. Tai duomenų bazės%@ kopija, padaryta atidarant; programos failas nekeičiamas. Pirmiausia uždarykite programą, kad gautumėte naujausią kopiją.";
-" and its -wal file" = "ir jos -wal failas";
+" and its -wal file" = " ir jos -wal failas";
 "cannot create the temporary copy" = "nepavyko sukurti laikinosios kopijos";
 "cannot write the temporary copy" = "nepavyko įrašyti laikinosios kopijos";
 "read failed" = "skaitymas nepavyko";
@@ -656,7 +656,7 @@
 "Overwritten and deleted files are copied to Backups first (also visible in the Files app). Long-press a backup to restore it." = "Perrašyti ir ištrinti failai pirmiausia kopijuojami į Atsargines kopijas (taip pat matomi Files programoje). Ilgai paspauskite atsarginę kopiją, kad ją atkurtumėte.";
 "Go to Path" = "Eiti į kelią";
 "Cannot list this folder" = "Nepavyko list this folder";
-"This file belongs to %@ (mode %o) and only its owner may %@ it. " = "Šis failas priklauso %@ (režimas %o) ir tik jo savininkas gali jį %@.";
+"This file belongs to %@ (mode %o) and only its owner may %@ it. " = "Šis failas priklauso %@ (režimas %o) ir tik jo savininkas gali jį %@. ";
 "Cannot inspect %@" = "Nepavyko inspect %@";
 "Cannot encode %@" = "Nepavyko encode %@";
 "Cannot inspect link %@" = "Nepavyko inspect link %@";
@@ -670,7 +670,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · nėra identifikatoriaus";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · konteinerio tapatybė nepasiekiama";
 "text" = "tekstas";
-"Home.Button" = "Home.Button";
 "Please wait…" = "Palaukite…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@ bus perrašytas vietoje. Pirmiausia dabartinė versija išsaugoma Atsarginėse kopijose.";
 "%@, %@" = "%@, %@";
@@ -745,7 +744,7 @@
 "There is no complete backup of %@ to restore." = "Nėra pilnos %@ atsarginės kopijos atkūrimui.";
 "Selected: %lu. This permanently removes the selection and all its contents. It cannot be undone." = "Pasirinkta: %lu. Pasirinkti elementai ir visas jų turinys bus ištrinti visam laikui. Šio veiksmo atšaukti negalima.";
 "Turn on Allow Deleting on the start screen of WQ Files to delete, clear or clean." = "Įjunkite Leisti trinti WQ Files pradžios ekrane, kad galėtumėte trinti, valyti ar valyti podėlį.";
-" · offloaded" = "· iškrauta";
+" · offloaded" = " · iškrauta";
 "Installed" = "Įdiegta";
 "Offloaded" = "Iškrauta";
 "Import as Backup…" = "Importuoti kaip atsarginę kopiją…";
@@ -1229,8 +1228,8 @@
 "Back Up App Group" = "Kurti programų grupės atsarginę kopiją";
 "Back up ${bundleID}" = "Kurti programos duomenų atsarginę kopiją: ${bundleID}";
 "Back up the App Group ${groupID}" = "Kurti programų grupės atsarginę kopiją: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Sukuria programų grupės aplanko atsarginę kopiją ir grąžina jos aplanką. Kai kurios programos daugumą duomenų laiko grupėje. Reikia įjungti „Leisti Shortcuts keisti failus“ WQ Files nustatymuose.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Sukuria programos Documents ir Library atsarginę kopiją ir grąžina jos aplanką. Reikia įjungti „Leisti Shortcuts keisti failus“ WQ Files nustatymuose.";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Sukuria programų grupės aplanko atsarginę kopiją ir grąžina jos aplanką. Kai kurios programos daugumą duomenų laiko grupėje. Reikia įjungti „Leisti Shortcuts skaityti failus + Leisti Shortcuts keisti failus“ WQ Files nustatymuose.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Sukuria programos Documents ir Library atsarginę kopiją ir grąžina jos aplanką. Reikia įjungti „Leisti Shortcuts skaityti failus + Leisti Shortcuts keisti failus“ WQ Files nustatymuose.";
 "Backup" = "Atsarginė kopija";
 "Clean App Caches" = "Išvalyti programos podėlį";
 "Clean the caches of ${bundleID}" = "Išvalyti programos podėlį: ${bundleID}";
@@ -1353,13 +1352,13 @@
 "Testing hotd0g" = "Tikrinamas hotd0g";
 "Connecting to Siri Shortcuts and listing the app folders…" = "Jungiamasi prie Siri Shortcuts ir išvardijami programų aplankai…";
 "Set Up hotd0g Without iCloud" = "Nustatyti hotd0g be iCloud";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Pasirinkite bet kurį aplanką, esantį On My iPhone. WQ Files išsaugo hotd0g FileProvider žymę; pats aplankas neskaitomas, nekopijuojamas ir nekeičiamas. Tai kartoti reikia tik tuo atveju, jei išsaugota žymė nustos veikti.";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Pasirinkite bet kurį aplanką, esantį „Mano iPhone“. WQ Files išsaugo hotd0g FileProvider žymę; pats aplankas neskaitomas, nekopijuojamas ir nekeičiamas. Tai kartoti reikia tik tuo atveju, jei išsaugota žymė nustos veikti.";
 "Choose Folder" = "Pasirinkti aplanką";
 "Local Setup Failed" = "Vietinė sąranka nepavyko";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Pasirinktas elementas nepateikė FileProvider žymės. Pasirinkite aplanką, esantį On My iPhone, arba kitą failų teikėją. Išsamią informaciją žr. Log.";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "Pasirinktas elementas nepateikė FileProvider žymės. Pasirinkite aplanką, esantį „Mano iPhone“, arba kitą failų teikėją. Išsamią informaciją žr. Log.";
 "hotd0g Still Can't Connect" = "hotd0g vis dar negali prisijungti";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "Nešiklis išsaugotas, bet hotd0g negalėjo išvardyti aplanko: %@\n\nIšsamią informaciją žr. Log.";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g vietinė sąranka: iOS 18 ir iOS 27 hotd0g reikia FileProvider žymės; iOS 15/16/17 jos nereikia. Kai iCloud Drive išjungtas, vieną kartą pasirinkite aplanką, esantį On My iPhone; pasirinktas aplankas neskaitomas. Ten, kur worse_query jau veikia, tai neprivaloma — tik greitesniam tiesioginiam hotd0g sąrašui. iOS 18 ir pataisytoje iOS 27.3 WQ Files išvardija programų aplankus per hotd0g, o ne skenuoja visus failus.";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g vietinė sąranka: iOS 18 ir iOS 27 hotd0g reikia FileProvider žymės; iOS 15/16/17 jos nereikia. Kai iCloud Drive išjungtas, vieną kartą pasirinkite aplanką, esantį „Mano iPhone“; pasirinktas aplankas neskaitomas. Ten, kur worse_query jau veikia, tai neprivaloma — tik greitesniam tiesioginiam hotd0g sąrašui. iOS 18 ir pataisytoje iOS 27.3 WQ Files išvardija programų aplankus per hotd0g, o ne skenuoja visus failus.";
 "%@. The previous data was put back.%@" = "%@. Ankstesni duomenys atkurti.%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@, o atkurti ankstesnių duomenų taip pat nepavyko (%@). Jie yra atsarginėje kopijoje %@; žr. Žurnalą.%@";
 "%@ Some selected backups may still exist." = "%@ Kai kurios pasirinktos atsarginės kopijos vis dar gali egzistuoti.";
@@ -1375,8 +1374,8 @@
 "Flow" = "Srautas";
 "Minimal" = "Minimalus";
 "WQ Files requires iOS 15 or later." = "WQ Files reikia iOS 15 arba naujesnės.";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "nėra FileProvider nešiklio; pasirinkite aplanką, esantį On My iPhone, hotd0g vietinėje sąrankoje";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "nėra FileProvider nešiklio, o paprastas žymės maršrutas šioje iOS versijoje atmetamas; pasirinkite aplanką, esantį On My iPhone, hotd0g vietinėje sąrankoje";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "nėra FileProvider nešiklio; pasirinkite aplanką, esantį „Mano iPhone“, hotd0g vietinėje sąrankoje";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "nėra FileProvider nešiklio, o paprastas žymės maršrutas šioje iOS versijoje atmetamas; pasirinkite aplanką, esantį „Mano iPhone“, hotd0g vietinėje sąrankoje";
 "failed" = "nepavyko";
 
 /* media errors */

@@ -670,7 +670,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · nincs azonosító";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · a konténer azonossága nem érhető el";
 "text" = "szöveg";
-"Home.Button" = "Home.Button";
 "Please wait…" = "Kis türelmet…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@ helyben felülírásra kerül. Előbb biztonsági másolat készül az aktuális verzióról.";
 "%@, %@" = "%@, %@";
@@ -1233,8 +1232,8 @@
 "Back Up App Group" = "Alkalmazáscsoport biztonsági mentése";
 "Back up ${bundleID}" = "Alkalmazásadatok biztonsági mentése: ${bundleID}";
 "Back up the App Group ${groupID}" = "Alkalmazáscsoport biztonsági mentése: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Biztonsági mentést készít az alkalmazáscsoport mappájáról, és visszaadja a mentés mappáját. Egyes alkalmazások adataik nagy részét csoportban tartják. A WQ Files beállításaiban be kell kapcsolni: „A Parancsok módosíthatják a fájlokat”.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Biztonsági mentést készít egy alkalmazás Documents és Library mappájáról, és visszaadja a mentés mappáját. A WQ Files beállításaiban be kell kapcsolni: „A Parancsok módosíthatják a fájlokat”.";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Biztonsági mentést készít az alkalmazáscsoport mappájáról, és visszaadja a mentés mappáját. Egyes alkalmazások adataik nagy részét csoportban tartják. A WQ Files beállításaiban be kell kapcsolni: „A Parancsok olvashatják a fájlokat + A Parancsok módosíthatják a fájlokat”.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Biztonsági mentést készít egy alkalmazás Documents és Library mappájáról, és visszaadja a mentés mappáját. A WQ Files beállításaiban be kell kapcsolni: „A Parancsok olvashatják a fájlokat + A Parancsok módosíthatják a fájlokat”.";
 "Backup" = "Biztonsági mentés";
 "Clean App Caches" = "Alkalmazás gyorsítótárának ürítése";
 "Clean the caches of ${bundleID}" = "Alkalmazás gyorsítótárának ürítése: ${bundleID}";
@@ -1357,13 +1356,13 @@
 "Testing hotd0g" = "hotd0g tesztelése";
 "Connecting to Siri Shortcuts and listing the app folders…" = "Csatlakozás a Siri Shortcuts szolgáltatáshoz és az appmappák felsorolása…";
 "Set Up hotd0g Without iCloud" = "A hotd0g beállítása iCloud nélkül";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Válasszon bármelyik mappát az On My iPhone alatt. A WQ Files elmenti a hotd0g FileProvider-jelölőjét; maga a mappa nem lesz olvasva, másolva vagy módosítva. Ezt csak akkor kell megismételnie, ha a mentett jelölő már nem működik.";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Válasszon bármelyik mappát az „Saját iPhone-on” alatt. A WQ Files elmenti a hotd0g FileProvider-jelölőjét; maga a mappa nem lesz olvasva, másolva vagy módosítva. Ezt csak akkor kell megismételnie, ha a mentett jelölő már nem működik.";
 "Choose Folder" = "Mappa kiválasztása";
 "Local Setup Failed" = "A helyi beállítás nem sikerült";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "A kiválasztott elem nem adott FileProvider-jelölőt. Válasszon mappát az On My iPhone alatt vagy egy másik fájlszolgáltatónál. A részleteket lásd a Logban.";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "A kiválasztott elem nem adott FileProvider-jelölőt. Válasszon mappát az „Saját iPhone-on” alatt vagy egy másik fájlszolgáltatónál. A részleteket lásd a Logban.";
 "hotd0g Still Can't Connect" = "a hotd0g továbbra sem tud csatlakozni";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "A hordozó elmentve, de a hotd0g nem tudta felsorolni a mappát: %@\n\nA részleteket lásd a Logban.";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g helyi beállítás: iOS 18 és iOS 27 esetén a hotd0g-nak FileProvider-jelölő kell; iOS 15/16/17 esetén nem kell. Ha az iCloud Drive ki van kapcsolva, egyszer válasszon mappát az On My iPhone alatt; a kiválasztott mappa nem lesz olvasva. Ahol a worse_query már működik, ez nem kötelező — csak a hotd0g gyorsabb közvetlen listázásához. iOS 18 és a javított iOS 27.3 esetén a WQ Files a hotd0g-n keresztül listázza az appmappákat, nem pedig az összes fájlt vizsgálja át.";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g helyi beállítás: iOS 18 és iOS 27 esetén a hotd0g-nak FileProvider-jelölő kell; iOS 15/16/17 esetén nem kell. Ha az iCloud Drive ki van kapcsolva, egyszer válasszon mappát az „Saját iPhone-on” alatt; a kiválasztott mappa nem lesz olvasva. Ahol a worse_query már működik, ez nem kötelező — csak a hotd0g gyorsabb közvetlen listázásához. iOS 18 és a javított iOS 27.3 esetén a WQ Files a hotd0g-n keresztül listázza az appmappákat, nem pedig az összes fájlt vizsgálja át.";
 "%@. The previous data was put back.%@" = "%@. Az előző adatok visszaállítva.%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@, és az előző adatok visszaállítása is meghiúsult (%@). Ezek a(z) %@ biztonsági mentésben vannak; lásd a Naplót.%@";
 "%@ Some selected backups may still exist." = "%@ Néhány kiválasztott biztonsági mentés még létezhet.";
@@ -1379,8 +1378,8 @@
 "Flow" = "Folyamat";
 "Minimal" = "Minimális";
 "WQ Files requires iOS 15 or later." = "A WQ Files iOS 15-öt vagy újabbat igényel.";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "nincs FileProvider-hordozó; válasszon mappát az On My iPhone alatt a hotd0g helyi beállításában";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "nincs FileProvider-hordozó, és az egyszerű jelölőútvonal elutasított ezen az iOS-verzión; válasszon mappát az On My iPhone alatt a hotd0g helyi beállításában";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "nincs FileProvider-hordozó; válasszon mappát az „Saját iPhone-on” alatt a hotd0g helyi beállításában";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "nincs FileProvider-hordozó, és az egyszerű jelölőútvonal elutasított ezen az iOS-verzión; válasszon mappát az „Saját iPhone-on” alatt a hotd0g helyi beállításában";
 "failed" = "meghiúsult";
 
 /* media errors */

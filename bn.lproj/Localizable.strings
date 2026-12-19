@@ -670,7 +670,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · কোনো আইডেন্টিফায়ার নেই";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · কনটেইনারের পরিচয় উপলভ্য নয়";
 "text" = "টেক্সট";
-"Home.Button" = "Home.Button";
 "Please wait…" = "অনুগ্রহ করে অপেক্ষা করুন…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@ একই অবস্থানে ওভাররাইট হবে। আগে বর্তমান সংস্করণ ব্যাকআপে সংরক্ষণ করা হবে।";
 "%@, %@" = "%@, %@";
@@ -1233,8 +1232,8 @@
 "Back Up App Group" = "অ্যাপ গ্রুপ ব্যাকআপ করুন";
 "Back up ${bundleID}" = "অ্যাপের ডেটা ব্যাকআপ করুন: ${bundleID}";
 "Back up the App Group ${groupID}" = "অ্যাপ গ্রুপ ব্যাকআপ করুন: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "অ্যাপ গ্রুপের ফোল্ডার ব্যাকআপ করে ও ব্যাকআপের ফোল্ডার ফেরত দেয়। কিছু অ্যাপ বেশির ভাগ ডেটা গ্রুপে রাখে। WQ Files-এর সেটিংসে “Shortcuts-কে ফাইল পরিবর্তনের অনুমতি দিন” চালু থাকতে হবে।";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "অ্যাপের Documents ও Library ব্যাকআপ করে এবং ব্যাকআপের ফোল্ডার ফেরত দেয়। WQ Files-এর সেটিংসে “Shortcuts-কে ফাইল পরিবর্তনের অনুমতি দিন” চালু থাকতে হবে।";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "অ্যাপ গ্রুপের ফোল্ডার ব্যাকআপ করে ও ব্যাকআপের ফোল্ডার ফেরত দেয়। কিছু অ্যাপ বেশির ভাগ ডেটা গ্রুপে রাখে। WQ Files-এর সেটিংসে “Shortcuts-কে ফাইল পড়ার অনুমতি দিন + Shortcuts-কে ফাইল পরিবর্তনের অনুমতি দিন” চালু থাকতে হবে।";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "অ্যাপের Documents ও Library ব্যাকআপ করে এবং ব্যাকআপের ফোল্ডার ফেরত দেয়। WQ Files-এর সেটিংসে “Shortcuts-কে ফাইল পড়ার অনুমতি দিন + Shortcuts-কে ফাইল পরিবর্তনের অনুমতি দিন” চালু থাকতে হবে।";
 "Backup" = "ব্যাকআপ";
 "Clean App Caches" = "অ্যাপের ক্যাশ পরিষ্কার করুন";
 "Clean the caches of ${bundleID}" = "অ্যাপের ক্যাশ পরিষ্কার করুন: ${bundleID}";
@@ -1357,13 +1356,13 @@
 "Testing hotd0g" = "hotd0g পরীক্ষা করা হচ্ছে";
 "Connecting to Siri Shortcuts and listing the app folders…" = "Siri Shortcuts-এ সংযোগ করা হচ্ছে এবং অ্যাপ ফোল্ডার তালিকাভুক্ত করা হচ্ছে…";
 "Set Up hotd0g Without iCloud" = "iCloud ছাড়া hotd0g সেট আপ করুন";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "On My iPhone-এর অধীনে যেকোনো ফোল্ডার বাছুন। WQ Files hotd0g-এর জন্য তার FileProvider বুকমার্ক সংরক্ষণ করে; ফোল্ডারটি নিজে পড়া, কপি বা পরিবর্তন করা হয় না। সংরক্ষিত বুকমার্ক কাজ করা বন্ধ করলেই কেবল আপনাকে এটি আবার করতে হবে।";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "“আমার iPhone-এ”-এর অধীনে যেকোনো ফোল্ডার বাছুন। WQ Files hotd0g-এর জন্য তার FileProvider বুকমার্ক সংরক্ষণ করে; ফোল্ডারটি নিজে পড়া, কপি বা পরিবর্তন করা হয় না। সংরক্ষিত বুকমার্ক কাজ করা বন্ধ করলেই কেবল আপনাকে এটি আবার করতে হবে।";
 "Choose Folder" = "ফোল্ডার বাছুন";
 "Local Setup Failed" = "স্থানীয় সেটআপ ব্যর্থ হয়েছে";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "নির্বাচিত আইটেমটি FileProvider বুকমার্ক দেয়নি। On My iPhone বা অন্য ফাইল প্রদানকারীর অধীনে একটি ফোল্ডার বাছুন। বিস্তারিতের জন্য Log দেখুন।";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "নির্বাচিত আইটেমটি FileProvider বুকমার্ক দেয়নি। “আমার iPhone-এ” বা অন্য ফাইল প্রদানকারীর অধীনে একটি ফোল্ডার বাছুন। বিস্তারিতের জন্য Log দেখুন।";
 "hotd0g Still Can't Connect" = "hotd0g এখনও সংযোগ করতে পারছে না";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "ক্যারিয়ার সংরক্ষিত হয়েছে, কিন্তু hotd0g কোনো ফোল্ডার তালিকাভুক্ত করতে পারেনি: %@\n\nবিস্তারিতের জন্য Log দেখুন।";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g লোকাল সেটআপ: iOS 18 এবং iOS 27-এ hotd0g-এর FileProvider বুকমার্ক দরকার; iOS 15/16/17-এর কিছুই দরকার নেই। iCloud Drive বন্ধ থাকলে, একবার On My iPhone-এর অধীনে একটি ফোল্ডার বাছুন; নির্বাচিত ফোল্ডার পড়া হয় না। যেখানে worse_query আগেই কাজ করে, এটি ঐচ্ছিক — শুধু hotd0g-এর দ্রুততর সরাসরি তালিকার জন্য। iOS 18 এবং প্যাচ করা iOS 27.3-এ, WQ Files সমস্ত ফাইল স্ক্যান না করে hotd0g-এর মাধ্যমে অ্যাপ ফোল্ডার তালিকাভুক্ত করে।";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "hotd0g লোকাল সেটআপ: iOS 18 এবং iOS 27-এ hotd0g-এর FileProvider বুকমার্ক দরকার; iOS 15/16/17-এর কিছুই দরকার নেই। iCloud Drive বন্ধ থাকলে, একবার “আমার iPhone-এ”-এর অধীনে একটি ফোল্ডার বাছুন; নির্বাচিত ফোল্ডার পড়া হয় না। যেখানে worse_query আগেই কাজ করে, এটি ঐচ্ছিক — শুধু hotd0g-এর দ্রুততর সরাসরি তালিকার জন্য। iOS 18 এবং প্যাচ করা iOS 27.3-এ, WQ Files সমস্ত ফাইল স্ক্যান না করে hotd0g-এর মাধ্যমে অ্যাপ ফোল্ডার তালিকাভুক্ত করে।";
 "%@. The previous data was put back.%@" = "%@. আগের ডেটা ফিরিয়ে রাখা হয়েছে।%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@, এবং আগের ডেটা ফিরিয়ে রাখাও ব্যর্থ হয়েছে (%@)। এটি ব্যাকআপ %@-এ আছে; লগ দেখুন।%@";
 "%@ Some selected backups may still exist." = "%@ নির্বাচিত কিছু ব্যাকআপ এখনও থাকতে পারে।";
@@ -1379,8 +1378,8 @@
 "Flow" = "প্রবাহ";
 "Minimal" = "ন্যূনতম";
 "WQ Files requires iOS 15 or later." = "WQ Files-এর জন্য iOS 15 বা তার পরের সংস্করণ প্রয়োজন।";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "কোনো FileProvider ক্যারিয়ার নেই; hotd0g Local Setup-এ On My iPhone-এর অধীনে একটি ফোল্ডার বাছুন";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "কোনো FileProvider ক্যারিয়ার নেই, এবং এই iOS সংস্করণে সাধারণ বুকমার্ক পথ প্রত্যাখ্যাত হয়; hotd0g Local Setup-এ On My iPhone-এর অধীনে একটি ফোল্ডার বাছুন";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "কোনো FileProvider ক্যারিয়ার নেই; hotd0g Local Setup-এ “আমার iPhone-এ”-এর অধীনে একটি ফোল্ডার বাছুন";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "কোনো FileProvider ক্যারিয়ার নেই, এবং এই iOS সংস্করণে সাধারণ বুকমার্ক পথ প্রত্যাখ্যাত হয়; hotd0g Local Setup-এ “আমার iPhone-এ”-এর অধীনে একটি ফোল্ডার বাছুন";
 "failed" = "ব্যর্থ";
 
 /* media errors */

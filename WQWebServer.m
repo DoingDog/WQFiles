@@ -250,7 +250,10 @@ static BOOL WQWebReserveSpace(unsigned long long length, unsigned long long rese
     dispatch_source_t _source;
     dispatch_semaphore_t _slots;
     NSData *_expectedAuth;
-    NSUInteger _authFailures;             // wrong passwords in a row; with _authBlockedUntil under @synchronized(self)
+    // Wrong passwords in a row, per remote address and for all together;
+    // all under @synchronized(self). See WQWebAuthLockout.
+    NSMutableDictionary<NSString *, NSNumber *> *_peerFailures, *_peerBlockedUntil;
+    NSUInteger _authFailures;
     CFAbsoluteTime _authBlockedUntil;
     atomic_bool _stopped;
     NSLock *_publishLock;
@@ -439,7 +442,7 @@ static NSString *WQWebRealPath(NSString *path)
             continue;
         }
         dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
-            @autoreleasepool { [self handleConnection:client]; }
+            @autoreleasepool { [self handleConnection:client from:address]; }
             // Out of the set before close: Stop never shuts down a reused number.
             [self->_publishLock lock];
             [self->_clients removeObject:@(client)];
@@ -453,7 +456,7 @@ static NSString *WQWebRealPath(NSString *path)
 
 #pragma mark Requests
 
-- (void)handleConnection:(int)fd
+- (void)handleConnection:(int)fd from:(NSString *)peer
 {
     NSMutableData *buffer = [NSMutableData new];
     char chunk[4096];
@@ -489,7 +492,10 @@ static NSString *WQWebRealPath(NSString *path)
     BOOL isHead = [method isEqualToString:@"HEAD"];
     NSTimeInterval blockedFor = 0;
     BOOL attempt = headers[@"authorization"] != nil;
-    @synchronized (self) { blockedFor = _authBlockedUntil - CFAbsoluteTimeGetCurrent(); }
+    @synchronized (self) {
+        CFAbsoluteTime now = CFAbsoluteTimeGetCurrent();
+        blockedFor = MAX(_authBlockedUntil, _peerBlockedUntil[peer].doubleValue) - now;
+    }
     if (attempt && blockedFor > 0) {
         // Not even looked at: a guess made now must not learn whether it was right.
         [self respond:fd status:429 type:@"text/plain; charset=utf-8"
@@ -500,14 +506,30 @@ static NSString *WQWebRealPath(NSString *path)
     BOOL authorized = [self authorized:headers[@"authorization"]];
     if (attempt) {
         @synchronized (self) {
+            if (!_peerFailures) { _peerFailures = [NSMutableDictionary new]; _peerBlockedUntil = [NSMutableDictionary new]; }
             if (authorized) {
                 _authFailures = 0;
+                [_peerFailures removeObjectForKey:peer];
+                [_peerBlockedUntil removeObjectForKey:peer];
             } else {
-                NSTimeInterval lockout = WQWebAuthLockout(++_authFailures);
+                // The guessing address is the one that waits: one device on
+                // the network can no longer lock everyone else out. All
+                // addresses together still have a limit, far higher, for a
+                // device that keeps changing its address.
+                if (_peerFailures.count >= 256 && !_peerFailures[peer]) { [_peerFailures removeAllObjects]; [_peerBlockedUntil removeAllObjects]; }
+                NSUInteger failures = _peerFailures[peer].unsignedIntegerValue + 1;
+                _peerFailures[peer] = @(failures);
+                NSTimeInterval lockout = WQWebAuthLockout(failures);
                 if (lockout > 0) {
-                    _authBlockedUntil = CFAbsoluteTimeGetCurrent() + lockout;
-                    wq_log(@"wifi sharing: %lu wrong passwords in a row; refusing sign-ins for %.0f s",
-                           (unsigned long)_authFailures, lockout);
+                    _peerBlockedUntil[peer] = @(CFAbsoluteTimeGetCurrent() + lockout);
+                    wq_log(@"wifi sharing: %lu wrong passwords in a row from %@; refusing its sign-ins for %.0f s",
+                           (unsigned long)failures, peer, lockout);
+                }
+                NSTimeInterval everyone = WQWebAuthLockoutForAll(++_authFailures);
+                if (everyone > 0) {
+                    _authBlockedUntil = CFAbsoluteTimeGetCurrent() + everyone;
+                    wq_log(@"wifi sharing: %lu wrong passwords in a row from all addresses; refusing sign-ins for %.0f s",
+                           (unsigned long)_authFailures, everyone);
                 }
             }
         }
@@ -690,6 +712,14 @@ static NSString *WQWebRealPath(NSString *path)
             succeeded(name, YES);
             return;
         }
+    }
+    // A -wal or -journal beside a database that is already here would be
+    // read as part of it, as the app's own Import refuses.
+    NSString *sqliteRefusal = wq_sqlite_import_refusal([dir stringByAppendingPathComponent:name], [NSSet set]);
+    if (sqliteRefusal) {
+        unlink(temp.fileSystemRepresentation);
+        if (!_stopped) reply(409, sqliteRefusal);
+        return;
     }
     // Stage the bytes on the destination volume outside the publish lock.
     // Only the final no-replace rename is serialized with Stop.

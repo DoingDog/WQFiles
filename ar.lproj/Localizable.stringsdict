@@ -269,7 +269,7 @@
 	<key>Moving %lu items</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
-		<string>نقل %#@n@</string>
+		<string>جارٍ نقل %#@n@</string>
 		<key>n</key>
 		<dict>
 			<key>NSStringFormatSpecTypeKey</key>

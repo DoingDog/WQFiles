@@ -670,7 +670,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · بلا معرّف";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · هوية الحاوية غير متاحة";
 "text" = "نص";
-"Home.Button" = "Home.Button";
 "Please wait…" = "يُرجى الانتظار…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "سيُستبدل %@ في مكانه. تُنسخ النسخة الحالية احتياطياً إلى «النسخ الاحتياطية» أولاً.";
 "%@, %@" = "%@، %@";
@@ -1229,8 +1228,8 @@
 "Back Up App Group" = "نسخ مجموعة التطبيق احتياطيًا";
 "Back up ${bundleID}" = "نسخ بيانات التطبيق احتياطيًا: ${bundleID}";
 "Back up the App Group ${groupID}" = "نسخ مجموعة التطبيق احتياطيًا: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "ينسخ مجلد مجموعة تطبيقات احتياطيًا ويعيد مجلد النسخة. تخزّن بعض التطبيقات معظم بياناتها في مجموعة. يتطلب تفعيل «السماح للاختصارات بتغيير الملفات» في إعدادات WQ Files.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "ينسخ Documents وLibrary لتطبيق احتياطيًا ويعيد مجلد النسخة الاحتياطية. يتطلب تفعيل «السماح للاختصارات بتغيير الملفات» في إعدادات WQ Files.";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "ينسخ مجلد مجموعة تطبيقات احتياطيًا ويعيد مجلد النسخة. تخزّن بعض التطبيقات معظم بياناتها في مجموعة. يتطلب تفعيل «السماح للاختصارات بقراءة الملفات + السماح للاختصارات بتغيير الملفات» في إعدادات WQ Files.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "ينسخ Documents وLibrary لتطبيق احتياطيًا ويعيد مجلد النسخة الاحتياطية. يتطلب تفعيل «السماح للاختصارات بقراءة الملفات + السماح للاختصارات بتغيير الملفات» في إعدادات WQ Files.";
 "Backup" = "النسخة الاحتياطية";
 "Clean App Caches" = "مسح ذاكرة التخزين المؤقت للتطبيق";
 "Clean the caches of ${bundleID}" = "مسح ذاكرة التخزين المؤقت للتطبيق: ${bundleID}";
@@ -1353,13 +1352,13 @@
 "Testing hotd0g" = "جارٍ اختبار hotd0g";
 "Connecting to Siri Shortcuts and listing the app folders…" = "جارٍ الاتصال بـ Siri Shortcuts وسرد مجلدات التطبيق…";
 "Set Up hotd0g Without iCloud" = "إعداد hotd0g دون iCloud";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "اختر أي مجلد ضمن On My iPhone. يحفظ WQ Files إشارته المرجعية FileProvider لـ hotd0g؛ ولا يُقرأ المجلد نفسه ولا يُنسخ ولا يُغيَّر. لا تحتاج إلى تكرار ذلك إلا إذا توقفت الإشارة المرجعية المحفوظة عن العمل.";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "اختر أي مجلد ضمن «على الـ iPhone». يحفظ WQ Files إشارته المرجعية FileProvider لـ hotd0g؛ ولا يُقرأ المجلد نفسه ولا يُنسخ ولا يُغيَّر. لا تحتاج إلى تكرار ذلك إلا إذا توقفت الإشارة المرجعية المحفوظة عن العمل.";
 "Choose Folder" = "اختر مجلدًا";
 "Local Setup Failed" = "فشل الإعداد المحلي";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "لم يوفّر العنصر المحدد إشارة مرجعية FileProvider. اختر مجلدًا ضمن On My iPhone أو موفّر ملفات آخر. راجع Log للتفاصيل.";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "لم يوفّر العنصر المحدد إشارة مرجعية FileProvider. اختر مجلدًا ضمن «على الـ iPhone» أو موفّر ملفات آخر. راجع Log للتفاصيل.";
 "hotd0g Still Can't Connect" = "ما زال hotd0g غير قادر على الاتصال";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "تم حفظ الحامل، لكن hotd0g لم يتمكن من سرد مجلد: %@\n\nراجع Log للتفاصيل.";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "إعداد hotd0g المحلي: في iOS 18 وiOS 27 يحتاج hotd0g إلى إشارة مرجعية FileProvider؛ ولا يحتاج iOS 15/16/17 إلى أي منها. مع إيقاف iCloud Drive، اختر مجلدًا ضمن On My iPhone مرة واحدة؛ ولا يُقرأ المجلد المحدد. حيث يعمل worse_query بالفعل، هذا اختياري — فقط من أجل السرد المباشر الأسرع لدى hotd0g. في iOS 18 وiOS 27.3 المصحّح، يسرد WQ Files مجلدات التطبيقات عبر hotd0g بدلًا من فحص جميع الملفات.";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "إعداد hotd0g المحلي: في iOS 18 وiOS 27 يحتاج hotd0g إلى إشارة مرجعية FileProvider؛ ولا يحتاج iOS 15/16/17 إلى أي منها. مع إيقاف iCloud Drive، اختر مجلدًا ضمن «على الـ iPhone» مرة واحدة؛ ولا يُقرأ المجلد المحدد. حيث يعمل worse_query بالفعل، هذا اختياري — فقط من أجل السرد المباشر الأسرع لدى hotd0g. في iOS 18 وiOS 27.3 المصحّح، يسرد WQ Files مجلدات التطبيقات عبر hotd0g بدلًا من فحص جميع الملفات.";
 "%@. The previous data was put back.%@" = "%@. تمت إعادة البيانات السابقة.%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@، وفشلت أيضًا إعادة البيانات السابقة (%@). وهي في النسخة الاحتياطية %@؛ راجع السجل.%@";
 "%@ Some selected backups may still exist." = "%@ قد توجد بعض النسخ الاحتياطية المحددة بعد.";
@@ -1375,8 +1374,8 @@
 "Flow" = "انسيابي";
 "Minimal" = "بسيط";
 "WQ Files requires iOS 15 or later." = "يتطلب WQ Files نظام iOS 15 أو أحدث.";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "لا يوجد حامل FileProvider؛ اختر مجلدًا ضمن On My iPhone في إعداد hotd0g المحلي";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "لا يوجد حامل FileProvider، ومسار الإشارة المرجعية العادي مرفوض في نسخة iOS هذه؛ اختر مجلدًا ضمن On My iPhone في إعداد hotd0g المحلي";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "لا يوجد حامل FileProvider؛ اختر مجلدًا ضمن «على الـ iPhone» في إعداد hotd0g المحلي";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "لا يوجد حامل FileProvider، ومسار الإشارة المرجعية العادي مرفوض في نسخة iOS هذه؛ اختر مجلدًا ضمن «على الـ iPhone» في إعداد hotd0g المحلي";
 "failed" = "فشل";
 
 /* media errors */

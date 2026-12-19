@@ -670,7 +670,6 @@
 "%@ · %@ · no identifier" = "%@ · %@ · sem identificador";
 "%@ · %@ · container identity unavailable" = "%@ · %@ · identidade do contêiner indisponível";
 "text" = "texto";
-"Home.Button" = "Início";
 "Please wait…" = "Aguarde…";
 "%@ will be overwritten in place. The current version is backed up to Backups first." = "%@ será sobrescrito no local. A versão atual é copiada para Backups primeiro.";
 "%@, %@" = "%@, %@";
@@ -1233,8 +1232,8 @@
 "Back Up App Group" = "Fazer backup do grupo de apps";
 "Back up ${bundleID}" = "Fazer backup dos dados do app: ${bundleID}";
 "Back up the App Group ${groupID}" = "Fazer backup do grupo de apps: ${groupID}";
-"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Faz backup da pasta do grupo de apps e retorna a pasta do backup. Alguns apps mantêm a maior parte dos dados em um grupo. Requer «Permitir que Atalhos alterem arquivos» nos ajustes do WQ Files.";
-"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Change Files in WQ Files' settings." = "Faz backup de Documents e Library de um app e retorna a pasta do backup. Requer «Permitir que Atalhos alterem arquivos» nos ajustes do WQ Files.";
+"Backs up an App Group's folder like Apps → App Groups… → Back Up Data, and gives the backup's folder. Some apps keep most of their data in a group. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Faz backup da pasta do grupo de apps e retorna a pasta do backup. Alguns apps mantêm a maior parte dos dados em um grupo. Requer «Permitir que Atalhos leiam arquivos + Permitir que Atalhos alterem arquivos» nos ajustes do WQ Files.";
+"Backs up an app's Documents and Library like Apps → Back Up, and gives the backup's folder. Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files in WQ Files' settings." = "Faz backup de Documents e Library de um app e retorna a pasta do backup. Requer «Permitir que Atalhos leiam arquivos + Permitir que Atalhos alterem arquivos» nos ajustes do WQ Files.";
 "Backup" = "Backup";
 "Clean App Caches" = "Limpar caches do app";
 "Clean the caches of ${bundleID}" = "Limpar caches do app: ${bundleID}";
@@ -1357,13 +1356,13 @@
 "Testing hotd0g" = "Testando hotd0g";
 "Connecting to Siri Shortcuts and listing the app folders…" = "Conectando ao Siri Shortcuts e listando as pastas de apps…";
 "Set Up hotd0g Without iCloud" = "Configurar hotd0g sem iCloud";
-"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Escolha qualquer pasta em On My iPhone. O WQ Files salva o marcador de FileProvider para o hotd0g; a pasta em si não é lida, copiada nem alterada. Você só precisa repetir isso se o marcador salvo parar de funcionar.";
+"Choose any folder under On My iPhone. WQ Files saves its FileProvider bookmark for hotd0g; the folder itself is not read, copied or changed. You only need to do this again if the saved bookmark stops working." = "Escolha qualquer pasta em “No Meu iPhone”. O WQ Files salva o marcador de FileProvider para o hotd0g; a pasta em si não é lida, copiada nem alterada. Você só precisa repetir isso se o marcador salvo parar de funcionar.";
 "Choose Folder" = "Escolher pasta";
 "Local Setup Failed" = "Falha na configuração local";
-"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "O item selecionado não forneceu um marcador de FileProvider. Escolha uma pasta em On My iPhone ou outro provedor de arquivos. Consulte Log para obter detalhes.";
+"The selected item did not provide a FileProvider bookmark. Choose a folder under On My iPhone or another file provider. See Log for details." = "O item selecionado não forneceu um marcador de FileProvider. Escolha uma pasta em “No Meu iPhone” ou outro provedor de arquivos. Consulte Log para obter detalhes.";
 "hotd0g Still Can't Connect" = "hotd0g ainda não consegue conectar";
 "The carrier is saved, but hotd0g could not list a folder: %@\n\nSee Log for details." = "O portador está salvo, mas o hotd0g não conseguiu listar uma pasta: %@\n\nConsulte Log para obter detalhes.";
-"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "Configuração local do hotd0g: no iOS 18 e no iOS 27, o hotd0g precisa de um marcador de FileProvider; o iOS 15/16/17 não precisa de nenhum. Com o iCloud Drive desativado, escolha uma pasta em On My iPhone uma vez; a pasta selecionada não é lida. Onde o worse_query já funciona, isso é opcional — apenas para a listagem direta mais rápida do hotd0g. No iOS 18 e no iOS 27.3 corrigido, o WQ Files lista as pastas de apps pelo hotd0g em vez de verificar todos os arquivos.";
+"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files." = "Configuração local do hotd0g: no iOS 18 e no iOS 27, o hotd0g precisa de um marcador de FileProvider; o iOS 15/16/17 não precisa de nenhum. Com o iCloud Drive desativado, escolha uma pasta em “No Meu iPhone” uma vez; a pasta selecionada não é lida. Onde o worse_query já funciona, isso é opcional — apenas para a listagem direta mais rápida do hotd0g. No iOS 18 e no iOS 27.3 corrigido, o WQ Files lista as pastas de apps pelo hotd0g em vez de verificar todos os arquivos.";
 "%@. The previous data was put back.%@" = "%@. Os dados anteriores foram restaurados.%@";
 "%@, and putting the previous data back also failed (%@). It is in backup %@; see the Log.%@" = "%@, e restaurar os dados anteriores também falhou (%@). Eles estão no backup %@; consulte o Log.%@";
 "%@ Some selected backups may still exist." = "%@ Alguns backups selecionados ainda podem existir.";
@@ -1379,8 +1378,8 @@
 "Flow" = "Fluxo";
 "Minimal" = "Minimalista";
 "WQ Files requires iOS 15 or later." = "O WQ Files requer o iOS 15 ou posterior.";
-"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "sem portador de FileProvider; escolha uma pasta em On My iPhone na configuração local do hotd0g";
-"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "sem portador de FileProvider, e a rota do marcador simples é recusada nesta versão do iOS; escolha uma pasta em On My iPhone na configuração local do hotd0g";
+"no FileProvider carrier; choose a folder under On My iPhone in hotd0g Local Setup" = "sem portador de FileProvider; escolha uma pasta em “No Meu iPhone” na configuração local do hotd0g";
+"no FileProvider carrier, and the plain bookmark route is refused on this iOS version; choose a folder under On My iPhone in hotd0g Local Setup" = "sem portador de FileProvider, e a rota do marcador simples é recusada nesta versão do iOS; escolha uma pasta em “No Meu iPhone” na configuração local do hotd0g";
 "failed" = "falha";
 
 /* media errors */

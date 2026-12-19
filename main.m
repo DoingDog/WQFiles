@@ -1912,10 +1912,15 @@ static void wq_thumbnail_request(WQItem *item, UIViewController *owner, void (^a
     NSString *key = wq_thumbnail_key(item);
     NSHashTable *screens = owners[key];
     if (!screens) owners[key] = screens = [NSHashTable weakObjectsHashTable];
+    // One callback per screen and picture. In Icons view each arrival
+    // configures its whole row again, which asks again for every tile still
+    // waiting: appended each time, the callbacks doubled per tile (thousands
+    // of row refreshes for one row on a wide iPad).
+    BOOL asked = owner && [screens containsObject:owner];
     if (owner) [screens addObject:owner];
     NSMutableArray *blocks = waiting[key];
     if (blocks) {
-        [blocks addObject:[arrived copy]];
+        if (!asked) [blocks addObject:[arrived copy]];
         // Wanted again: to the front of the line.
         for (NSUInteger i = 0; i < stack.count; i++)
             if ([stack[i][0] isEqualToString:key]) {
@@ -3559,7 +3564,9 @@ static NSString *const kWQSearchSubfoldersPref = @"WQSearchSubfolders";
 - (void)folderViewChanged
 {
     self.tableView.separatorStyle = [self grid] ? UITableViewCellSeparatorStyleNone : UITableViewCellSeparatorStyleSingleLine;
-    [self.tableView reloadData];
+    // Thumbnails switched on: whether rows keep room for a picture is
+    // worked out with the filter (and reloads the list).
+    [self applyFilter];
     [self.tableView reloadSectionIndexTitles];
 }
 
@@ -9786,7 +9793,10 @@ static void wq_present_go_to_path(UIViewController *host, void (^openFolder)(NSS
         [weakSelf rebuildContainers];
         [weakSelf rebuildSystem];
         [weakSelf updateHealthUI];
-        if (wq_health_worst(passed) == WQHealthWarning) [weakSelf showHealthWarnings:passed then:nil];
+        // The window's folders were waiting for a passed check (Try Again).
+        __weak typeof(self) weakReopen = weakSelf;
+        if (wq_health_worst(passed) != WQHealthWarning ||
+            ![weakSelf showHealthWarnings:passed then:^{ [weakReopen reopenLastFolder]; }]) [weakSelf reopenLastFolder];
     };
     WQNavigationController *nav = [[WQNavigationController alloc] initWithRootViewController:health];
     nav.modalPresentationStyle = UIModalPresentationFullScreen;
@@ -10486,7 +10496,19 @@ static UITabBarItem *wq_home_tab_item(void)
 static BOOL wq_window_folder_exists(NSString *path)
 {
     struct stat st;
-    return wq_stat(path, &st) && S_ISDIR(st.st_mode);
+    if (wq_stat(path, &st)) return S_ISDIR(st.st_mode) || S_ISLNK(st.st_mode);   // a link to a folder opens like one
+    // Not readable right now is not gone: access that didn't come (a slow
+    // service, the route just changed) must not cut the window's folders
+    // for good. Only a name that isn't there does.
+    if (lstat(path.fileSystemRepresentation, &st) != 0) return !(errno == ENOENT || errno == ENOTDIR);
+    return S_ISDIR(st.st_mode) || S_ISLNK(st.st_mode);
+}
+
+// Looking whether a window's folders are still there: not on wq_io, where it
+// would wait behind a restore or backup that runs for minutes.
+static dispatch_queue_t wq_window_check_queue(void)
+{
+    return dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0);
 }
 
 @interface WQWindowManager : NSObject
@@ -10779,6 +10801,7 @@ static BOOL gWQWindowsTestingLaunch;   // the simulator fixture: a launch withou
     // check passed (as Reopen Last Folder did); until then its start screen
     // alone isn't saved over them.
     BOOL _restorePending;
+    NSUInteger _switchGeneration;   // a window built for an older tap is not shown over a newer choice
 }
 
 - (instancetype)initWithTabs:(UITabBarController *)tabs
@@ -10850,7 +10873,12 @@ static BOOL gWQWindowsTestingLaunch;   // the simulator fixture: a launch withou
     if (!window) return;
     if (_restorePending && window == _list.currentWindow) {
         if (nav.viewControllers.count <= 1) return;   // the start screen before its folders came back
-        _restorePending = NO;                           // the user went somewhere else first
+        // Log, Settings or another list opened during the access check is
+        // not a folder: the saved ones still come back, or stay saved.
+        BOOL folderShown = NO;
+        for (UIViewController *vc in nav.viewControllers) folderShown = folderShown || [vc isKindOfClass:WQDirViewController.class];
+        if (!folderShown) return;
+        _restorePending = NO;                           // the user opened a folder first
     }
     NSMutableArray<NSDictionary *> *folders = [NSMutableArray new];
     for (UIViewController *vc in nav.viewControllers)
@@ -10867,7 +10895,7 @@ static BOOL gWQWindowsTestingLaunch;   // the simulator fixture: a launch withou
     NSArray<NSDictionary *> *folders = window.folders;
     __weak typeof(self) weakSelf = self;
     __weak UIViewController *weakScreen = startScreen;
-    dispatch_async(wq_io(), ^{
+    dispatch_async(wq_window_check_queue(), ^{
         NSArray<NSDictionary *> *kept = WQWindowFoldersExisting(folders, ^BOOL(NSString *path) { return wq_window_folder_exists(path); });
         dispatch_async(dispatch_get_main_queue(), ^{
             WQWindowManager *strongSelf = weakSelf;
@@ -10877,7 +10905,7 @@ static BOOL gWQWindowsTestingLaunch;   // the simulator fixture: a launch withou
             if (kept.count < folders.count) wq_log(@"windows: %@ is gone", folders[kept.count][@"path"]);
             // Somewhere else already, or something presented: the saved
             // folders stay until this window shows another folder.
-            if (!screen || !wq_start_screen_can_present(screen)) return;
+            if (!screen || !wq_start_screen_can_present(screen)) { strongSelf->_restorePending = YES; return; }
             NSMutableArray<UIViewController *> *stack = [NSMutableArray arrayWithObject:screen];
             for (NSDictionary *folder in kept) {
                 WQDirViewController *dir = [[WQDirViewController alloc] initWithPath:folder[@"path"] title:folder[@"title"]];
@@ -10903,7 +10931,9 @@ static BOOL gWQWindowsTestingLaunch;   // the simulator fixture: a launch withou
     UIView *view = tabs.view;
     if (view.bounds.size.width < 1 || view.bounds.size.height < 1) return;
     UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat preferredFormat];
-    format.scale = 1;   // a card is small: 1 point = 1 pixel keeps 12 of them at a few MB
+    // A card is small: at most about 400 pixels wide keeps 12 of them at a
+    // few MB, on a 13" iPad too (full width there was 5 MB each).
+    format.scale = MIN(1.0, 400.0 / MAX(view.bounds.size.width, 1.0));
     // Only the top, in the card's shape: the bars, title and first rows.
     CGRect top = CGRectMake(0, 0, view.bounds.size.width, MIN(view.bounds.size.height, view.bounds.size.width * kWQWindowCardAspect));
     UIImage *image = [[[UIGraphicsImageRenderer alloc] initWithBounds:top format:format]
@@ -10931,6 +10961,7 @@ static BOOL gWQWindowsTestingLaunch;   // the simulator fixture: a launch withou
 - (void)switchToWindow:(WQWindowRecord *)window
 {
     if (![_list windowWithIdentifier:window.identifier]) return;
+    _switchGeneration++;
     WQNavigationController *nav = _live[window.identifier];
     if (nav && _tabs.viewControllers.firstObject == nav) { _tabs.selectedIndex = 0; return; }
     if (window != _list.currentWindow) [self snapshotCurrent];
@@ -10938,11 +10969,12 @@ static BOOL gWQWindowsTestingLaunch;   // the simulator fixture: a launch withou
     // Built again from its folders, up to one that is gone.
     NSArray<NSDictionary *> *folders = window.folders;
     __weak typeof(self) weakSelf = self;
-    dispatch_async(wq_io(), ^{
+    NSUInteger generation = _switchGeneration;
+    dispatch_async(wq_window_check_queue(), ^{
         NSArray<NSDictionary *> *kept = WQWindowFoldersExisting(folders, ^BOOL(NSString *path) { return wq_window_folder_exists(path); });
         dispatch_async(dispatch_get_main_queue(), ^{
             WQWindowManager *strongSelf = weakSelf;
-            if (!strongSelf || ![strongSelf.list windowWithIdentifier:window.identifier]) return;
+            if (!strongSelf || generation != strongSelf->_switchGeneration || ![strongSelf.list windowWithIdentifier:window.identifier]) return;
             WQNavigationController *built = strongSelf->_live[window.identifier] ?: [strongSelf buildWindow:window folders:kept];
             [strongSelf show:built window:window];
         });
@@ -10956,6 +10988,7 @@ static BOOL gWQWindowsTestingLaunch;   // the simulator fixture: a launch withou
         return;
     }
     [self snapshotCurrent];
+    _switchGeneration++;
     WQWindowRecord *window = [_list addWindowWithFolders:folders];
     if (!window) return;
     [self show:[self buildWindow:window folders:window.folders] window:window];
