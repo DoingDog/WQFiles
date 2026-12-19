@@ -813,6 +813,8 @@ static void wq_media_copy(NSString *path, void (^done)(NSURL *_Nullable local, W
 
 static char kWQMediaSessionLeaseKey;
 
+static void wq_dismiss_hud(UIAlertController *hud, void (^finish)(void));
+
 static void wq_open_media(UINavigationController *nav, NSString *path, BOOL (^stillWanted)(void))
 {
     UIViewController *host = nav.topViewController;
@@ -854,8 +856,9 @@ static void wq_open_media(UINavigationController *nav, NSString *path, BOOL (^st
                         [q.player replaceCurrentItemWithPlayerItem:[AVPlayerItem playerItemWithURL:local]];
                         [q.player play];
                     };
-                    if (presenter.presentedViewController == hud) [presenter dismissViewControllerAnimated:YES completion:finish];
-                    else finish();
+                    // Through the HUD's own presenter: with a search active
+                    // that is the search controller, not the folder.
+                    wq_dismiss_hud(hud, finish);
                 });
             };
             AVPlayerItem *item = nil;
@@ -2050,7 +2053,10 @@ static void wq_confirm_delete_folders_flow(UIViewController *host, NSArray<NSStr
             objc_setAssociatedObject(host, &kWQCountingForDeleteKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
             // The question belongs to the screen it was asked on: not shown
             // once the user has moved on (it would be refused anyway).
-            if (!host.view.window || host.presentedViewController ||
+            // An active search is presented by the folder too; what counts is
+            // whether anything sits on the screen that would show the question.
+            UIViewController *covering = wq_presentation_host(host).presentedViewController;
+            if (!host.view.window || (covering && !covering.isBeingDismissed) ||
                 (host.navigationController && host.navigationController.topViewController != host)) {
                 wq_log(@"delete: the question for %lu item(s) was not asked; the folder is no longer in front", (unsigned long)paths.count);
                 return;
@@ -10495,6 +10501,7 @@ static BOOL wq_window_folder_exists(NSString *path)
 - (void)openWindowWithFolders:(NSArray<NSDictionary *> *)folders from:(UIViewController *)host;
 - (void)closeWindow:(WQWindowRecord *)window host:(UIViewController *)host done:(void (^)(void))done;
 - (NSUInteger)closeOtherWindows;
+- (BOOL)anyUnsavedEditor;
 - (UIImage *)snapshotOf:(WQWindowRecord *)window;
 - (void)showSwitcher;
 @end
@@ -10985,6 +10992,15 @@ static BOOL gWQWindowsTestingLaunch;   // the simulator fixture: a launch withou
         return;
     }
     close();
+}
+
+// Windows that are not on screen belong to no tab: whoever asks the tabs for
+// unsaved changes has to ask here as well.
+- (BOOL)anyUnsavedEditor
+{
+    for (WQNavigationController *nav in _live.objectEnumerator)
+        if ([nav wq_editorToAskBeforeHomeSkipping:nil]) return YES;
+    return NO;
 }
 
 - (NSUInteger)closeOtherWindows
@@ -12005,7 +12021,7 @@ static BOOL wq_controller_has_unsaved(UIViewController *vc)
         && wq_controller_has_unsaved(vc.presentedViewController);
 }
 
-// An editor in any window (any tab, under any sheet) with unsaved changes or
+// An editor in any window (any tab, under any sheet, any window of the Home tab) with unsaved changes or
 // a save under way: switching the design would throw it away.
 static BOOL wq_any_unsaved_editor(void)
 {
@@ -12013,7 +12029,8 @@ static BOOL wq_any_unsaved_editor(void)
         if (![scene.delegate isKindOfClass:WQSceneDelegate.class]) continue;
         if (wq_controller_has_unsaved(((WQSceneDelegate *)scene.delegate).window.rootViewController)) return YES;
     }
-    return NO;
+    // The windows behind the one shown are in no tab.
+    return [gWQWindows anyUnsavedEditor];
 }
 
 // The New Design switch: refused (and turned back) while an editor has

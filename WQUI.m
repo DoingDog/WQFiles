@@ -822,7 +822,7 @@ static void wq_store_load_shown(NSString *bundleID)
         scheduled = YES;
         // The rows of one list pass together: read in one go, one announcement.
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.2 * NSEC_PER_SEC)), wq_store_state(), ^{
-            NSArray<NSString *> *batch = wanted.array;
+            NSArray<NSString *> *batch = [wanted.array copy];   // .array is a live view of the set
             [wanted removeAllObjects];
             scheduled = NO;
             dispatch_async(wq_store_fetch_queue(), ^{

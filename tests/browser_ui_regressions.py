@@ -244,3 +244,29 @@ forbid(apps, "errno == ENOENT) continue;   // the app has none", "part skipped o
 require(apps, "if (!parts.count) {", "empty backups are refused on restore")
 apps_refresh = apps.split("- (void)refreshBackups", 1)[1].split("- (void)setBusy:", 1)[0]
 require(apps_refresh, "if (generation != self->_scanGeneration || self->_scanning) {\n                self->_refreshingBackups = NO;", "backup refresh clears its flag on an early return")
+
+# Whole-project review of December 19 (third pass), first batch.
+main = (ROOT / "main.m").read_text()
+apps = (ROOT / "WQApps.m").read_text()
+ui = (ROOT / "WQUI.m").read_text()
+web = (ROOT / "WQWebServer.m").read_text()
+sqlite_viewer = (ROOT / "WQSQLiteViewer.m").read_text()
+unsaved = main.split("static BOOL wq_any_unsaved_editor(void)", 1)[1].split("static BOOL wq_design_switch_allowed", 1)[0]
+require(unsaved, "[gWQWindows anyUnsavedEditor]", "the design switch asks the windows behind the one shown")
+media = main.split("static void wq_open_media(UINavigationController *nav", 1)[1].split("#pragma mark", 1)[0]
+forbid(media, "presenter.presentedViewController == hud", "Preparing is closed through the folder, which presents the search instead")
+require(media, "wq_dismiss_hud(hud, finish);", "Preparing is closed through its own presenter")
+delete_flow = main.split("the question for %lu item(s) was not asked", 1)[0][-900:]
+forbid(delete_flow, "host.presentedViewController ||", "an active search drops the delete question")
+require(delete_flow, "wq_presentation_host(host).presentedViewController", "delete question asked over an active search")
+forbid(web, 'hasPrefix:[root stringByAppendingString:@"/"]]', "sharing / serves nothing below it")
+forbid(ui, "batch = wanted.array;", "icon batch is a live view of the set that is cleared next")
+if apps.count("!wq_validate_backup_hashes(safety, parts, safetyManifest, error)) return NO;") != 1:
+    raise AssertionError("rollback hashes the safety backup exactly once")
+clean_all = apps.split("WQShortcutResult *wq_shortcut_clean_all_caches(void)", 1)[1].split("WQShortcutResult *wq_shortcut_backup_app", 1)[0]
+if clean_all.count("wq_shortcut_refusal(YES)") < 2:
+    raise AssertionError("Clean All Caches reads its switches again for each app")
+require(sqlite_viewer, "if (!self->_rows.count) { self->_error = error; self->_done = YES; }", "a stopped page keeps the rows already shown")
+require(sqlite_viewer, "_rows.count && !_pageStopped) [self loadMore];", "a stopped page is not started again by the reload")
+
+print("December 19 third-pass checks: PASS")

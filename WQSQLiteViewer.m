@@ -540,6 +540,7 @@ static int wq_sqlite_cancel_query(void *context);
     NSUInteger _generation;
     NSUInteger _loadEpoch;            // bumps when the shown rows are thrown away
     BOOL _loading, _done, _budgetReached;
+    BOOL _pageStopped;   // the last page was stopped: no page starts by itself until the list is moved or shown again
     NSUInteger _resultCost;
     NSUInteger _restoreRows;          // after a reload: read this many rows again, then
     CGPoint _restoreOffset;           // scroll back to where the list was
@@ -612,6 +613,30 @@ static int wq_sqlite_cancel_query(void *context);
     [super viewWillAppear:animated];
     // Changed through SQL (or another screen) since these rows were read.
     if (_generation != _snapshot.generation && (_rows.count || _done)) [self reloadAllRows];
+    // Stopped on the way out (a back swipe that was let go again), or by hand
+    // before another screen was opened: back here, the list goes on.
+    else if (_pageStopped) [self resumeAfterStop];
+}
+
+- (void)resumeAfterStop
+{
+    if (!_pageStopped) return;
+    _pageStopped = NO;
+    if (_error) [self reloadAllRows];   // no row had arrived yet
+    else [self loadMore];
+}
+
+- (void)scrollViewWillBeginDragging:(UIScrollView *)scrollView
+{
+    // Rows that scroll in ask for the next page again.
+    if (_pageStopped && !_error) _pageStopped = NO;
+}
+
+- (void)scrollViewDidEndDragging:(UIScrollView *)scrollView willDecelerate:(BOOL)decelerate
+{
+    // Pulled at the end of the list, where no new row scrolls in.
+    if (_done || _error) return;
+    if (scrollView.contentOffset.y + scrollView.bounds.size.height >= scrollView.contentSize.height - 200) [self loadMore];
 }
 
 - (void)reloadAllRows
@@ -631,6 +656,7 @@ static int wq_sqlite_cancel_query(void *context);
     _resultCost = 0;
     _budgetReached = NO;
     _error = nil;
+    _pageStopped = NO;
     _columns = nil;
     [self.tableView reloadData];
     [self loadMore];
@@ -783,6 +809,15 @@ static int wq_sqlite_cancel_query(void *context);
             if (!self->_aliasResolved) self->_deletesAreLocal = local;
             self->_alias = alias;
             self->_aliasResolved = YES;
+            if (stopped) {
+                // The rows already shown stay. Only a list with none says so,
+                // and a tap on that line starts again.
+                self->_pageStopped = YES;
+                self->_restoreRows = 0;
+                if (!self->_rows.count) { self->_error = error; self->_done = YES; }
+                [self.tableView reloadData];
+                return;
+            }
             if (error) { self->_error = error; self->_done = YES; self->_restoreRows = 0; [self.tableView reloadData]; return; }
             self->_resultCost = resultCost;
             self->_budgetReached = budgetReached;
@@ -845,13 +880,14 @@ static int wq_sqlite_cancel_query(void *context);
     c.secondaryTextProperties.color = UIColor.secondaryLabelColor;
     cell.contentConfiguration = c;
     cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
-    if ((NSUInteger)indexPath.row + 20 >= _rows.count) [self loadMore];
+    if ((NSUInteger)indexPath.row + 20 >= _rows.count && !_pageStopped) [self loadMore];
     return cell;
 }
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
 {
     [tableView deselectRowAtIndexPath:indexPath animated:YES];
+    if (_pageStopped && _error) { [self resumeAfterStop]; return; }
     if (_error || (NSUInteger)indexPath.row >= _rows.count) return;
     NSUInteger row = (NSUInteger)indexPath.row;
     BOOL hasRowid = row < _rowids.count;

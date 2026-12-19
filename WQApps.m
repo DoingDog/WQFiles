@@ -1430,6 +1430,7 @@ WQShortcutResult *wq_shortcut_clean_all_caches(void)
         NSString *ownID = NSBundle.mainBundle.bundleIdentifier;
         unsigned long long freed = 0;
         NSUInteger cleaned = 0, skipped = 0, roots = 0, excluded = 0;
+        WQShortcutResult *switchedOff = nil;
         // Every app and extension container on disk, as the Cache Cleaner
         // finds them. One that can't be cleaned is left out, not the end of
         // the action: a shortcut should not stop at the first odd app.
@@ -1440,8 +1441,12 @@ WQShortcutResult *wq_shortcut_clean_all_caches(void)
                 continue;
             }
             roots++;
+            if (switchedOff) break;
             for (NSString *container in containers) { @autoreleasepool {
                 if ([[container stringByResolvingSymlinksInPath] isEqualToString:home]) continue;   // never WQ Files itself
+                // This runs for minutes: a switch turned off meanwhile stops
+                // it at the next app, like Clear Data between its parts.
+                if ((switchedOff = wq_shortcut_refusal(YES))) break;
                 struct stat st;
                 if (!(wq_grant(container) && wq_stat(container, &st) && S_ISDIR(st.st_mode))) { skipped++; continue; }
                 NSString *bundleID = wq_container_label(container);
@@ -1458,6 +1463,11 @@ WQShortcutResult *wq_shortcut_clean_all_caches(void)
                 if (allRemoved) cleaned++;
                 else skipped++;
             } }
+        }
+        if (switchedOff) {
+            wq_log(@"shortcut: clean all caches: stopped, its switch was turned off; %lu containers cleaned before that, %llu bytes freed",
+                   (unsigned long)cleaned, freed);
+            return switchedOff;
         }
         if (!roots) return wq_shortcut_failure(WQLocalized(@"The app containers can't be listed on this device"));
         wq_log(@"shortcut: clean all caches: %lu containers cleaned, %lu not or only partly, %lu excluded, %llu bytes freed",
@@ -3435,12 +3445,9 @@ static BOOL wq_rollback_safety(NSString *container, NSString *bundleID, NSString
 {
     NSArray<NSString *> *parts = nil;
     NSDictionary *safetyManifest = nil;
-    if (!wq_validate_container(container, bundleID, expectedDevice, expectedInode, error) ||
-        !wq_validate_backup(safety, bundleID, NO, &parts, &safetyManifest, NULL, error) ||
-        !wq_validate_backup_hashes(safety, parts, safetyManifest, error)) return NO;
-    // Revalidate everything immediately before the first mutation. In
-    // particular, a missing named safety part is never interpreted as an
-    // instruction to purge the live part.
+    // Validated immediately before the first mutation, and once: the hashes
+    // read every byte of the safety backup. In particular, a missing named
+    // safety part is never interpreted as an instruction to purge the live part.
     if (!wq_validate_container(container, bundleID, expectedDevice, expectedInode, error) ||
         !wq_validate_backup(safety, bundleID, NO, &parts, &safetyManifest, NULL, error) ||
         !wq_validate_backup_hashes(safety, parts, safetyManifest, error)) return NO;

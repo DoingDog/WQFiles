@@ -778,7 +778,7 @@ static NSString *WQWebRealPath(NSString *path)
     NSString *real = @(buffer);
     if ([real hasPrefix:@"/var/"]) real = [@"/private" stringByAppendingString:real];
     for (NSString *root in _sharedRoots)
-        if ([real isEqualToString:root] || [real hasPrefix:[root stringByAppendingString:@"/"]]) return YES;
+        if ([real isEqualToString:root] || [real hasPrefix:[root hasSuffix:@"/"] ? root : [root stringByAppendingString:@"/"]]) return YES;
     return NO;
 }
 
