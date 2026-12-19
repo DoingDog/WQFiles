@@ -489,7 +489,17 @@ int main(void)
             check(!wq_write_data_durably(bytes(@"three"), durable, &durableError),
                   @"a failed folder sync is reported as a failed write");
             check([durableError containsString:@(strerror(EIO))], @"the folder sync's own error is reported");
+            // Review of build 142 (D2): which failure it was decides what a
+            // restore may do next.
+            BOOL published = NO;
+            check(!wq_write_data_durably_published(bytes(@"six"), durable, &published, &durableError) && published && has(durable, @"six"),
+                  @"a failed folder sync says the new contents are in place");
+            wq_test_fail_durable_sync = 1;
+            check(!wq_write_data_durably_published(bytes(@"seven"), durable, &published, &durableError) && !published && has(durable, @"six"),
+                  @"a failed file sync says nothing was published");
             wq_test_fail_durable_sync = 0;
+            check(wq_write_data_durably_published(bytes(@"eight"), durable, &published, &durableError) && published,
+                  @"a durable write is published");
             // F_FULLFSYNC: a filesystem that can't do it falls back to fsync;
             // a real error is a failed write, not hidden by the fallback.
             wq_test_fullfsync_errno = ENOTSUP;

@@ -1453,3 +1453,4 @@
 "Windows with unsaved changes stay open." = "Tetingkap dengan perubahan yang belum disimpan kekal terbuka.";
 "Restore Windows" = "Pulihkan Tetingkap";
 "Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "Pulihkan Tetingkap: semua tetingkap yang terbuka kembali apabila WQ Files dibuka semula. Apabila dimatikan, hanya tetingkap di hadapan yang kembali, dan hanya dengan Buka Semula Folder Terakhir.";
+"Not imported: %@ is left here from an earlier SQLite database named %@, and SQLite would read it as part of the imported file. Import the file under another name." = "Tidak diimport: %@ tertinggal di sini daripada pangkalan data SQLite terdahulu bernama %@, dan SQLite akan membacanya sebagai sebahagian fail yang diimport. Import fail dengan nama lain.";

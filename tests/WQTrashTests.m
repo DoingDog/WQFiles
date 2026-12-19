@@ -285,6 +285,29 @@ int main(void)
         }
         check(walItem && listed == 1 && walItem.unitFileCount == 3, @"listed once: the database, its unit holds all three");
         check(wq_restore_deleted(walItem, &error) && row_count(walDB) == 4, @"restored with every row its -wal held");
+        // Review of build 142 (D1): the -wal's backup fails after the
+        // database's worked. Nothing is deleted, and no unit is left that
+        // Recently Deleted could offer without the -wal.
+        NSString *realRoot = wq_test_backup_root;
+        NSSet *unitsBefore = [NSSet setWithArray:[fm contentsOfDirectoryAtPath:realRoot error:nil]];
+        wq_test_mutation_hook = ^(NSString *stage, NSString *path) {
+            if (![stage isEqual:@"backedUp"] || ![path isEqual:walDB]) return;
+            // Where the -wal's copy would go is taken: its backup fails.
+            for (NSString *unitName in [fm contentsOfDirectoryAtPath:realRoot error:nil]) {
+                if ([unitsBefore containsObject:unitName]) continue;
+                NSString *target = [[realRoot stringByAppendingPathComponent:unitName] stringByAppendingString:WQCanonicalVarPath(walFile)];
+                [fm createDirectoryAtPath:target withIntermediateDirectories:YES attributes:nil error:nil];
+            }
+        };
+        error = nil;
+        check(!wq_delete_set_expecting(walDB, nil, &along, &error) && error.length, @"a failed -wal backup fails the delete");
+        wq_test_mutation_hook = nil;
+        check([fm fileExistsAtPath:walDB] && file_size(walFile) > 0 && row_count(walDB) == 4, @"... and the whole set stays, every row");
+        check([[NSSet setWithArray:[fm contentsOfDirectoryAtPath:realRoot error:nil]] isEqualToSet:unitsBefore],
+              @"... and the database's backup unit is taken away again");
+        BOOL offered = NO;
+        for (WQDeletedItem *item in wq_recently_deleted()) offered = offered || [item.originalPath isEqualToString:walDB];
+        check(!offered, @"... so Recently Deleted offers nothing without its -wal");
         // Deleting the database while its -wal stays (the old behaviour) is
         // what lost the rows: with them in one unit nothing is emptied.
         check(wq_delete_set_expecting(walDB, nil, &along, &error) && along.count >= 1, @"delete again");
@@ -311,6 +334,32 @@ int main(void)
         [fm removeItemAtPath:walFile error:nil];
         check(wq_restore_file_set(walDB, saved, YES, units, &error) && row_count(walDB) == 2 && units.count >= 1,
               @"File Backups restore writes the database back and keeps the replaced one in Backups");
+        // Review of build 142 (D4): the version a restore replaces had rows
+        // only in its -wal. Its database and -wal go into one unit, so the
+        // normal restore of that unit brings every row back.
+        for (NSString *member in @[walDB, walFile, shmFile]) [fm removeItemAtPath:member error:nil];
+        make_wal_db(walDB, 1, 2);
+        check(row_count(walDB) == 3 && file_size(walFile) > 0, @"fixture: 2 of 3 rows only in the -wal");
+        NSMutableArray<NSString *> *grouped = [NSMutableArray new];
+        check(wq_restore_file_set(walDB, saved, YES, grouped, &error) && row_count(walDB) == 2 && grouped.count == 1,
+              @"a set restore keeps what it replaced in one unit");
+        NSString *previous = wq_unit_file(grouped.firstObject, walDB);
+        check(file_size(previous) > 0 && file_size([previous stringByAppendingString:@"-wal"]) > 0,
+              @"... the database and its -wal side by side");
+        check(wq_restore_file_set(walDB, previous, YES, [NSMutableArray new], &error) && row_count(walDB) == 3,
+              @"restoring that unit brings back the rows that were only in the -wal");
+        // Replace All joins the units the same way: a unit handed in is used.
+        NSString *joinA = [walDir stringByAppendingPathComponent:@"join-a.txt"], *joinB = [walDir stringByAppendingPathComponent:@"join-b.txt"];
+        NSString *newBytes = [base stringByAppendingPathComponent:@"join-new.txt"];
+        put(joinA, @"a"); put(joinB, @"b"); put(newBytes, @"new");
+        NSString *joined = nil, *joinedFile = nil;
+        check(wq_write_from_file_keeping(joinA, newBytes, nil, &joined, &joinedFile, &error) && joined, @"first file makes the unit");
+        NSString *again = joined;
+        check(wq_write_from_file_keeping(joinB, newBytes, nil, &again, &joinedFile, &error) && [again isEqualToString:joined] &&
+              has(wq_unit_file(joined, joinB), @"b") && has(wq_unit_file(joined, joinA), @"a"), @"the second joins it");
+        NSString *foreign = @"/tmp/not-a-unit";
+        check(!wq_write_from_file_keeping(joinB, newBytes, nil, &foreign, &joinedFile, &error) && has(joinB, @"new") && !foreign,
+              @"a unit outside Backups is refused before anything is written");
         put(walFile, @"x");
         check(!wq_restore_file_set(walDB, saved, NO, [NSMutableArray new], &error), @"not replacing: refuses an existing file");
         [fm removeItemAtPath:walFile error:nil];
@@ -329,6 +378,25 @@ int main(void)
         check(wq_sqlite_import_refusal(shmFile, [NSSet setWithObject:@"store.sqlite-shm"]) == nil, @"a -shm is harmless");
         check(wq_sqlite_import_refusal([walDir stringByAppendingPathComponent:@"other.sqlite"], dbOnly) == nil,
               @"a new database is never refused");
+        // Review of build 142 (D3): no database by that name, but a -wal or
+        // hot -journal of an earlier one is still there.
+        NSString *orphanDB = [walDir stringByAppendingPathComponent:@"orphan.sqlite"];
+        NSString *orphanWal = [orphanDB stringByAppendingString:@"-wal"];
+        put(orphanWal, @"rows of an earlier database");
+        NSSet *orphanOnly = [NSSet setWithObject:@"orphan.sqlite"];
+        check(wq_sqlite_import_refusal(orphanDB, orphanOnly) != nil, @"a database isn't imported under an orphaned -wal");
+        check(wq_sqlite_import_refusal(orphanDB, [NSSet setWithObjects:@"orphan.sqlite", @"orphan.sqlite-wal", nil]) == nil,
+              @"an import that brings its own -wal replaces the orphan");
+        NSString *freeName = wq_free_family_name_in(walDir, @"orphan.sqlite", [NSMutableSet new]);
+        check(freeName && ![freeName isEqualToString:@"orphan.sqlite"] && has(orphanWal, @"rows of an earlier database"),
+              @"Keep Both picks a name whose companions are free, and the orphan stays");
+        NSString *hotDB = [walDir stringByAppendingPathComponent:@"hot.db"], *hotJournal = [hotDB stringByAppendingString:@"-journal"];
+        static const unsigned char hotHeader[] = { 0xd9, 0xd5, 0x05, 0xf9, 0x20, 0xa1, 0x63, 0xd7, 1, 2, 3, 4 };
+        [[NSData dataWithBytes:hotHeader length:sizeof hotHeader] writeToFile:hotJournal atomically:NO];
+        check(wq_sqlite_import_refusal(hotDB, [NSSet setWithObject:@"hot.db"]) != nil, @"a database isn't imported under a hot -journal");
+        [[NSMutableData dataWithLength:512] writeToFile:hotJournal atomically:NO];
+        check(wq_sqlite_import_refusal(hotDB, [NSSet setWithObject:@"hot.db"]) == nil, @"a zeroed (cleanly closed) -journal holds nothing");
+        [fm removeItemAtPath:orphanWal error:nil]; [fm removeItemAtPath:hotJournal error:nil];
         NSString *older = [base stringByAppendingPathComponent:@"older.txt"], *plain = [walDir stringByAppendingPathComponent:@"plain.txt"];
         put(plain, @"old"); put(older, @"new");
         NSString *keptUnit = nil, *keptFile = nil;

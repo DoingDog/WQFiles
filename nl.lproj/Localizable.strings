@@ -1453,3 +1453,4 @@
 "Windows with unsaved changes stay open." = "Vensters met niet-bewaarde wijzigingen blijven open.";
 "Restore Windows" = "Vensters herstellen";
 "Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "Vensters herstellen: alle open vensters komen terug wanneer WQ Files opnieuw start. Als dit uit staat, komt alleen het voorste venster terug, en alleen met ‘Laatste map opnieuw openen’.";
+"Not imported: %@ is left here from an earlier SQLite database named %@, and SQLite would read it as part of the imported file. Import the file under another name." = "Niet geïmporteerd: %@ is hier blijven staan van een eerdere SQLite-database met de naam %@, en SQLite zou het lezen als deel van het geïmporteerde bestand. Importeer het bestand onder een andere naam.";

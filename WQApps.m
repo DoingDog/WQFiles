@@ -846,6 +846,13 @@ static NSArray<NSDictionary *> *wq_app_backups(NSString *bundleID)
         BOOL valid = wq_validate_backup(path, bundleID, YES, &parts, &manifest, &verified, &validationError);
         BOOL hasManifest = lstat([[path stringByAppendingPathComponent:kBackupManifest] fileSystemRepresentation], &st) == 0;
         if (!valid && !hasManifest) continue;
+        // A backup of nothing (older versions saved one when access failed)
+        // can't be restored: listed with its reason, like an invalid one.
+        BOOL empty = valid && !parts.count;
+        if (empty) {
+            valid = NO;
+            validationError = WQLocalized(@"Empty");
+        }
         NSDate *created = [manifest[@"Created"] isKindOfClass:NSDate.class] ? manifest[@"Created"] :
             [NSFileManager.defaultManager attributesOfItemAtPath:path error:nil][NSFileModificationDate] ?: NSDate.distantPast;
         NSUInteger sequence = WQAppsSupportBackupSequence(name);
@@ -874,12 +881,23 @@ static NSString *wq_backup_label(NSDictionary *__unused backup)
 }
 
 // Whether one of them can be restored. A folder that only looks like a
-// backup (a manifest of another app, files added by hand) is listed, so it
-// can be looked at and removed, but the app is not "backed up" by it.
+// backup (a manifest of another app, files added by hand) or an empty one is
+// listed, so it can be looked at and removed, but the app is not "backed up"
+// by it.
 static BOOL wq_has_usable_backup(NSArray<NSDictionary *> *backups)
 {
     for (NSDictionary *backup in backups) if (![backup[@"invalid"] boolValue]) return YES;
     return NO;
+}
+
+NSSet<NSString *> *wq_apps_backed_up_ids(void)
+{
+    NSMutableSet<NSString *> *ids = [NSMutableSet new];
+    for (NSString *bundleID in [NSFileManager.defaultManager contentsOfDirectoryAtPath:wq_app_backup_root() error:nil]) {
+        if ([bundleID hasPrefix:@"."] || !WQAppsSupportBundleIDValid(bundleID)) continue;
+        if (wq_has_usable_backup(wq_app_backups(bundleID))) [ids addObject:bundleID];
+    }
+    return ids;
 }
 
 static BOOL wq_validate_container(NSString *container, NSString *bundleID, dev_t expectedDevice,
@@ -3084,7 +3102,7 @@ static void wq_import_discard_copy(NSURL *url)
             typeof(self) strongSelf = weakSelf;
             if (!strongSelf) return;
             [strongSelf setBusy:NO status:nil];
-            if (!result && stop.isCancelled) return;   // stopped by hand: nothing to report
+            if (stop.isCancelled) return;   // stopped by hand: nothing to report, even if it had just finished
             if (!result) {
                 wq_alert(strongSelf, @"Not compared", WQVerbatim(WQLocalizedFormat(@"%@ Nothing was changed.", error ?: WQLocalized(@"The comparison failed."))));
                 return;
@@ -3206,8 +3224,9 @@ static BOOL wq_read_restore_journal(NSMutableDictionary **journalOut, BOOL *exis
     return YES;
 }
 
-static BOOL wq_write_restore_journal(NSDictionary *journal, NSString **error)
+static BOOL wq_write_restore_journal(NSDictionary *journal, BOOL *published, NSString **error)
 {
+    if (published) *published = NO;
     NSString *path = wq_restore_journal_path();
     if (![NSFileManager.defaultManager createDirectoryAtPath:path.stringByDeletingLastPathComponent
                                   withIntermediateDirectories:YES attributes:nil error:nil]) {
@@ -3221,7 +3240,7 @@ static BOOL wq_write_restore_journal(NSDictionary *journal, NSString **error)
     NSData *data = [NSPropertyListSerialization dataWithPropertyList:journal format:NSPropertyListXMLFormat_v1_0
                                                              options:0 error:NULL];
     NSString *writeError = nil;
-    if (!data || !wq_write_data_durably(data, path, &writeError)) {
+    if (!data || !wq_write_data_durably_published(data, path, published, &writeError)) {
         wq_log(@"restore journal: not written (%@)", writeError ?: @"not serializable");
         if (error) *error = WQLocalized(@"Cannot write the restore recovery journal");
         return NO;
@@ -3249,8 +3268,9 @@ static BOOL wq_restore_journal_refuses(NSString **error)
     return YES;
 }
 
-static BOOL wq_begin_restore_journal(WQAppItem *app, NSString *backup, NSString *safety, NSString **error)
+static BOOL wq_begin_restore_journal(WQAppItem *app, NSString *backup, NSString *safety, BOOL *published, NSString **error)
 {
+    if (published) *published = NO;
     if (!wq_backup_root_child(backup, app.bundleID) || !wq_backup_root_child(safety, app.bundleID)) {
         if (error) *error = WQLocalized(@"The restore paths are not inside this app's backup folder");
         return NO;
@@ -3279,14 +3299,15 @@ static BOOL wq_begin_restore_journal(WQAppItem *app, NSString *backup, NSString 
                                @"Container": app.container, @"Backup": backup, @"Safety": safety,
                                @"ContainerDevice": @(app.containerDevice), @"ContainerInode": @(app.containerInode),
                                @"Started": NSDate.date };
-    return wq_write_restore_journal(journal, error);
+    return wq_write_restore_journal(journal, published, error);
 }
 
 // Marking committed is the point of no return for a completed restore. It is
 // deliberately separate from removal: a committed journal must never cause a
 // later rollback, even if the file itself cannot be deleted right now.
-static BOOL wq_mark_restore_journal_committed(NSString **error)
+static BOOL wq_mark_restore_journal_committed(BOOL *published, NSString **error)
 {
+    if (published) *published = NO;
     BOOL exists = NO;
     NSMutableDictionary *journal = nil;
     NSString *readError = nil;
@@ -3296,7 +3317,7 @@ static BOOL wq_mark_restore_journal_committed(NSString **error)
     }
     if (!exists) return YES;
     journal[@"State"] = @"Committed";
-    return wq_write_restore_journal(journal, error);
+    return wq_write_restore_journal(journal, published, error);
 }
 
 static BOOL wq_remove_restore_journal(NSString **error)
@@ -3327,7 +3348,10 @@ static BOOL wq_set_restore_journal_aside(void)
 
 static BOOL wq_finish_restore_journal(NSString **error)
 {
-    if (!wq_mark_restore_journal_committed(error)) return NO;
+    BOOL published = NO;
+    // Committed in place, if not yet for sure on disk: removing it is the
+    // next step either way.
+    if (!wq_mark_restore_journal_committed(&published, error) && !published) return NO;
     return wq_remove_restore_journal(error);
 }
 
@@ -3453,7 +3477,8 @@ static NSDictionary<NSString *, NSArray<NSString *> *> *wq_compare_backup_with_l
         NSMutableDictionary<NSString *, NSString *> *recorded = [NSMutableDictionary new];
         BOOL exists = NO;
         if (progress) progress(part, 0, 0);
-        if (!WQAppsSupportTreeContentSignatureListing([backup stringByAppendingPathComponent:part], &exists, recorded, error) || !exists) {
+        if (!WQAppsSupportTreeContentSignatureListingCancellable([backup stringByAppendingPathComponent:part], &exists, recorded, cancelled, error) || !exists) {
+            if (cancelled && cancelled()) return nil;
             if (error && !*error) *error = WQLocalizedFormat(@"Cannot access %@", part);
             return nil;
         }
@@ -3468,6 +3493,7 @@ static NSDictionary<NSString *, NSArray<NSString *> *> *wq_compare_backup_with_l
                 if (progress) progress(part, done, total);
             });
             if (!diff) {
+                if (cancelled && cancelled()) return nil;
                 if (error) *error = WQLocalizedFormat(@"Cannot access %@", part);
                 return nil;
             }
@@ -3481,13 +3507,15 @@ static NSDictionary<NSString *, NSArray<NSString *> *> *wq_compare_backup_with_l
     if (manifest != nil && WQAppsSupportRestorePurgesMissingPart(manifest[@"Reason"])) {
         for (NSString *part in WQAppsSupportBackupParts(bundleID)) {
             if ([parts containsObject:part]) continue;
+            if (cancelled && cancelled()) return nil;
             NSString *live = wq_part_path(container, part);
             struct stat st;
             if (!wq_stat(live, &st)) continue;   // the app has none now either
-            NSDictionary<NSString *, NSArray<NSString *> *> *diff = WQAppsSupportCompareListingWithTree(@{}, live, nil, ^(NSUInteger done, NSUInteger total) {
+            NSDictionary<NSString *, NSArray<NSString *> *> *diff = WQAppsSupportCompareListingWithTree(@{}, live, cancelled, ^(NSUInteger done, NSUInteger total) {
                 if (progress) progress(part, done, total);
             });
             if (!diff) {
+                if (cancelled && cancelled()) return nil;
                 if (error) *error = WQLocalizedFormat(@"Cannot access %@", part);
                 return nil;
             }
@@ -3631,7 +3659,8 @@ NSString *wq_recover_interrupted_restore(void)
     }
     NSString *commitError = nil;
     NSString *removeError = nil;
-    if (!wq_mark_restore_journal_committed(&commitError)) {
+    BOOL commitPublished = NO;
+    if (!wq_mark_restore_journal_committed(&commitPublished, &commitError) && !commitPublished) {
         wq_log(@"restore recovery for %@: recovered, journal commit failed (%@)", bundleID, commitError);
         return [NSString stringWithFormat:WQLocalized(@"An interrupted restore of %@ was recovered, but its journal could not be committed (%@). It will be checked again at the next launch."),
                 bundleID, commitError ?: WQLocalized(@"unknown error")];
@@ -3733,6 +3762,7 @@ static void wq_restore_backup(WQAppItem *app, NSString *backup, NSDictionary<NSS
                          [@"WQAppsRestore-" stringByAppendingString:NSUUID.UUID.UUIDString]];
     NSError *stageError = nil;
     BOOL staged = [fm createDirectoryAtPath:staging withIntermediateDirectories:NO attributes:nil error:&stageError];
+    BOOL activePublished = NO;
     for (NSString *part in parts) {
         if (!staged) break;
         staged = wq_copy_part_and_verify([backup stringByAppendingPathComponent:part],
@@ -3741,12 +3771,18 @@ static void wq_restore_backup(WQAppItem *app, NSString *backup, NSDictionary<NSS
     if (!staged ||
         !wq_validate_backup_hashes_accepting(staging, parts, manifest, accepted, &error) ||
         !wq_validate_container(app.container, app.bundleID, app.containerDevice, app.containerInode, &error) ||
-        !wq_begin_restore_journal(app, backup, safety, &error)) {
+        !wq_begin_restore_journal(app, backup, safety, &activePublished, &error)) {
         [fm removeItemAtPath:staging error:nil];
+        // An Active journal in place (only its folder sync failed) must not
+        // point at a safety backup that is gone: it goes first, and while it
+        // can't, the backup stays for the next launch's recovery.
+        NSString *journalError = nil;
+        BOOL journalGone = !activePublished || wq_remove_restore_journal(&journalError);
+        if (!journalGone) wq_log(@"restore %@: the unused Active journal stays (%@)", app.bundleID, journalError);
         // Nothing was touched, so the copy just made is the same as the live
         // data: it is not left behind as a "Before restore" backup.
         NSString *unusedError = nil;
-        if (!wq_delete_backup(safety, &unusedError))
+        if (journalGone && !wq_delete_backup(safety, &unusedError))
             wq_log(@"restore %@: couldn't remove the unused before-restore backup %@ (%@)", app.bundleID,
                    safety.lastPathComponent, unusedError);
         *title = WQLocalized(@"Not restored");
@@ -3792,8 +3828,16 @@ static void wq_restore_backup(WQAppItem *app, NSString *backup, NSDictionary<NSS
     if (ok) {
         NSString *commitError = nil;
         NSString *removeError = nil;
-        if (wq_mark_restore_journal_committed(&commitError)) {
-            BOOL removed = wq_remove_restore_journal(&removeError);
+        BOOL commitPublished = NO;
+        BOOL committed = wq_mark_restore_journal_committed(&commitPublished, &commitError);
+        WQAppsSupportCommitOutcome outcome = WQAppsSupportCommitOutcomeFor(committed, commitPublished);
+        if (outcome != WQAppsSupportCommitRollBack) {
+            // Unsure on disk: the journal stays Committed for the next launch
+            // to clear, and with it the safety backup (below: removed == NO).
+            if (outcome == WQAppsSupportCommitKeepAll)
+                wq_log(@"restore %@: journal Committed but its folder sync failed (%@); journal and safety backup kept",
+                       app.bundleID, commitError);
+            BOOL removed = outcome == WQAppsSupportCommitDone && wq_remove_restore_journal(&removeError);
             if (!removed) wq_log(@"restore %@: journal cleanup pending (%@)", app.bundleID, removeError);
             wq_log(@"restore %@ from %@: OK", app.bundleID, backup.lastPathComponent);
             *title = WQLocalized(@"Restored");

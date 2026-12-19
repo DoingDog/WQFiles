@@ -593,9 +593,10 @@ static int wq_sqlite_cancel_query(void *context);
     WQScanCancellation *page = _pageCancel, *export = _exportCancel;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), dispatch_get_main_queue(), ^{
         typeof(self) strongSelf = weakSelf;
+        if (!strongSelf) return;   // the table was closed: no ivars to read
         // Still the same page or export: nil == nil is not "the same export".
         BOOL samePage = page && strongSelf->_pageCancel == page, sameExport = export && strongSelf->_exportCancel == export;
-        if (!strongSelf || (!samePage && !sameExport) ||
+        if ((!samePage && !sameExport) ||
             (!strongSelf->_loading && !strongSelf->_exporting)) return;
         strongSelf.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:WQLocalizedNullable(@"Stop")
             style:UIBarButtonItemStylePlain target:strongSelf action:@selector(stopWork)];

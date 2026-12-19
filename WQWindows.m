@@ -1,22 +1,69 @@
 //
 //  WQWindows.m
-//  WQ Files: the windows of the Home tab (#121), without UIKit
+//  WQ Files: windows of the four tabs (#121), without UIKit
 //
 
 #import "WQWindows.h"
 
 NSString *const WQWindowsDefaultsKey = @"WQWindows";
 const NSUInteger WQWindowLimit = 12;
+const NSUInteger WQWindowTabCount = 4;
 
-@implementation WQWindowRecord
+static NSArray<NSDictionary *> *wq_window_folders(id saved);
+static NSString *const kWQWindowTools[] = { nil, @"apps", @"clean", @"backups" };
+
+@implementation WQWindowRecord {
+    NSMutableArray<NSArray<NSDictionary *> *> *_stacks;
+}
 
 - (instancetype)initWithIdentifier:(NSString *)identifier folders:(NSArray<NSDictionary *> *)folders
 {
     if ((self = [super init])) {
         _identifier = [identifier copy];
-        _folders = [folders copy];
+        _stacks = [NSMutableArray new];
+        for (NSUInteger i = 0; i < WQWindowTabCount; i++) [_stacks addObject:@[]];
+        _stacks[0] = [folders copy] ?: @[];
     }
     return self;
+}
+
+- (NSArray<NSDictionary *> *)folders { return _stacks[0]; }
+- (void)setFolders:(NSArray<NSDictionary *> *)folders { [self setFolders:folders forTab:0]; }
+
+- (void)setTab:(NSUInteger)tab { _tab = tab < WQWindowTabCount ? tab : 0; }
+
+- (NSArray<NSDictionary *> *)foldersForTab:(NSUInteger)tab { return tab < WQWindowTabCount ? _stacks[tab] : @[]; }
+
+- (void)setFolders:(NSArray<NSDictionary *> *)folders forTab:(NSUInteger)tab
+{
+    if (tab < WQWindowTabCount) _stacks[tab] = [folders copy] ?: @[];
+}
+
+- (NSDictionary *)frontEntry
+{
+    NSDictionary *top = _stacks[_tab].lastObject;
+    if (top || !_tab) return top;
+    return @{ @"screen": kWQWindowTools[_tab] };
+}
+
+- (NSDictionary *)savedEntry
+{
+    NSMutableArray *tabs = [NSMutableArray new];
+    for (NSUInteger i = 1; i < WQWindowTabCount; i++) [tabs addObject:_stacks[i]];
+    return @{ @"id": _identifier, @"folders": _stacks[0], @"tab": @(_tab), @"tabs": tabs };
+}
+
+- (void)loadSaved:(NSDictionary *)entry
+{
+    NSArray *tabs = [entry[@"tabs"] isKindOfClass:NSArray.class] ? entry[@"tabs"] : @[];
+    for (NSUInteger i = 1; i < WQWindowTabCount && i - 1 < tabs.count; i++) _stacks[i] = wq_window_folders(tabs[i - 1]);
+    self.tab = [entry[@"tab"] isKindOfClass:NSNumber.class] ? [entry[@"tab"] unsignedIntegerValue] : 0;
+}
+
+- (void)copyFrom:(WQWindowRecord *)source
+{
+    for (NSUInteger i = 0; i < WQWindowTabCount; i++) _stacks[i] = [source foldersForTab:i];
+    _tab = source.tab;
 }
 
 @end
@@ -73,7 +120,9 @@ static NSArray<NSDictionary *> *wq_window_folders(id saved)
             NSString *identifier = [entry[@"id"] isKindOfClass:NSString.class] && [entry[@"id"] length] && ![seen containsObject:entry[@"id"]]
                 ? entry[@"id"] : NSUUID.UUID.UUIDString;
             [seen addObject:identifier];
-            [_windows addObject:[[WQWindowRecord alloc] initWithIdentifier:identifier folders:wq_window_folders(entry[@"folders"])]];
+            WQWindowRecord *window = [[WQWindowRecord alloc] initWithIdentifier:identifier folders:wq_window_folders(entry[@"folders"])];
+            [window loadSaved:entry];
+            [_windows addObject:window];
         }
         if (!_windows.count) [_windows addObject:[[WQWindowRecord alloc] initWithIdentifier:NSUUID.UUID.UUIDString folders:@[]]];
         NSInteger current = [form[@"current"] isKindOfClass:NSNumber.class] ? [form[@"current"] integerValue] : 0;
@@ -91,7 +140,7 @@ static NSArray<NSDictionary *> *wq_window_folders(id saved)
 - (NSDictionary *)savedForm
 {
     NSMutableArray *list = [NSMutableArray new];
-    for (WQWindowRecord *window in _windows) [list addObject:@{ @"id": window.identifier, @"folders": window.folders ?: @[] }];
+    for (WQWindowRecord *window in _windows) [list addObject:[window savedEntry]];
     return @{ @"windows": list, @"current": @(_current) };
 }
 
@@ -107,6 +156,13 @@ static NSArray<NSDictionary *> *wq_window_folders(id saved)
     WQWindowRecord *window = [[WQWindowRecord alloc] initWithIdentifier:NSUUID.UUID.UUIDString folders:wq_window_folders(folders)];
     [_windows insertObject:window atIndex:_current + 1];
     [self selectWindow:window];
+    return window;
+}
+
+- (WQWindowRecord *)addWindowCopying:(WQWindowRecord *)source
+{
+    WQWindowRecord *window = [self addWindowWithFolders:source.folders];
+    [window copyFrom:source];
     return window;
 }
 

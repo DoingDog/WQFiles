@@ -179,11 +179,13 @@ static inline BOOL WQAppsSupportIsUnsupportedSpecial(mode_t mode)
 
 // Every item below `path`, relative to it, in one fixed order: the tree
 // signatures hash items in this order, so it must not depend on the disk's.
-static inline NSArray<NSString *> *WQAppsSupportSortedRelativePaths(NSString *path)
+// With `cancelled`: nil once it says so (checked every few hundred items).
+static inline NSArray<NSString *> *WQAppsSupportSortedRelativePathsCancellable(NSString *path, BOOL (^cancelled)(void))
 {
     NSMutableArray<NSString *> *relativePaths = [NSMutableArray new];
     @autoreleasepool {
         for (NSString *relative in [NSFileManager.defaultManager enumeratorAtPath:path]) {
+            if (cancelled && (relativePaths.count % 256) == 0 && cancelled()) return nil;
             // A container's own metadata file is iOS's: never copied, so never
             // compared (it can't exist in a backup, so no hash changes).
             if ([relative isEqualToString:kWQContainerMetadataName]) continue;
@@ -192,6 +194,11 @@ static inline NSArray<NSString *> *WQAppsSupportSortedRelativePaths(NSString *pa
     }
     [relativePaths sortUsingSelector:@selector(compare:)];
     return relativePaths;
+}
+
+static inline NSArray<NSString *> *WQAppsSupportSortedRelativePaths(NSString *path)
+{
+    return WQAppsSupportSortedRelativePathsCancellable(path, nil);
 }
 
 // Deterministic SHA-256 over length-prefixed tree metadata. `includeIdentity`
@@ -419,9 +426,11 @@ static inline NSString *WQAppsSupportListingEntry(mode_t mode, off_t size, const
 // fails with an error rather than producing a torn digest. With `listing`,
 // each item's relative path is also recorded with its own digest (see
 // WQAppsSupportListingEntry), so a changed part can say which files differ.
-static inline NSString *WQAppsSupportTreeContentSignatureListing(NSString *path, BOOL *exists,
-                                                                 NSMutableDictionary<NSString *, NSString *> *listing,
-                                                                 NSString **errorOut)
+// With `cancelled`: nil, and *errorOut nil, once it says so (between items
+// and every 4 MB read).
+static inline NSString *WQAppsSupportTreeContentSignatureListingCancellable(NSString *path, BOOL *exists,
+                                                                            NSMutableDictionary<NSString *, NSString *> *listing,
+                                                                            BOOL (^cancelled)(void), NSString **errorOut)
 {
     struct stat rootStat;
     if (lstat(path.fileSystemRepresentation, &rootStat) != 0) {
@@ -443,7 +452,8 @@ static inline NSString *WQAppsSupportTreeContentSignatureListing(NSString *path,
     }
     if (exists) *exists = YES;
 
-    NSArray<NSString *> *relativePaths = WQAppsSupportSortedRelativePaths(path);
+    NSArray<NSString *> *relativePaths = WQAppsSupportSortedRelativePathsCancellable(path, cancelled);
+    if (!relativePaths) return nil;
 
     CC_SHA256_CTX ctx;
     CC_SHA256_Init(&ctx);
@@ -454,7 +464,9 @@ static inline NSString *WQAppsSupportTreeContentSignatureListing(NSString *path,
     // one block. The error leaves the pool in a strong local.
     NSString *failure = nil;
     int failureErrno = 0;
+    BOOL stopped = NO;
     for (NSString *relative in relativePaths) {
+        if (cancelled && cancelled()) { stopped = YES; break; }
         @autoreleasepool {
             NSString *itemPath = [path stringByAppendingPathComponent:relative];
             struct stat itemStat;
@@ -483,8 +495,9 @@ static inline NSString *WQAppsSupportTreeContentSignatureListing(NSString *path,
                 struct stat after;
                 BOOL ok = fstat(fd, &after) == 0 && S_ISREG(after.st_mode) &&
                     after.st_dev == itemStat.st_dev && after.st_ino == itemStat.st_ino;
-                for (;;) {
+                for (NSUInteger reads = 1;; reads++) {
                     if (!ok) break;
+                    if (cancelled && (reads % 64) == 0 && cancelled()) { stopped = YES; break; }
                     ssize_t n = read(fd, buffer, sizeof(buffer));
                     if (n < 0) {
                         if (errno == EINTR) continue;
@@ -493,6 +506,10 @@ static inline NSString *WQAppsSupportTreeContentSignatureListing(NSString *path,
                     }
                     if (n == 0) break;
                     WQAppsSupportHashBoth(&ctx, item, buffer, (CC_LONG)n);
+                }
+                if (stopped) {
+                    close(fd);
+                    break;
                 }
                 struct stat finalStat;
                 if (ok && (fstat(fd, &finalStat) != 0 ||
@@ -523,8 +540,9 @@ static inline NSString *WQAppsSupportTreeContentSignatureListing(NSString *path,
                 listing[relative] = WQAppsSupportListingEntry(itemStat.st_mode, itemStat.st_size, itemDigest);
             }
         }
-        if (failure) break;
+        if (failure || stopped) break;
     }
+    if (stopped) return nil;
     if (failure) {
         if (errorOut) *errorOut = failure;
         if (failureErrno) errno = failureErrno;
@@ -535,6 +553,13 @@ static inline NSString *WQAppsSupportTreeContentSignatureListing(NSString *path,
     NSMutableString *hex = [NSMutableString stringWithCapacity:CC_SHA256_DIGEST_LENGTH * 2];
     for (NSUInteger i = 0; i < CC_SHA256_DIGEST_LENGTH; i++) [hex appendFormat:@"%02x", digest[i]];
     return hex;
+}
+
+static inline NSString *WQAppsSupportTreeContentSignatureListing(NSString *path, BOOL *exists,
+                                                                 NSMutableDictionary<NSString *, NSString *> *listing,
+                                                                 NSString **errorOut)
+{
+    return WQAppsSupportTreeContentSignatureListingCancellable(path, exists, listing, nil, errorOut);
 }
 
 static inline NSString *WQAppsSupportTreeContentSignature(NSString *path, BOOL *exists, NSString **errorOut)
@@ -600,7 +625,8 @@ static inline NSString *WQAppsSupportListingDiffSummary(NSDictionary<NSString *,
 // WQAppsSupportTreeContentSignatureListing records it. nil when the item
 // can't be read or changed while it was read: unlike the backup's own
 // listing, this one is taken from live data, where that is expected.
-static inline NSString *WQAppsSupportItemListingEntry(NSString *root, NSString *relative, const struct stat *itemStat)
+static inline NSString *WQAppsSupportItemListingEntryCancellable(NSString *root, NSString *relative, const struct stat *itemStat,
+                                                                 BOOL (^cancelled)(void))
 {
     NSString *itemPath = [root stringByAppendingPathComponent:relative];
     const char *name = relative.UTF8String;
@@ -620,7 +646,8 @@ static inline NSString *WQAppsSupportItemListingEntry(NSString *root, NSString *
         BOOL ok = fstat(fd, &after) == 0 && S_ISREG(after.st_mode) &&
             after.st_dev == itemStat->st_dev && after.st_ino == itemStat->st_ino;
         uint8_t buffer[65536];
-        while (ok) {
+        for (NSUInteger reads = 1; ok; reads++) {
+            if (cancelled && (reads % 64) == 0 && cancelled()) { ok = NO; break; }
             ssize_t n = read(fd, buffer, sizeof(buffer));
             if (n < 0) {
                 if (errno == EINTR) continue;
@@ -647,6 +674,11 @@ static inline NSString *WQAppsSupportItemListingEntry(NSString *root, NSString *
     return WQAppsSupportListingEntry(itemStat->st_mode, itemStat->st_size, digest);
 }
 
+static inline NSString *WQAppsSupportItemListingEntry(NSString *root, NSString *relative, const struct stat *itemStat)
+{
+    return WQAppsSupportItemListingEntryCancellable(root, relative, itemStat, nil);
+}
+
 // Compares the live tree at `live` with the listing a backup recorded for
 // that part. Returns sorted relative paths, seen from now:
 //   "changed": in both, but the file, link or kind of item differs
@@ -662,7 +694,8 @@ static inline NSDictionary<NSString *, NSArray<NSString *> *> *WQAppsSupportComp
 {
     struct stat rootStat;
     if (lstat(live.fileSystemRepresentation, &rootStat) != 0 || !S_ISDIR(rootStat.st_mode)) return nil;
-    NSArray<NSString *> *relativePaths = WQAppsSupportSortedRelativePaths(live);
+    NSArray<NSString *> *relativePaths = WQAppsSupportSortedRelativePathsCancellable(live, cancelled);
+    if (!relativePaths) return nil;
     NSMutableArray<NSString *> *changed = [NSMutableArray new], *added = [NSMutableArray new],
         *deleted = [NSMutableArray new], *unreadable = [NSMutableArray new];
     NSMutableSet<NSString *> *seen = [NSMutableSet setWithCapacity:relativePaths.count];
@@ -687,7 +720,8 @@ static inline NSDictionary<NSString *, NSArray<NSString *> *> *WQAppsSupportComp
             char kind = S_ISREG(st.st_mode) ? 'f' : 'l';
             NSString *shape = [NSString stringWithFormat:@"%c %lld ", kind, (long long)st.st_size];
             if (![old hasPrefix:shape]) { [changed addObject:relative]; continue; }
-            NSString *now = WQAppsSupportItemListingEntry(live, relative, &st);
+            NSString *now = WQAppsSupportItemListingEntryCancellable(live, relative, &st, cancelled);
+            if (cancelled && cancelled()) return nil;   // not unreadable: stopped while reading it
             if (!now) [unreadable addObject:relative];
             else if (![now isEqualToString:old]) [changed addObject:relative];
         }
@@ -776,6 +810,27 @@ static inline WQAppsSupportJournalFate WQAppsSupportJournalFateFor(BOOL fieldsVa
     if (containerGone) return WQAppsSupportJournalCloseNoContainer;
     if (safetyMissing) return WQAppsSupportJournalCloseNoSafety;
     return WQAppsSupportJournalRecover;
+}
+
+// After every part was restored, marking the journal Committed failed.
+// Not written at all: the journal still says Active, so the only safe end
+// is a rollback (the next launch would roll back anyway). Written but its
+// folder not synced (review of build 142, D2): readers see Committed, which
+// matches the restored data, so nothing is rolled back; a rollback that
+// were interrupted would leave Committed over half-old data, which no
+// launch repairs. The journal and the safety backup stay: should a power
+// loss bring back Active, the next launch rolls back to the safety backup,
+// which is consistent too.
+typedef NS_ENUM(NSInteger, WQAppsSupportCommitOutcome) {
+    WQAppsSupportCommitDone = 0,      // committed: clean up as usual
+    WQAppsSupportCommitKeepAll,       // committed, durability unsure: keep journal and safety backup
+    WQAppsSupportCommitRollBack,      // not committed: roll back now
+};
+
+static inline WQAppsSupportCommitOutcome WQAppsSupportCommitOutcomeFor(BOOL committed, BOOL published)
+{
+    if (committed) return WQAppsSupportCommitDone;
+    return published ? WQAppsSupportCommitKeepAll : WQAppsSupportCommitRollBack;
 }
 
 // Whether restoring a backup empties a part the backup doesn't hold. WQ Files'

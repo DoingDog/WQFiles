@@ -96,6 +96,8 @@ BOOL wq_write_from_file_if_unchanged(NSString *path, NSString *source,
                                      NSString *_Nullable *_Nullable errorText);
 // As wq_write_from_file_if_unchanged (expected may be nil), also giving the
 // backup unit and the backed-up file itself, to write it back on a rollback.
+// A unit passed in (*backupUnit set) is joined rather than a new one made:
+// the files of one SQLite set go into one unit.
 BOOL wq_write_from_file_keeping(NSString *path, NSString *source, NSDictionary *_Nullable expected,
                                 NSString *_Nullable *_Nullable backupUnit, NSString *_Nullable *_Nullable backupFile,
                                 NSString *_Nullable *_Nullable errorText);
@@ -219,6 +221,11 @@ NSString *_Nullable wq_free_family_name_in(NSString *dir, NSString *name, NSMuta
 // version and the caller must treat the write as not done. Because the
 // full sync flushes the drive, everything fsynced before is on disk too.
 BOOL wq_write_data_durably(NSData *data, NSString *path, NSString *_Nullable *_Nullable errorText);
+// As wq_write_data_durably; *published says whether the new contents are in
+// place even when NO is returned (the folder sync after the rename failed:
+// readers see them now, a power loss may take them back).
+BOOL wq_write_data_durably_published(NSData *data, NSString *path, BOOL *_Nullable published,
+                                     NSString *_Nullable *_Nullable errorText);
 // Fully syncs a folder's entries (after a rename into it). On failure
 // *outError (may be NULL) is the open's or the sync's own errno.
 BOOL wq_sync_folder(NSString *path, int *_Nullable outError);

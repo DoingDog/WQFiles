@@ -1453,3 +1453,4 @@
 "Windows with unsaved changes stay open." = "Kaydedilmemiş değişiklikleri olan pencereler açık kalır.";
 "Restore Windows" = "Pencereleri Geri Yükle";
 "Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "Pencereleri Geri Yükle: WQ Files yeniden başladığında tüm açık pencereler geri gelir. Kapalıyken yalnızca öndeki pencere geri gelir, o da yalnızca Son Klasörü Yeniden Aç açıksa.";
+"Not imported: %@ is left here from an earlier SQLite database named %@, and SQLite would read it as part of the imported file. Import the file under another name." = "İçe aktarılmadı: %@, %@ adlı önceki bir SQLite veritabanından burada kalmış ve SQLite onu içe aktarılan dosyanın parçası olarak okurdu. Dosyayı başka bir adla içe aktarın.";

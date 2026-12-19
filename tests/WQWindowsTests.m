@@ -109,6 +109,38 @@ static void TestToolScreens(void)
     WQCheck(kept.count == 2 && [kept[0][@"screen"] isEqualToString:@"apps"]);
 }
 
+static void TestTabsPerWindow(void)
+{
+    WQWindowList *list = [[WQWindowList alloc] initWithSaved:nil];
+    WQWindowRecord *window = list.currentWindow;
+    WQCheck(window.tab == 0 && window.frontEntry == nil && [window foldersForTab:2].count == 0);
+    window.tab = 2;
+    WQCheck([window.frontEntry isEqual:(@{ @"screen": @"clean" })]);   // the tool's start screen
+    [window setFolders:@[folder(@"/c/WhatsApp")] forTab:2];
+    window.folders = @[folder(@"/home")];
+    WQCheck([window.frontEntry[@"path"] isEqualToString:@"/c/WhatsApp"]);
+    window.tab = 9;
+    WQCheck(window.tab == 0);
+    window.tab = 2;
+    // Saved and read back, every tab and the selected one.
+    WQWindowList *again = [[WQWindowList alloc] initWithSaved:list.savedForm];
+    WQWindowRecord *back = again.currentWindow;
+    WQCheck(back.tab == 2 && [[back foldersForTab:2] isEqualToArray:(@[folder(@"/c/WhatsApp")])]
+            && [back.folders isEqualToArray:(@[folder(@"/home")])] && [back foldersForTab:1].count == 0);
+    // A copy is its own: changing it leaves the source as it was.
+    WQWindowRecord *copy = [again addWindowCopying:back];
+    WQCheck(copy != back && copy.tab == 2 && [[copy foldersForTab:2] isEqualToArray:[back foldersForTab:2]]);
+    [copy setFolders:@[] forTab:2];
+    copy.tab = 1;
+    WQCheck(back.tab == 2 && [back foldersForTab:2].count == 1 && [copy.frontEntry isEqual:(@{ @"screen": @"apps" })]);
+    // Saved before tabs existed: Home only, Home selected.
+    WQWindowList *old = [[WQWindowList alloc] initWithSaved:@{ @"windows": @[@{ @"id": @"A", @"folders": @[folder(@"/a")] }], @"current": @0 }];
+    WQCheck(old.currentWindow.tab == 0 && old.currentWindow.folders.count == 1 && [old.currentWindow foldersForTab:3].count == 0);
+    // Bad tab values and entries.
+    WQWindowList *bad = [[WQWindowList alloc] initWithSaved:@{ @"windows": @[@{ @"id": @"B", @"tab": @"x", @"tabs": @[@5, @[@{ @"path": @"rel" }, folder(@"/ok")]] }] }];
+    WQCheck(bad.currentWindow.tab == 0 && [bad.currentWindow foldersForTab:1].count == 0 && [bad.currentWindow foldersForTab:2].count == 1);
+}
+
 int main(void)
 {
     @autoreleasepool {
@@ -120,6 +152,7 @@ int main(void)
         TestClosing();
         TestMissingFoldersCutTheStack();
         TestToolScreens();
+        TestTabsPerWindow();
         if (failures) { fprintf(stderr, "WQWindowsTests: %d failure(s)\n", failures); return 1; }
         printf("WQWindowsTests: passed\n");
     }

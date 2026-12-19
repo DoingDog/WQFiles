@@ -304,7 +304,8 @@ require(exists, "errno == ENOENT || errno == ENOTDIR", "a window's folders are c
 manager = main.split("@implementation WQWindowManager", 1)[1].split("\n@end", 1)[0]
 forbid(manager, "dispatch_async(wq_io(), ^{\n        NSArray<NSDictionary *> *kept = WQWindowFoldersExisting", "window switch waits behind the file queue")
 require(manager, "generation != strongSelf->_switchGeneration", "a window built for an older tap is not shown")
-require(manager, "if (!folderShown) return;", "Log or Settings during the check keeps the folders to reopen")
+require(manager, "NSArray<NSDictionary *> *folders = wq_window_shown(nav);\n    if (_restorePending && window == _list.currentWindow) {\n        // Log, Settings or another list opened during the access check is\n        // not a folder: the saved screens still come back, or stay saved.\n        if (!folders.count) return;", "Log or Settings during the check keeps the folders to reopen")
+require(main, "- (void)setSelectedIndex:(NSUInteger)selectedIndex\n{\n    [super setSelectedIndex:selectedIndex];\n    [_windows tabSelected];", "a tab selected in code stays with its window")
 require(manager, "format.scale = MIN(1.0, 400.0 / MAX(view.bounds.size.width, 1.0));", "window pictures are card sized")
 # hotd0g
 lost = hotdog.split("resolveBookmarkData failed (%@); dropping the connection", 1)[1].split("return NO;", 1)[0]
@@ -386,3 +387,30 @@ require(apps, "BOOL hasBackup = wq_has_usable_backup(app.backups);", "an invalid
 require((ROOT / "WQLaunchServices.m").read_text(), '@"com.apple.Home": @"Home (Apple’s app)"', "Apple's Home app has its own name, apart from the Home tab")
 
 print("December 19 third-pass checks, fourth batch: PASS")
+
+# Review of build 142
+viewer = (ROOT / "WQSQLiteViewer.m").read_text()
+stop_timer = viewer.split("- (void)showStopAfterDelay", 1)[1].split("\n}\n", 1)[0]
+if stop_timer.index("if (!strongSelf) return;") > stop_timer.index("strongSelf->"):
+    raise AssertionError("the Stop timer reads the table's ivars before checking it is still there")
+require(main, "NSDictionary *legacy = !saved && reopen ? WQWindowFolderEntry([defaults dictionaryForKey:kWQLastFolderPref]) : nil;",
+        "the first launch with windows keeps the last folder")
+require(cache, "wq_cache_custom_target_set_auto_select(item.bundleID ?: @\"\", item.customRelative ?: @\"\", on);\n    if (item.customAutoSelect != on) {",
+        "Select Automatically off is seen by the change notice before the row changes")
+require(apps, "if (stop.isCancelled) return;   // stopped by hand", "a finished compare after Stop is not shown")
+require(apps, "WQAppsSupportCompareListingWithTree(@{}, live, cancelled,", "Stop reaches a live part the backup doesn't hold")
+require(apps, "BOOL empty = valid && !parts.count;", "an empty backup does not count as a backup")
+require(main, "return wq_apps_backed_up_ids();", "the folder browser's Backed Up uses the Apps rule")
+# SQLite sets (review of build 142, D1/D3/D4)
+set_delete = access.split("BOOL wq_delete_set_expecting(", 1)[1].split("\n}\n", 1)[0]
+if set_delete.find("wq_mutation_backup_into(member") < 0 or set_delete.find("wq_unlinkat_granted(") < set_delete.find("wq_mutation_backup_into(member"):
+    raise AssertionError("a SQLite set is backed up whole before any of it is removed")
+forbid(set_delete, "wq_delete_regular(path, &st, stamp", "the database is not removed before its companions are backed up")
+require(main, "NSString *backupFile = nil, *unit = setUnits[set];", "Replace All keeps a set's replaced files in one unit")
+require(sqlite_save, "wq_sqlite_restore_sidecars_into(original, backup, mainUnit, sideUnits, error)", "a set restore keeps what it replaced in one unit")
+require(main, "BOOL leftover = !exists && wq_sqlite_import_refusal(dest, incoming) != nil;", "a single import beside a left-over -wal gets a free name")
+# App Restore journal (review of build 142, D2)
+require(apps, "WQAppsSupportCommitOutcome outcome = WQAppsSupportCommitOutcomeFor(committed, commitPublished);\n        if (outcome != WQAppsSupportCommitRollBack) {",
+        "a journal already Committed in place is never followed by a rollback")
+require(apps, "BOOL journalGone = !activePublished || wq_remove_restore_journal(&journalError);",
+        "an Active journal left in place keeps its safety backup")

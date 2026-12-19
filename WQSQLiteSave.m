@@ -254,7 +254,10 @@ BOOL wq_sqlite_restore_sidecars_possible(NSString *original, NSString *backup, N
     return YES;
 }
 
-BOOL wq_sqlite_restore_sidecars(NSString *original, NSString *backup, NSMutableArray<NSString *> *units, NSString **error)
+// `group`: the unit the database's own previous version went into, joined
+// by the companions' (nil: they share a new one). One unit restores the set.
+static BOOL wq_sqlite_restore_sidecars_into(NSString *original, NSString *backup, NSString *group,
+                                            NSMutableArray<NSString *> *units, NSString **error)
 {
     if (!wq_sqlite_backup_is_set(backup)) return YES;
     NSString *dir = nil, *empty = nil;
@@ -305,12 +308,13 @@ BOOL wq_sqlite_restore_sidecars(NSString *original, NSString *backup, NSMutableA
             }
             source = empty;
         }
-        NSString *unit = nil, *writeError = nil;
+        NSString *unit = group, *writeError = nil;
         if (!wq_write_from_file_with_backup(live, source, &unit, &writeError)) {
             ok = wq_sqlite_fail(error, WQLocalizedFormat(@"%@ could not be reset: %@", live.lastPathComponent, writeError ?: @"?"));
             break;
         }
-        if (unit) [units addObject:unit];
+        if (unit && !group) group = unit;
+        if (unit && ![units containsObject:unit]) [units addObject:unit];
         wq_log(@"restore %@: %@ %@ (newer data kept in %@)", original.lastPathComponent, suffix,
                source == empty ? @"emptied" : @"restored from the backup", unit.lastPathComponent ?: @"?");
     }
@@ -321,6 +325,11 @@ BOOL wq_sqlite_restore_sidecars(NSString *original, NSString *backup, NSMutableA
         if (unlink(created.fileSystemRepresentation) != 0)
             wq_log(@"restore %@: %@ could not be removed again (%s)", original.lastPathComponent, created.lastPathComponent, strerror(errno));
     return ok;
+}
+
+BOOL wq_sqlite_restore_sidecars(NSString *original, NSString *backup, NSMutableArray<NSString *> *units, NSString **error)
+{
+    return wq_sqlite_restore_sidecars_into(original, backup, nil, units, error);
 }
 
 // The backed-up copy of `path` inside a backup unit (Backups/<stamp>/<path>).
@@ -345,8 +354,8 @@ BOOL wq_restore_file_set(NSString *original, NSString *backup, BOOL mayReplace, 
     }
     NSDictionary *published = existed ? wq_file_version(original) : wq_item_identity(original);
     NSMutableArray<NSString *> *sideUnits = [NSMutableArray new];
-    if (wq_sqlite_restore_sidecars(original, backup, sideUnits, error)) {
-        [units addObjectsFromArray:sideUnits];
+    if (wq_sqlite_restore_sidecars_into(original, backup, mainUnit, sideUnits, error)) {
+        for (NSString *unit in sideUnits) if (![units containsObject:unit]) [units addObject:unit];
         return YES;
     }
     // A failure after the first write: everything goes back as it was, so a

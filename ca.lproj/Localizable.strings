@@ -1453,3 +1453,4 @@
 "Windows with unsaved changes stay open." = "Les finestres amb canvis sense desar es queden obertes.";
 "Restore Windows" = "Restaura les finestres";
 "Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "Restaura les finestres: totes les finestres obertes tornen quan WQ Files s'obre de nou. Si està desactivat, només torna la finestra del davant, i només amb «Torna a obrir l'última carpeta».";
+"Not imported: %@ is left here from an earlier SQLite database named %@, and SQLite would read it as part of the imported file. Import the file under another name." = "No importat: %@ ha quedat aquí d’una base de dades SQLite anterior anomenada %@, i SQLite el llegiria com a part del fitxer importat. Importa el fitxer amb un altre nom.";

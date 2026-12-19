@@ -4001,18 +4001,11 @@ static NSString *const kWQSearchSubfoldersPref = @"WQSearchSubfolders";
     [self.tableView reloadData];
 }
 
-// Apps that have a backup in App Backups (the Backed Up filter). Reads
-// folders: call it off the main thread.
+// Apps that have a backup Restore accepts (the Backed Up filter): the same
+// rule as in Apps. Reads folders: call it off the main thread.
 static NSSet<NSString *> *wq_backed_up_bundle_ids(void)
 {
-    NSMutableSet *ids = [NSMutableSet new];
-    NSString *root = wq_app_backup_root();
-    for (NSString *bid in [NSFileManager.defaultManager contentsOfDirectoryAtPath:root error:nil]) {
-        if ([bid hasPrefix:@"."]) continue;
-        NSArray *units = [NSFileManager.defaultManager contentsOfDirectoryAtPath:[root stringByAppendingPathComponent:bid] error:nil];
-        for (NSString *u in units) if (![u hasPrefix:@"."]) { [ids addObject:bid]; break; }
-    }
-    return ids;
+    return wq_apps_backed_up_ids();
 }
 
 - (void)readBackedUpIDs
@@ -5771,10 +5764,14 @@ static NSSet<NSString *> *wq_backed_up_bundle_ids(void)
         NSMutableSet<NSString *> *incoming = [NSMutableSet new];
         for (NSString *source in sources) [incoming addObject:source.lastPathComponent.lowercaseString];
         // Writes over a file, keeping what the rollback needs.
+        // The replaced files of one set share a backup unit, so restoring it
+        // brings back the database with its -wal (review of build 142, D4).
+        NSMutableDictionary<NSString *, NSString *> *setUnits = [NSMutableDictionary new];
         BOOL (^replace)(NSString *, NSString *, NSDictionary *, NSString *, NSString **) =
             ^BOOL(NSString *path, NSString *source, NSDictionary *expected, NSString *set, NSString **e) {
-                NSString *backupFile = nil;
-                if (!wq_write_from_file_keeping(path, source, expected, NULL, &backupFile, e)) return NO;
+                NSString *backupFile = nil, *unit = setUnits[set];
+                if (!wq_write_from_file_keeping(path, source, expected, &unit, &backupFile, e)) return NO;
+                if (unit) setUnits[set] = unit;
                 NSDictionary *now = wq_file_version(path);
                 if (backupFile && now) {
                     if (!created[set]) created[set] = [NSMutableArray new];
@@ -5914,8 +5911,15 @@ static NSSet<NSString *> *wq_backed_up_bundle_ids(void)
         // The version the user is asked about: a file that changes after the
         // question is refused rather than overwritten (as for several files).
         NSDictionary *confirmed = exists ? wq_file_version(dest) : nil;
+        NSSet<NSString *> *incoming = [NSSet setWithObject:source.lastPathComponent.lowercaseString];
+        // Left-over -wal or -journal of an earlier database by this name:
+        // the file goes in under a free name, as Keep Both does.
+        BOOL leftover = !exists && wq_sqlite_import_refusal(dest, incoming) != nil;
         dispatch_async(dispatch_get_main_queue(), ^{
-            NSSet<NSString *> *incoming = [NSSet setWithObject:source.lastPathComponent.lowercaseString];
+            if (leftover) {
+                [self importFiles:@[source] into:dest.stringByDeletingLastPathComponent replacing:nil];
+                return;
+            }
             if (!exists) {
                 [self runIO:^BOOL(NSString **error) {
                     NSString *refusal = wq_sqlite_import_refusal(dest, incoming);
@@ -6210,7 +6214,6 @@ static void wq_trace_navigation_bar(UINavigationController *nav, NSString *when)
 // Windows (#121), defined with the tab controller.
 static void wq_windows_stack_changed(UINavigationController *nav);
 static UIBarButtonItem *wq_windows_bar_item(void);
-static BOOL wq_windows_is_window(UINavigationController *nav);
 static BOOL wq_windows_reopen(UIViewController *startScreen);
 
 @implementation WQNavigationController
@@ -9654,10 +9657,8 @@ static void wq_present_go_to_path(UIViewController *host, void (^openFolder)(NSS
 
 - (void)openTab:(NSInteger)index
 {
-    // In a window (#121) a tool opens in it, so what is opened there stays
-    // with that window; the tabs are shared by all windows. The scans are
-    // shared by name, so the tab's screen and this one show the same scan.
-    if (self.tabBarController && !wq_windows_is_window(self.navigationController)) {
+    // Each window has its own tabs (#121): the tool's tab of this window.
+    if (self.tabBarController) {
         self.tabBarController.selectedIndex = index;
         return;
     }
@@ -10556,6 +10557,17 @@ static UITabBarItem *wq_home_tab_item(void)
     return [[UITabBarItem alloc] initWithTitle:WQLocalizedNullable(@"Home") image:[UIImage systemImageNamed:@"house.fill"] tag:0];
 }
 
+// Each window has all four tabs (#121).
+static UITabBarItem *wq_window_tab_item(NSUInteger tab)
+{
+    switch (tab) {
+        case 1: return [[UITabBarItem alloc] initWithTitle:WQLocalizedNullable(@"Apps") image:[UIImage systemImageNamed:@"square.grid.3x3.fill"] tag:1];
+        case 2: return [[UITabBarItem alloc] initWithTitle:WQLocalizedNullable(@"Clean") image:[UIImage systemImageNamed:@"sparkles"] tag:2];
+        case 3: return [[UITabBarItem alloc] initWithTitle:WQLocalizedNullable(@"Backups") image:[UIImage systemImageNamed:@"clock.arrow.circlepath"] tag:3];
+        default: return wq_home_tab_item();
+    }
+}
+
 static BOOL wq_window_folder_exists(NSString *path)
 {
     struct stat st;
@@ -10584,6 +10596,34 @@ static NSDictionary *wq_window_entry(UIViewController *vc)
     return nil;   // Log, Settings lists, search and the like are not kept
 }
 
+static UIViewController *wq_window_tab_root(NSUInteger tab)
+{
+    switch (tab) {
+        case 1: return [WQAppsViewController new];
+        case 2: return [WQCacheCleanerViewController new];
+        case 3: return [WQPrismVaultViewController new];
+        default: return [WQPrismHomeViewController new];
+    }
+}
+
+// The screens a tab shows above its start screen, as saved.
+static NSArray<NSDictionary *> *wq_window_shown(UINavigationController *nav)
+{
+    NSMutableArray<NSDictionary *> *folders = [NSMutableArray new];
+    NSArray<UIViewController *> *stack = nav.viewControllers;
+    for (NSUInteger i = 1; i < stack.count; i++) {
+        NSDictionary *entry = wq_window_entry(stack[i]);
+        if (entry) [folders addObject:entry];
+    }
+    return folders;
+}
+
+static BOOL wq_window_navs_unsaved(NSArray<WQNavigationController *> *navs)
+{
+    for (WQNavigationController *nav in navs) if ([nav wq_editorToAskBeforeHomeSkipping:nil]) return YES;
+    return NO;
+}
+
 static UIViewController *wq_window_screen(NSDictionary *entry)
 {
     NSString *screen = entry[@"screen"];
@@ -10609,12 +10649,15 @@ static NSString *wq_window_entry_title(NSDictionary *entry)
 @property (nonatomic, weak, readonly) UITabBarController *tabs;
 @property (nonatomic, readonly) WQWindowList *list;
 - (instancetype)initWithTabs:(UITabBarController *)tabs;
-- (WQNavigationController *)firstNavigationController;
-- (BOOL)isWindow:(UINavigationController *)nav;
+// The four tabs of the window in front, and the tab to select.
+- (NSArray<WQNavigationController *> *)firstNavigationControllers;
+- (NSUInteger)firstTab;
+- (void)tabSelected;
 - (void)stackChanged:(UINavigationController *)nav;
 - (BOOL)reopenFrom:(UIViewController *)startScreen;
 - (void)switchToWindow:(WQWindowRecord *)window;
 - (void)openWindowWithFolders:(NSArray<NSDictionary *> *)folders from:(UIViewController *)host;
+- (void)openCopyOfCurrentFrom:(UIViewController *)host;
 - (void)closeWindow:(WQWindowRecord *)window host:(UIViewController *)host done:(void (^)(void))done;
 - (NSUInteger)closeOtherWindows;
 - (BOOL)anyUnsavedEditor;
@@ -10779,9 +10822,9 @@ static BOOL gWQWindowsTestingLaunch;   // the simulator fixture: a launch withou
         wq_alert(self, @"Too Many Windows", WQVerbatim(WQLocalizedFormat(@"You can have up to %lu windows. Close one to open another.", (unsigned long)WQWindowLimit)));
         return;
     }
-    // A copy of the window in front, as Duplicate does in Safari: its folders.
-    NSArray<NSDictionary *> *folders = manager.list.currentWindow.folders ?: @[];
-    [self dismissViewControllerAnimated:YES completion:^{ [manager openWindowWithFolders:folders from:manager.tabs]; }];
+    // A copy of the window in front, as Duplicate does in Safari: all its
+    // tabs, the one selected included.
+    [self dismissViewControllerAnimated:YES completion:^{ [manager openCopyOfCurrentFrom:manager.tabs]; }];
 }
 
 - (void)closeOthers
@@ -10815,7 +10858,7 @@ static BOOL gWQWindowsTestingLaunch;   // the simulator fixture: a launch withou
 {
     WQWindowCardCell *cell = [collectionView dequeueReusableCellWithReuseIdentifier:@"card" forIndexPath:indexPath];
     WQWindowRecord *window = _manager.list.windows[(NSUInteger)indexPath.item];
-    NSDictionary *top = window.folders.lastObject;
+    NSDictionary *top = window.frontEntry;
     cell.titleLabel.text = wq_window_entry_title(top);
     cell.pathLabel.text = top[@"path"] ?: @" ";
     UIImage *snapshot = [_manager snapshotOf:window];
@@ -10902,7 +10945,7 @@ static BOOL gWQWindowsTestingLaunch;   // the simulator fixture: a launch withou
 @end
 
 @implementation WQWindowManager {
-    NSMutableDictionary<NSString *, WQNavigationController *> *_live;
+    NSMutableDictionary<NSString *, NSArray<WQNavigationController *> *> *_live;   // a window's four tabs
     NSMutableDictionary<NSString *, UIImage *> *_snapshots;
     // At launch the window in front gets its folders back once the access
     // check passed (as Reopen Last Folder did); until then its start screen
@@ -10923,7 +10966,12 @@ static BOOL gWQWindowsTestingLaunch;   // the simulator fixture: a launch withou
         // Folder, or a single new one.
         BOOL all = wq_startup_checked || [defaults boolForKey:kWQRestoreWindowsPref];
         BOOL reopen = all || ![defaults boolForKey:kWQReopenOffPref];
-        _list = [[WQWindowList alloc] initWithSaved:reopen ? [defaults objectForKey:WQWindowsDefaultsKey] : nil];
+        id saved = [defaults objectForKey:WQWindowsDefaultsKey];
+        _list = [[WQWindowList alloc] initWithSaved:reopen ? saved : nil];
+        // The first launch with windows: the last folder of the build before
+        // comes back in the first window, as Reopen Last Folder did.
+        NSDictionary *legacy = !saved && reopen ? WQWindowFolderEntry([defaults dictionaryForKey:kWQLastFolderPref]) : nil;
+        if (legacy) _list.currentWindow.folders = @[legacy];
         if (!all) {
             WQWindowRecord *front = _list.currentWindow;
             for (WQWindowRecord *window in _list.windows) if (window != front) [_list closeWindow:window];
@@ -10933,7 +10981,10 @@ static BOOL gWQWindowsTestingLaunch;   // the simulator fixture: a launch withou
 #ifdef WQ_SCAN_UI_TESTING
         launch = launch || gWQWindowsTestingLaunch;
 #endif
-        _restorePending = launch && _list.currentWindow.folders.count > 0;
+        WQWindowRecord *front = _list.currentWindow;
+        BOOL screens = front.tab != 0;
+        for (NSUInteger tab = 0; tab < WQWindowTabCount; tab++) screens = screens || [front foldersForTab:tab].count > 0;
+        _restorePending = launch && screens;
         [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(memoryWarning)
                                                    name:UIApplicationDidReceiveMemoryWarningNotification object:nil];
         // Leaving the app: the window in front as it is now, for the next launch.
@@ -10950,91 +11001,138 @@ static BOOL gWQWindowsTestingLaunch;   // the simulator fixture: a launch withou
     [NSNotificationCenter.defaultCenter postNotificationName:kWQWindowsChanged object:self];
 }
 
-- (WQNavigationController *)buildWindow:(WQWindowRecord *)window folders:(NSArray<NSDictionary *> *)folders
+- (NSArray<NSArray<NSDictionary *> *> *)stacksOf:(WQWindowRecord *)window
 {
-    WQPrismHomeViewController *home = [WQPrismHomeViewController new];
-    WQNavigationController *nav = [[WQNavigationController alloc] initWithRootViewController:home];
-    nav.tabBarItem = wq_home_tab_item();
-    _live[window.identifier] = nav;
-    if (folders.count) {
-        NSMutableArray<UIViewController *> *stack = [NSMutableArray arrayWithObject:home];
-        for (NSDictionary *folder in folders) {
-            UIViewController *screen = wq_window_screen(folder);
-            if (screen) [stack addObject:screen];
+    NSMutableArray *stacks = [NSMutableArray new];
+    for (NSUInteger tab = 0; tab < WQWindowTabCount; tab++) [stacks addObject:[window foldersForTab:tab]];
+    return stacks;
+}
+
+- (NSArray<WQNavigationController *> *)buildWindow:(WQWindowRecord *)window stacks:(NSArray<NSArray<NSDictionary *> *> *)stacks
+{
+    NSMutableArray<WQNavigationController *> *navs = [NSMutableArray new];
+    for (NSUInteger tab = 0; tab < WQWindowTabCount; tab++) {
+        UIViewController *root = wq_window_tab_root(tab);
+        WQNavigationController *nav = [[WQNavigationController alloc] initWithRootViewController:root];
+        nav.tabBarItem = wq_window_tab_item(tab);
+        NSArray<NSDictionary *> *folders = tab < stacks.count ? stacks[tab] : @[];
+        if (folders.count) {
+            NSMutableArray<UIViewController *> *stack = [NSMutableArray arrayWithObject:root];
+            for (NSDictionary *folder in folders) {
+                UIViewController *screen = wq_window_screen(folder);
+                if (screen) [stack addObject:screen];
+            }
+            nav.viewControllers = stack;
         }
-        nav.viewControllers = stack;
+        [navs addObject:nav];
     }
-    return nav;
+    _live[window.identifier] = navs;
+    return navs;
 }
 
 // A design switch builds the tabs again: the window in front comes back as
-// it was. At launch its folders wait for the access check (reopenFrom:).
-- (WQNavigationController *)firstNavigationController
+// it was. At launch its screens wait for the access check (reopenFrom:).
+- (NSArray<WQNavigationController *> *)firstNavigationControllers
 {
     WQWindowRecord *window = _list.currentWindow;
-    return [self buildWindow:window folders:_restorePending ? @[] : window.folders];
+    return [self buildWindow:window stacks:_restorePending ? @[] : [self stacksOf:window]];
 }
 
-- (NSString *)identifierOf:(UINavigationController *)nav
+- (NSUInteger)firstTab { return _restorePending ? 0 : _list.currentWindow.tab; }
+
+- (NSString *)identifierOf:(UINavigationController *)nav tab:(NSUInteger *)tab
 {
-    for (NSString *identifier in _live) if (_live[identifier] == nav) return identifier;
+    for (NSString *identifier in _live) {
+        NSUInteger index = [_live[identifier] indexOfObjectIdenticalTo:(WQNavigationController *)nav];
+        if (index == NSNotFound) continue;
+        if (tab) *tab = index;
+        return identifier;
+    }
     return nil;
 }
 
-- (BOOL)isWindow:(UINavigationController *)nav { return nav && [self identifierOf:nav] != nil; }
+- (BOOL)isShown:(NSString *)identifier
+{
+    NSArray<WQNavigationController *> *navs = _live[identifier];
+    return navs && [_tabs.viewControllers isEqualToArray:navs];
+}
+
+// The window's record as its tabs show it now.
+- (void)recordShown:(WQWindowRecord *)window
+{
+    NSArray<WQNavigationController *> *navs = _live[window.identifier];
+    if (!navs) return;
+    for (NSUInteger tab = 0; tab < navs.count; tab++) [window setFolders:wq_window_shown(navs[tab]) forTab:tab];
+    if ([self isShown:window.identifier]) window.tab = _tabs.selectedIndex;
+}
+
+- (void)tabSelected
+{
+    WQWindowRecord *window = _list.currentWindow;
+    if (![self isShown:window.identifier] || window.tab == _tabs.selectedIndex) return;
+    window.tab = _tabs.selectedIndex;
+    [self save];
+}
 
 - (void)stackChanged:(UINavigationController *)nav
 {
-    NSString *identifier = [self identifierOf:nav];
+    NSUInteger tab = 0;
+    NSString *identifier = [self identifierOf:nav tab:&tab];
     WQWindowRecord *window = identifier ? [_list windowWithIdentifier:identifier] : nil;
     if (!window) return;
+    NSArray<NSDictionary *> *folders = wq_window_shown(nav);
     if (_restorePending && window == _list.currentWindow) {
-        if (nav.viewControllers.count <= 1) return;   // the start screen before its folders came back
         // Log, Settings or another list opened during the access check is
-        // not a folder: the saved ones still come back, or stay saved.
-        BOOL folderShown = NO;
-        for (UIViewController *vc in nav.viewControllers) folderShown = folderShown || wq_window_entry(vc) != nil;
-        if (!folderShown) return;
-        _restorePending = NO;                           // the user opened a folder first
+        // not a folder: the saved screens still come back, or stay saved.
+        if (!folders.count) return;
+        // The user opened a folder first: the window is what it shows now.
+        _restorePending = NO;
+        [self recordShown:window];
+        [self save];
+        return;
     }
-    NSMutableArray<NSDictionary *> *folders = [NSMutableArray new];
-    for (UIViewController *vc in nav.viewControllers) {
-        NSDictionary *entry = wq_window_entry(vc);
-        if (entry) [folders addObject:entry];
-    }
-    if ([folders isEqualToArray:window.folders]) return;
-    window.folders = folders;
+    if ([folders isEqualToArray:[window foldersForTab:tab]]) return;
+    [window setFolders:folders forTab:tab];
     [self save];
 }
 
 - (BOOL)reopenFrom:(UIViewController *)startScreen
 {
     WQWindowRecord *window = _list.currentWindow;
-    if (_live[window.identifier] != startScreen.navigationController) return NO;
+    NSArray<WQNavigationController *> *navs = _live[window.identifier];
+    if (navs.firstObject != startScreen.navigationController) return NO;
     // Windows decide what comes back; the old last folder would land in a
     // window that was left at Home.
     if (!_restorePending) return YES;
-    NSArray<NSDictionary *> *folders = window.folders;
+    NSArray<NSArray<NSDictionary *> *> *stacks = [self stacksOf:window];
     __weak typeof(self) weakSelf = self;
     __weak UIViewController *weakScreen = startScreen;
     dispatch_async(wq_window_check_queue(), ^{
-        NSArray<NSDictionary *> *kept = WQWindowFoldersExisting(folders, ^BOOL(NSString *path) { return wq_window_folder_exists(path); });
+        NSMutableArray<NSArray<NSDictionary *> *> *kept = [NSMutableArray new];
+        for (NSArray<NSDictionary *> *folders in stacks) {
+            NSArray<NSDictionary *> *existing = WQWindowFoldersExisting(folders, ^BOOL(NSString *path) { return wq_window_folder_exists(path); });
+            if (existing.count < folders.count) wq_log(@"windows: %@ is gone", folders[existing.count][@"path"]);
+            [kept addObject:existing];
+        }
         dispatch_async(dispatch_get_main_queue(), ^{
             WQWindowManager *strongSelf = weakSelf;
             UIViewController *screen = weakScreen;
             if (!strongSelf || !strongSelf->_restorePending) return;
             strongSelf->_restorePending = NO;
-            if (kept.count < folders.count) wq_log(@"windows: %@ is gone", folders[kept.count][@"path"]);
             // Somewhere else already, or something presented: the saved
-            // folders stay until this window shows another folder.
-            if (!screen || !wq_start_screen_can_present(screen)) { strongSelf->_restorePending = YES; return; }
-            NSMutableArray<UIViewController *> *stack = [NSMutableArray arrayWithObject:screen];
-            for (NSDictionary *folder in kept) {
-                UIViewController *next = wq_window_screen(folder);
-                if (next) [stack addObject:next];
+            // screens stay until this window shows another folder.
+            if (!screen || !wq_start_screen_can_present(screen) || strongSelf->_live[window.identifier] != navs) { strongSelf->_restorePending = YES; return; }
+            for (NSUInteger tab = 0; tab < navs.count && tab < kept.count; tab++) {
+                NSMutableArray<UIViewController *> *stack = [NSMutableArray arrayWithObject:navs[tab].viewControllers.firstObject];
+                for (NSDictionary *folder in kept[tab]) {
+                    UIViewController *next = wq_window_screen(folder);
+                    if (next) [stack addObject:next];
+                }
+                if (stack.count > 1) [navs[tab] setViewControllers:stack animated:tab == 0 && window.tab == 0];
             }
-            if (stack.count > 1) [screen.navigationController setViewControllers:stack animated:YES];
-            else [strongSelf stackChanged:screen.navigationController];
+            if ([strongSelf isShown:window.identifier]) strongSelf.tabs.selectedIndex = window.tab;
+            [strongSelf recordShown:window];
+            [strongSelf save];
         });
     });
     return YES;
@@ -11087,9 +11185,9 @@ static BOOL gWQWindowsTestingLaunch;   // the simulator fixture: a launch withou
 - (void)snapshotCurrent
 {
     WQWindowRecord *window = _list.currentWindow;
-    UINavigationController *nav = _live[window.identifier];
     UITabBarController *tabs = _tabs;
-    if (!nav || !nav.view.window || tabs.selectedViewController != nav) return;
+    UIViewController *shown = tabs.selectedViewController;
+    if (![self isShown:window.identifier] || !shown.view.window) return;
     UIView *view = tabs.view;
     if (view.bounds.size.width < 1 || view.bounds.size.height < 1) return;
     UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat preferredFormat];
@@ -11105,16 +11203,12 @@ static BOOL gWQWindowsTestingLaunch;   // the simulator fixture: a launch withou
     [self storeCard:image for:window.identifier];
 }
 
-- (void)show:(WQNavigationController *)nav window:(WQWindowRecord *)window
+- (void)show:(NSArray<WQNavigationController *> *)navs window:(WQWindowRecord *)window
 {
     UITabBarController *tabs = _tabs;
     if (!tabs || ![_list windowWithIdentifier:window.identifier]) return;
-    NSMutableArray<UIViewController *> *controllers = [tabs.viewControllers mutableCopy];
-    if (controllers.count && controllers[0] != nav) {
-        controllers[0] = nav;
-        [tabs setViewControllers:controllers animated:NO];
-    }
-    tabs.selectedIndex = 0;
+    if (![tabs.viewControllers isEqualToArray:navs]) [tabs setViewControllers:navs animated:NO];
+    tabs.selectedIndex = window.tab;
     [_list selectWindow:window];
     [self trim];
     [self save];
@@ -11124,39 +11218,57 @@ static BOOL gWQWindowsTestingLaunch;   // the simulator fixture: a launch withou
 {
     if (![_list windowWithIdentifier:window.identifier]) return;
     _switchGeneration++;
-    WQNavigationController *nav = _live[window.identifier];
-    if (nav && _tabs.viewControllers.firstObject == nav) { _tabs.selectedIndex = 0; return; }
+    if ([self isShown:window.identifier]) return;
     if (window != _list.currentWindow) [self snapshotCurrent];
-    if (nav) { [self show:nav window:window]; return; }
-    // Built again from its folders, up to one that is gone.
-    NSArray<NSDictionary *> *folders = window.folders;
+    NSArray<WQNavigationController *> *navs = _live[window.identifier];
+    if (navs) { [self show:navs window:window]; return; }
+    // Built again from its screens, each tab up to a folder that is gone.
+    NSArray<NSArray<NSDictionary *> *> *stacks = [self stacksOf:window];
     __weak typeof(self) weakSelf = self;
     NSUInteger generation = _switchGeneration;
     dispatch_async(wq_window_check_queue(), ^{
-        NSArray<NSDictionary *> *kept = WQWindowFoldersExisting(folders, ^BOOL(NSString *path) { return wq_window_folder_exists(path); });
+        NSMutableArray<NSArray<NSDictionary *> *> *kept = [NSMutableArray new];
+        for (NSArray<NSDictionary *> *folders in stacks)
+            [kept addObject:WQWindowFoldersExisting(folders, ^BOOL(NSString *path) { return wq_window_folder_exists(path); })];
         dispatch_async(dispatch_get_main_queue(), ^{
             WQWindowManager *strongSelf = weakSelf;
             if (!strongSelf || generation != strongSelf->_switchGeneration || ![strongSelf.list windowWithIdentifier:window.identifier]) return;
-            WQNavigationController *built = strongSelf->_live[window.identifier] ?: [strongSelf buildWindow:window folders:kept];
+            NSArray<WQNavigationController *> *built = strongSelf->_live[window.identifier] ?: [strongSelf buildWindow:window stacks:kept];
             [strongSelf show:built window:window];
         });
     });
 }
 
+- (BOOL)atLimitFrom:(UIViewController *)host
+{
+    if (_list.windows.count < WQWindowLimit) return NO;
+    wq_alert(host, @"Too Many Windows", WQVerbatim(WQLocalizedFormat(@"You can have up to %lu windows. Close one to open another.", (unsigned long)WQWindowLimit)));
+    return YES;
+}
+
+// A folder in a new window: on its Home tab.
 - (void)openWindowWithFolders:(NSArray<NSDictionary *> *)folders from:(UIViewController *)host
 {
-    if (_list.windows.count >= WQWindowLimit) {
-        wq_alert(host, @"Too Many Windows", WQVerbatim(WQLocalizedFormat(@"You can have up to %lu windows. Close one to open another.", (unsigned long)WQWindowLimit)));
-        return;
-    }
+    if ([self atLimitFrom:host]) return;
+    [self snapshotCurrent];
+    _switchGeneration++;
+    WQWindowRecord *window = [_list addWindowWithFolders:folders];
+    if (!window) return;
+    [self show:[self buildWindow:window stacks:[self stacksOf:window]] window:window];
+}
+
+- (void)openCopyOfCurrentFrom:(UIViewController *)host
+{
+    if ([self atLimitFrom:host]) return;
     [self snapshotCurrent];
     _switchGeneration++;
     WQWindowRecord *source = _list.currentWindow;
-    WQWindowRecord *window = [_list addWindowWithFolders:folders];
+    if (!_restorePending) [self recordShown:source];   // until then its saved screens are what it has
+    WQWindowRecord *window = [_list addWindowCopying:source];
     if (!window) return;
-    // A copy of the window in front looks like it until it is left.
-    if ([folders isEqualToArray:source.folders]) [self storeCard:[self snapshotOf:source] for:window.identifier];
-    [self show:[self buildWindow:window folders:window.folders] window:window];
+    // The copy looks like it until it is left.
+    [self storeCard:[self snapshotOf:source] for:window.identifier];
+    [self show:[self buildWindow:window stacks:[self stacksOf:window]] window:window];
 }
 
 - (void)forget:(WQWindowRecord *)window
@@ -11167,24 +11279,27 @@ static BOOL gWQWindowsTestingLaunch;   // the simulator fixture: a launch withou
 
 - (void)closeWindow:(WQWindowRecord *)window host:(UIViewController *)host done:(void (^)(void))done
 {
-    WQNavigationController *nav = _live[window.identifier];
+    WQNavigationController *nav = nil;   // the tab with unsaved changes
+    for (WQNavigationController *tab in _live[window.identifier])
+        if ([tab wq_editorToAskBeforeHomeSkipping:nil]) { nav = tab; break; }
     __weak typeof(self) weakSelf = self;
     void (^close)(void) = ^{
         WQWindowManager *strongSelf = weakSelf;
         if (!strongSelf || ![strongSelf.list windowWithIdentifier:window.identifier]) return;
-        BOOL shown = strongSelf.tabs.viewControllers.firstObject == strongSelf->_live[window.identifier];
+        BOOL shown = [strongSelf isShown:window.identifier];
         WQWindowRecord *next = [strongSelf.list closeWindow:window];
         [strongSelf forget:window];
         if (shown) [strongSelf switchToWindow:next];
         [strongSelf save];
         if (done) done();
     };
-    if (nav && [nav wq_editorToAskBeforeHomeSkipping:nil]) {
-        // Unsaved changes: that window comes forward and asks, as Home does.
+    if (nav) {
+        // Unsaved changes: that window and tab come forward and ask, as Home does.
         [host dismissViewControllerAnimated:YES completion:^{
             WQWindowManager *strongSelf = weakSelf;
             if (!strongSelf) return;
             [strongSelf switchToWindow:window];
+            if ([strongSelf isShown:window.identifier]) strongSelf.tabs.selectedViewController = nav;
             [nav wq_confirmClosingThen:close];
         }];
         return;
@@ -11196,8 +11311,8 @@ static BOOL gWQWindowsTestingLaunch;   // the simulator fixture: a launch withou
 // unsaved changes has to ask here as well.
 - (BOOL)anyUnsavedEditor
 {
-    for (WQNavigationController *nav in _live.objectEnumerator)
-        if ([nav wq_editorToAskBeforeHomeSkipping:nil]) return YES;
+    for (NSArray<WQNavigationController *> *navs in _live.objectEnumerator)
+        if (wq_window_navs_unsaved(navs)) return YES;
     return NO;
 }
 
@@ -11207,7 +11322,7 @@ static BOOL gWQWindowsTestingLaunch;   // the simulator fixture: a launch withou
     WQWindowRecord *front = _list.currentWindow;
     for (WQWindowRecord *window in _list.windows) {
         if (window == front) continue;
-        if ([_live[window.identifier] wq_editorToAskBeforeHomeSkipping:nil]) { kept++; continue; }
+        if (wq_window_navs_unsaved(_live[window.identifier])) { kept++; continue; }
         [_list closeWindow:window];
         [self forget:window];
     }
@@ -11225,7 +11340,7 @@ static BOOL gWQWindowsTestingLaunch;   // the simulator fixture: a launch withou
     for (NSUInteger i = 0; i < recent.count && i < kWQWindowsKeptLive; i++) [keep addObject:recent[i].identifier];
     for (NSString *identifier in _live.allKeys) {
         if ([keep containsObject:identifier] && [_list windowWithIdentifier:identifier]) continue;
-        if ([_list windowWithIdentifier:identifier] && [_live[identifier] wq_editorToAskBeforeHomeSkipping:nil]) continue;
+        if ([_list windowWithIdentifier:identifier] && wq_window_navs_unsaved(_live[identifier])) continue;
         [_live removeObjectForKey:identifier];
     }
     for (NSString *identifier in _snapshots.allKeys)
@@ -11236,7 +11351,7 @@ static BOOL gWQWindowsTestingLaunch;   // the simulator fixture: a launch withou
 {
     WQWindowRecord *front = _list.currentWindow;
     for (NSString *identifier in _live.allKeys) {
-        if ([identifier isEqualToString:front.identifier] || [_live[identifier] wq_editorToAskBeforeHomeSkipping:nil]) continue;
+        if ([identifier isEqualToString:front.identifier] || wq_window_navs_unsaved(_live[identifier])) continue;
         [_live removeObjectForKey:identifier];
     }
     for (NSString *identifier in _snapshots.allKeys)
@@ -11258,7 +11373,6 @@ static BOOL gWQWindowsTestingLaunch;   // the simulator fixture: a launch withou
 
 static void wq_windows_stack_changed(UINavigationController *nav) { [gWQWindows stackChanged:nav]; }
 static UIBarButtonItem *wq_windows_bar_item(void) { return [[WQWindowsBarItem alloc] initForWindows]; }
-static BOOL wq_windows_is_window(UINavigationController *nav) { return [gWQWindows isWindow:nav]; }
 static BOOL wq_windows_reopen(UIViewController *startScreen) { return [gWQWindows reopenFrom:startScreen]; }
 
 BOOL wq_windows_available(void) { return gWQWindows.tabs != nil; }
@@ -11291,24 +11405,9 @@ void wq_open_in_new_window(UIViewController *from, NSString *path, NSString *tit
     [super viewDidLoad];
     _windows = [[WQWindowManager alloc] initWithTabs:self];
     gWQWindows = _windows;
-    WQAppsViewController *apps = [WQAppsViewController new];
-    WQCacheCleanerViewController *clean = [WQCacheCleanerViewController new];
-    WQPrismVaultViewController *vault = [WQPrismVaultViewController new];
-
-    WQNavigationController *homeNav = [_windows firstNavigationController];   // the window in front (#121)
-    WQNavigationController *appsNav = [[WQNavigationController alloc] initWithRootViewController:apps];
-    WQNavigationController *cleanNav = [[WQNavigationController alloc] initWithRootViewController:clean];
-    WQNavigationController *vaultNav = [[WQNavigationController alloc] initWithRootViewController:vault];
-
-    appsNav.tabBarItem = [[UITabBarItem alloc] initWithTitle:WQLocalizedNullable(@"Apps")
-        image:[UIImage systemImageNamed:@"square.grid.3x3.fill"] tag:1];
-    cleanNav.tabBarItem = [[UITabBarItem alloc] initWithTitle:WQLocalizedNullable(@"Clean")
-        image:[UIImage systemImageNamed:@"sparkles"] tag:2];
-    vaultNav.tabBarItem = [[UITabBarItem alloc] initWithTitle:WQLocalizedNullable(@"Backups")
-        image:[UIImage systemImageNamed:@"clock.arrow.circlepath"] tag:3];
-
-    self.viewControllers = @[homeNav, appsNav, cleanNav, vaultNav];
-    self.selectedIndex = 0;
+    // The window in front, with its own four tabs (#121).
+    self.viewControllers = [_windows firstNavigationControllers];
+    self.selectedIndex = [_windows firstTab];
     self.delegate = self;
     self.tabBar.tintColor = wq_theme_accent();
     // One bar on every tab. Home is a plain scroll view, so UIKit kept its
@@ -11325,8 +11424,6 @@ void wq_open_in_new_window(UIViewController *from, NSString *path, NSString *tit
 
 - (BOOL)tabBarController:(UITabBarController *)tabBarController shouldSelectViewController:(UIViewController *)viewController
 {
-    // Leaving Home: the window's card shows it as it was left.
-    if (viewController != tabBarController.selectedViewController && tabBarController.selectedIndex == 0) [_windows snapshotCurrent];
     if (viewController != tabBarController.selectedViewController) return YES;
     if (![viewController isKindOfClass:WQNavigationController.class]) return YES;
     WQNavigationController *nav = (WQNavigationController *)viewController;
@@ -11338,6 +11435,25 @@ void wq_open_in_new_window(UIViewController *from, NSString *path, NSString *tit
     }
     // It asked: the pop waits for the answer.
     return ![nav wq_confirmLeavingEditorForHome];
+}
+
+- (void)tabBarController:(UITabBarController *)tabBarController didSelectViewController:(UIViewController *)viewController
+{
+    (void)tabBarController; (void)viewController;
+    [_windows tabSelected];
+}
+
+// Selected in code (Tools on Home, a Shortcut): the window keeps that tab too.
+- (void)setSelectedIndex:(NSUInteger)selectedIndex
+{
+    [super setSelectedIndex:selectedIndex];
+    [_windows tabSelected];
+}
+
+- (void)setSelectedViewController:(UIViewController *)selectedViewController
+{
+    [super setSelectedViewController:selectedViewController];
+    [_windows tabSelected];
 }
 
 // The start screen's main scroll view (the view itself, or the first one

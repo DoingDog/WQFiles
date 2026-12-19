@@ -289,6 +289,22 @@ static void TestCompareListingWithTree(void)
         WQCheck(lstat([root stringByAppendingPathComponent:relative].fileSystemRepresentation, &st) == 0);
         WQCheck([WQAppsSupportItemListingEntry(root, relative, &st) isEqualToString:recorded[relative]]);
     }
+    // Stop: every step answers nil, and a stop is no error (review of build 142).
+    BOOL (^stopNow)(void) = ^BOOL { return YES; };
+    NSString *stopError = nil;
+    WQCheck(WQAppsSupportSortedRelativePathsCancellable(root, stopNow) == nil);
+    WQCheck(WQAppsSupportTreeContentSignatureListingCancellable(root, &exists, [NSMutableDictionary new], stopNow, &stopError) == nil && stopError == nil);
+    WQCheck(WQAppsSupportCompareListingWithTree(@{}, root, stopNow, nil) == nil);
+    WQCheck(WQAppsSupportCompareListingWithTree(recorded, root, stopNow, nil) == nil);
+    // A big file is stopped while it is read, and not called unreadable.
+    NSString *big = [root stringByAppendingPathComponent:@"big.bin"];
+    WQCheck([[NSMutableData dataWithLength:8 * 1024 * 1024] writeToFile:big atomically:NO]);
+    struct stat bigStat;
+    WQCheck(lstat(big.fileSystemRepresentation, &bigStat) == 0);
+    __block NSUInteger asked = 0;
+    WQCheck(WQAppsSupportItemListingEntryCancellable(root, @"big.bin", &bigStat, ^BOOL { return ++asked > 1; }) == nil && asked >= 2);
+    WQCheck(WQAppsSupportItemListingEntryCancellable(root, @"big.bin", &bigStat, ^BOOL { return NO; }) != nil);
+    [fm removeItemAtPath:big error:nil];
     NSDictionary *same = WQAppsSupportCompareListingWithTree(recorded, root, nil, nil);
     WQCheck(same && [same[@"changed"] count] == 0 && [same[@"new"] count] == 0 &&
             [same[@"deleted"] count] == 0 && [same[@"unreadable"] count] == 0);
@@ -618,12 +634,23 @@ static void TestAppGroups(void)
     [fm removeItemAtPath:base error:nil];
 }
 
+static void TestCommitOutcome(void)
+{
+    // Review of build 142 (D2): only a journal that still says Active is
+    // rolled back; one already Committed in place keeps everything.
+    WQCheck(WQAppsSupportCommitOutcomeFor(YES, YES) == WQAppsSupportCommitDone);
+    WQCheck(WQAppsSupportCommitOutcomeFor(YES, NO) == WQAppsSupportCommitDone);
+    WQCheck(WQAppsSupportCommitOutcomeFor(NO, YES) == WQAppsSupportCommitKeepAll);
+    WQCheck(WQAppsSupportCommitOutcomeFor(NO, NO) == WQAppsSupportCommitRollBack);
+}
+
 int main(void)
 {
     @autoreleasepool {
         TestManifestTypes();
         TestNumericOrdering();
         TestBundleIdentifiers();
+        TestCommitOutcome();
         TestJournalStates();
         TestTreeSignatures();
         TestTreeShapeDifferences();

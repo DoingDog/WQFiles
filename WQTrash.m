@@ -193,7 +193,8 @@ BOOL wq_restore_deleted(WQDeletedItem *item, NSString **errorText)
     // taken out again when its -wal/-shm can't be reset.
     // A -wal or -journal on its own, beside a database that is there now
     // (the app made a new one): SQLite would read it as part of that one.
-    if (ok) {
+    // A database itself comes back as a set, which empties a stale -wal.
+    if (ok && wq_sqlite_is_companion(item.originalPath.lastPathComponent)) {
         NSString *refusal = wq_sqlite_import_refusal(item.originalPath, [NSSet set]);
         if (refusal) { ok = NO; if (errorText) *errorText = refusal; }
     }

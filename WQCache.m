@@ -1494,9 +1494,15 @@ static NSString *WQCacheSelectionKey(WQCacheItem *item)
 // Select Automatically on/off for an added folder/file; on also selects it now.
 - (void)toggleAutoSelect:(WQCacheItem *)item
 {
-    item.customAutoSelect = !item.customAutoSelect;
-    wq_cache_custom_target_set_auto_select(item.bundleID ?: @"", item.customRelative ?: @"", item.customAutoSelect);
-    if (item.customAutoSelect && !item.limited) item.selected = YES;
+    BOOL on = !item.customAutoSelect;
+    // The change notice updates every Cleaner, this one included: off
+    // takes back a selection that was only automatic.
+    wq_cache_custom_target_set_auto_select(item.bundleID ?: @"", item.customRelative ?: @"", on);
+    if (item.customAutoSelect != on) {   // no notice came (nothing was saved)
+        if (!on) item.selected = NO;
+        item.customAutoSelect = on;
+    }
+    if (on && !item.limited) item.selected = YES;
     [self.tableView reloadData];
     [self updateButtons];
 }
