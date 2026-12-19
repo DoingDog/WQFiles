@@ -414,3 +414,10 @@ require(apps, "WQAppsSupportCommitOutcome outcome = WQAppsSupportCommitOutcomeFo
         "a journal already Committed in place is never followed by a rollback")
 require(apps, "BOOL journalGone = !activePublished || wq_remove_restore_journal(&journalError);",
         "an Active journal left in place keeps its safety backup")
+require(main, "if (!screen) return entry[@\"titleKey\"] ? WQLocalized(entry[@\"titleKey\"]) : entry[@\"title\"];", "a window's built-in place is named in today's language")
+require(main, "title:entry[@\"titleKey\"] ? WQLocalized(entry[@\"titleKey\"]) : entry[@\"title\"]];", "a rebuilt built-in folder gets today's name")
+# Window switcher text size (review of build 142, A3)
+card = main.split("@implementation WQWindowCardCell", 1)[1].split("@end", 1)[0]
+if card.count("adjustsFontForContentSizeCategory = YES") < 2:
+    raise AssertionError("window card labels follow a text-size change")
+require(main, "name:UIContentSizeCategoryDidChangeNotification object:nil];\n", "the switcher measures its cards again after a text-size change")

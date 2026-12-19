@@ -53,6 +53,10 @@ extern const NSUInteger WQWindowTabCount;   // Home, Apps, Clean, Backups
 - (NSArray<WQWindowRecord *> *)recentlyUsed;
 @end
 
+// The built-in places whose title is saved as a key and translated when
+// shown (App Data, App Backups …): a window opened in one language reads
+// right in another (review of build 142, A2).
+NSArray<NSString *> *WQWindowTitleKeys(void);
 // A folder or tool entry as saved, or nil when it is neither.
 NSDictionary *_Nullable WQWindowFolderEntry(id _Nullable entry);
 // The folders up to the first that no longer exists (its parent stays).

@@ -109,6 +109,21 @@ static void TestToolScreens(void)
     WQCheck(kept.count == 2 && [kept[0][@"screen"] isEqualToString:@"apps"]);
 }
 
+static void TestTitleKeys(void)
+{
+    // Review of build 142 (A2): a built-in place keeps its key; an unknown
+    // key is dropped, so a saved string never becomes a lookup.
+    NSDictionary *builtin = WQWindowFolderEntry(@{ @"path": @"/private/var/mobile/Containers/Data/Application", @"title": @"App Data", @"titleKey": @"App Data" });
+    WQCheck([builtin[@"titleKey"] isEqualToString:@"App Data"]);
+    WQCheck(WQWindowFolderEntry(@{ @"path": @"/x", @"title": @"x", @"titleKey": @"Delete Everything" })[@"titleKey"] == nil);
+    WQCheck(WQWindowFolderEntry(@{ @"path": @"/x", @"title": @"x", @"titleKey": @5 })[@"titleKey"] == nil);
+    WQCheck(WQWindowFolderEntry(@{ @"path": @"/x", @"title": @"x" })[@"titleKey"] == nil);
+    WQWindowList *list = [[WQWindowList alloc] initWithSaved:nil];
+    [list addWindowWithFolders:@[builtin]];
+    WQWindowList *again = [[WQWindowList alloc] initWithSaved:list.savedForm];
+    WQCheck([again.currentWindow.folders.firstObject[@"titleKey"] isEqualToString:@"App Data"]);
+}
+
 static void TestTabsPerWindow(void)
 {
     WQWindowList *list = [[WQWindowList alloc] initWithSaved:nil];
@@ -153,6 +168,7 @@ int main(void)
         TestMissingFoldersCutTheStack();
         TestToolScreens();
         TestTabsPerWindow();
+        TestTitleKeys();
         if (failures) { fprintf(stderr, "WQWindowsTests: %d failure(s)\n", failures); return 1; }
         printf("WQWindowsTests: passed\n");
     }

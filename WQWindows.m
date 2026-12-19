@@ -78,7 +78,17 @@ NSDictionary *WQWindowFolderEntry(id entry)
     if (![path isKindOfClass:NSString.class] || ![path hasPrefix:@"/"]) return nil;
     NSString *title = [entry[@"title"] isKindOfClass:NSString.class] && [entry[@"title"] length] ? entry[@"title"]
                     : (path.lastPathComponent.length ? path.lastPathComponent : @"/");
-    return @{ @"path": path, @"title": title, @"readOnly": @([entry[@"readOnly"] isKindOfClass:NSNumber.class] && [entry[@"readOnly"] boolValue]) };
+    NSMutableDictionary *folder = [@{ @"path": path, @"title": title,
+                                      @"readOnly": @([entry[@"readOnly"] isKindOfClass:NSNumber.class] && [entry[@"readOnly"] boolValue]) } mutableCopy];
+    id key = entry[@"titleKey"];
+    if ([key isKindOfClass:NSString.class] && [WQWindowTitleKeys() containsObject:key]) folder[@"titleKey"] = key;
+    return folder;
+}
+
+NSArray<NSString *> *WQWindowTitleKeys(void)
+{
+    return @[@"App Data", @"App Groups", @"Extension Data", @"Internal Daemons", @"App Bundles", @"System Data",
+             @"App Backups", @"File Backups", @"Backups"];
 }
 
 NSArray<NSDictionary *> *WQWindowFoldersExisting(NSArray<NSDictionary *> *folders, BOOL (^exists)(NSString *path))

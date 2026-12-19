@@ -381,6 +381,10 @@ static UICollectionViewController *shownSwitcher(UITabBarController *tabs)
                                                             require([now.currentWindow foldersForTab:2].count == 0 && [[now.currentWindow.frontEntry objectForKey:@"screen"] isEqualToString:@"clean"]
                                                                     && [[[source foldersForTab:2] valueForKey:@"path"] isEqual:(@[b])] && cleanNav.viewControllers.count == 2,
                                                                     @"copy-and-source-apart");
+                                                            // A built-in place is saved by its key (review of build 142, A2).
+                                                            wq_open_in_new_window(tabs.selectedViewController, wq_app_backup_root(), WQLocalized(@"App Backups"), NO);
+                                                            require([savedWindows().currentWindow.folders.firstObject[@"titleKey"] isEqualToString:@"App Backups"],
+                                                                    @"built-in place saved by its key");
                                                             mark(@"windows-passed");
                                                         });
                                                     });

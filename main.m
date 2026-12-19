@@ -3437,10 +3437,18 @@ static NSString *const kWQSearchSubfoldersPref = @"WQSearchSubfolders";
     BOOL _mayHaveThumbnails;                 // some item shown is a picture or video
 }
 
+static NSString *wq_builtin_title_key(NSString *path, NSString *title);
+
 // The folder as a window keeps it (WQWindows): reopened with the same title.
+// A built-in place (its path and its translated name) is saved by its key,
+// so it is shown in the language of the day (review of build 142, A2).
 - (NSDictionary *)wq_windowFolder
 {
-    return @{ @"path": _path, @"title": _baseTitle ?: _path.lastPathComponent, @"readOnly": @(self.readOnly) };
+    NSString *title = _baseTitle ?: _path.lastPathComponent;
+    NSMutableDictionary *folder = [@{ @"path": _path, @"title": title, @"readOnly": @(self.readOnly) } mutableCopy];
+    NSString *key = wq_builtin_title_key(_path, title);
+    if (key) folder[@"titleKey"] = key;
+    return folder;
 }
 
 - (instancetype)initWithPath:(NSString *)path title:(NSString *)title
@@ -8169,6 +8177,27 @@ static BOOL wq_design_switch_allowed(UIViewController *host, UISwitch *toggle);
 @end
 
 // Home's container folders. Each entry is title, path, symbol.
+// The key of a built-in place shown as `title` at `path`, or nil: a real
+// folder that happens to have such a name keeps its own.
+static NSString *wq_builtin_title_key(NSString *path, NSString *title)
+{
+    NSString *canonical = WQCanonicalVarPath(path);
+    NSDictionary<NSString *, NSString *> *places = @{
+        @"App Data": @"/private/var/mobile/Containers/Data/Application",
+        @"App Groups": @"/private/var/mobile/Containers/Shared/AppGroup",
+        @"Extension Data": @"/private/var/mobile/Containers/Data/PluginKitPlugin",
+        @"Internal Daemons": @"/private/var/mobile/Containers/Data/InternalDaemon",
+        @"App Bundles": @"/private/var/containers/Bundle/Application",
+        @"System Data": @"/private/var/containers/Data/System",
+        @"App Backups": WQCanonicalVarPath(wq_app_backup_root()) ?: @"",
+        @"File Backups": WQCanonicalVarPath(wq_backup_root()) ?: @"",
+        @"Backups": WQCanonicalVarPath(wq_backup_root()) ?: @"",
+    };
+    for (NSString *key in WQWindowTitleKeys())
+        if ([places[key] isEqualToString:canonical] && [WQLocalized(key) isEqualToString:title]) return key;
+    return nil;
+}
+
 static NSArray<NSArray<NSString *> *> *wq_container_locations(void)
 {
     NSMutableArray<NSArray<NSString *> *> *locations = [@[
@@ -10631,7 +10660,8 @@ static UIViewController *wq_window_screen(NSDictionary *entry)
     if ([screen isEqualToString:@"clean"]) return [WQCacheCleanerViewController new];
     if ([screen isEqualToString:@"backups"]) return [WQPrismVaultViewController new];
     if (screen) return nil;
-    WQDirViewController *dir = [[WQDirViewController alloc] initWithPath:entry[@"path"] title:entry[@"title"]];
+    WQDirViewController *dir = [[WQDirViewController alloc] initWithPath:entry[@"path"]
+                                                                   title:entry[@"titleKey"] ? WQLocalized(entry[@"titleKey"]) : entry[@"title"]];
     dir.readOnly = [entry[@"readOnly"] boolValue];
     return dir;
 }
@@ -10641,7 +10671,7 @@ static NSString *wq_window_entry_title(NSDictionary *entry)
 {
     NSString *screen = entry[@"screen"];
     if (!entry) return WQLocalized(@"Home");
-    if (!screen) return entry[@"title"];
+    if (!screen) return entry[@"titleKey"] ? WQLocalized(entry[@"titleKey"]) : entry[@"title"];
     return WQLocalized([screen isEqualToString:@"apps"] ? @"Apps" : [screen isEqualToString:@"clean"] ? @"Cache Cleaner" : @"Backups");
 }
 
@@ -10694,10 +10724,12 @@ static BOOL gWQWindowsTestingLaunch;   // the simulator fixture: a launch withou
         _titleLabel = [UILabel new];
         _titleLabel.translatesAutoresizingMaskIntoConstraints = NO;
         _titleLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleSubheadline];
+        _titleLabel.adjustsFontForContentSizeCategory = YES;
         _titleLabel.textAlignment = NSTextAlignmentCenter;
         _pathLabel = [UILabel new];
         _pathLabel.translatesAutoresizingMaskIntoConstraints = NO;
         _pathLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleCaption2];
+        _pathLabel.adjustsFontForContentSizeCategory = YES;
         _pathLabel.textColor = UIColor.secondaryLabelColor;
         _pathLabel.textAlignment = NSTextAlignmentCenter;
         _pathLabel.lineBreakMode = NSLineBreakByTruncatingMiddle;
@@ -10773,6 +10805,11 @@ static BOOL gWQWindowsTestingLaunch;   // the simulator fixture: a launch withou
     [super viewDidLoad];
     self.collectionView.backgroundColor = UIColor.systemGroupedBackgroundColor;
     [self.collectionView registerClass:WQWindowCardCell.class forCellWithReuseIdentifier:@"card"];
+    // A text size changed while the switcher is open: the labels follow by
+    // themselves, the card heights (sized from the fonts) are measured again
+    // (review of build 142, A3).
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(textSizeChanged)
+                                               name:UIContentSizeCategoryDidChangeNotification object:nil];
     self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemDone
                                                                                            target:self action:@selector(done)];
     _moreItem = [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:@"ellipsis.circle"] menu:[self moreMenu]];
@@ -10852,6 +10889,12 @@ static BOOL gWQWindowsTestingLaunch;   // the simulator fixture: a launch withou
 {
     [super viewWillTransitionToSize:size withTransitionCoordinator:coordinator];
     [coordinator animateAlongsideTransition:^(id __unused context) { [self.collectionViewLayout invalidateLayout]; } completion:nil];
+}
+
+- (void)textSizeChanged
+{
+    if (!self.isViewLoaded) return;
+    [self.collectionViewLayout invalidateLayout];
 }
 
 - (__kindof UICollectionViewCell *)collectionView:(UICollectionView *)collectionView cellForItemAtIndexPath:(NSIndexPath *)indexPath
@@ -11380,7 +11423,10 @@ BOOL wq_windows_available(void) { return gWQWindows.tabs != nil; }
 void wq_open_in_new_window(UIViewController *from, NSString *path, NSString *title, BOOL readOnly)
 {
     WQWindowManager *manager = gWQWindows;
-    NSDictionary *folder = WQWindowFolderEntry(@{ @"path": path ?: @"", @"title": title ?: @"", @"readOnly": @(readOnly) });
+    NSMutableDictionary *saved = [@{ @"path": path ?: @"", @"title": title ?: @"", @"readOnly": @(readOnly) } mutableCopy];
+    NSString *key = path && title ? wq_builtin_title_key(path, title) : nil;
+    if (key) saved[@"titleKey"] = key;
+    NSDictionary *folder = WQWindowFolderEntry(saved);
     if (!manager || !folder) return;
     // A sheet over the tabs (Settings, an app's info) goes away first.
     UITabBarController *tabs = manager.tabs;
