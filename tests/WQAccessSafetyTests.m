@@ -287,6 +287,9 @@ int main(void)
                       @"a missing folder is not retried as a refusal");
             }
             // Update check: version from source.json, compared as numbers.
+            check(!WQUpdateVersionInSource(utf8(@"{\"apps\":[{\"version\":\"0.9.80-beta\"}]}")) &&
+                  !WQUpdateVersionInSource(utf8(@"{\"apps\":[{\"version\":\"0.9.80 \"}]}")),
+                  @"a version with anything but digits and dots is no update");
             check([WQUpdateVersionInSource(utf8(@"{\"apps\":[{\"version\":\"0.9.21\"},{\"version\":\"9\"}]}")) isEqualToString:@"0.9.21"],
                   @"update version is the first app's");
             check([WQUpdateVersionInSource(utf8(@"{\"apps\":[{\"name\":\"x\",\"versions\":[{\"version\":\"0.9.30\",\"buildVersion\":\"115\"},{\"version\":\"0.9.20\"}]}]}")) isEqualToString:@"0.9.30"] &&

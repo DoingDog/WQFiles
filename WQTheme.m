@@ -156,7 +156,10 @@ static NSString *WQThemeDirectory(void)
 {
     NSString *base = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES).firstObject;
     NSString *dir = [base stringByAppendingPathComponent:@"Themes"];
-    [NSFileManager.defaultManager createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        [NSFileManager.defaultManager createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
+    });
     return dir;
 }
 
@@ -217,7 +220,9 @@ WQTheme *wq_active_theme(void)
     NSString *identifier = wq_active_theme_id();
     if ([identifier isEqualToString:WQThemeDefault] || [identifier isEqualToString:WQThemeCustomColor]) return nil;
     @synchronized (WQTheme.class) {
-        if (gActiveTheme && [gActiveThemeID isEqualToString:identifier]) return gActiveTheme;
+        // Also when the file is missing (nil): otherwise every colour that is
+        // resolved looked on disk again. Any theme change clears this.
+        if ([gActiveThemeID isEqualToString:identifier]) return gActiveTheme;
     }
     BOOL builtIn = NO;
     NSString *path = WQThemePath(identifier, &builtIn);
@@ -368,9 +373,13 @@ void wq_import_theme_url(UIViewController *host, NSURL *url)
 {
     NSString *error = nil;
     WQTheme *theme = wq_install_theme(url, &error);
-    if (!host) return;
-    if (theme) wq_alert(host, @"Theme Installed", WQVerbatim(WQLocalizedFormat(@"“%@” is now the active theme. Change it in Settings → Theme.", theme.name)));
-    else wq_alert(host, @"Not a Theme", WQVerbatim(error ?: @"?"));
+    // No screen in front yet (the file was opened while WQ Files wasn't
+    // running): the message waits for one instead of being dropped.
+    NSString *title = theme ? @"Theme Installed" : @"Not a Theme";
+    NSString *message = theme ? WQVerbatim(WQLocalizedFormat(@"“%@” is now the active theme. Change it in Settings → Theme.", theme.name))
+                              : WQVerbatim(error ?: @"?");
+    if (host) wq_alert(host, title, message);
+    else wq_alert_kept(nil, title, message);
 }
 
 static NSString *const kHomeLayoutKey = @"WQHomeLayout";

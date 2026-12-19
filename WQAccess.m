@@ -1082,15 +1082,18 @@ static BOOL wq_backup_fd(NSString *path, int fd, NSString *unitStamp, NSString *
     BOOL ok = NO;
     // APFS clone first: a copy-on-write snapshot is independent, durable, and
     // does not require a full-size duplicate for every edited file.
+    // Only a file this call made is ever removed again: a name that is
+    // already taken belongs to an earlier backup, which stays.
+    BOOL created = NO;
     if (fclonefileat(fd, parent, name, 0) == 0) {
+        created = YES;
         int cloned = openat(parent, name, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
         struct stat clonedStat = {0}, sourceStat = {0};
-        if (cloned >= 0 && fstat(cloned, &clonedStat) == 0 && fstat(fd, &sourceStat) == 0 &&
-            clonedStat.st_size == sourceStat.st_size && fsync(cloned) == 0) {
-            ok = YES;
-        } else {
-            error = wq_errno(errno);
-        }
+        BOOL opened = cloned >= 0 && fstat(cloned, &clonedStat) == 0 && fstat(fd, &sourceStat) == 0;
+        if (!opened) error = wq_errno(errno);
+        else if (clonedStat.st_size != sourceStat.st_size) error = WQLocalized(@"Backup copy failed.");   // no errno to report
+        else if (fsync(cloned) != 0) error = wq_errno(errno);
+        else ok = YES;
         if (cloned >= 0) close(cloned);
         if (!ok) {
             unlinkat(parent, name, 0);
@@ -1113,16 +1116,17 @@ static BOOL wq_backup_fd(NSString *path, int fd, NSString *unitStamp, NSString *
         }
         int out = WQOpenRegularAt(parent, name, O_WRONLY | O_CREAT | O_EXCL, 0600);
         if (out >= 0) {
+            created = YES;
             ok = lseek(fd, 0, SEEK_SET) >= 0 && wq_stream(fd, out, &error);
             if (close(out) != 0) ok = NO;
         } else {
             error = wq_errno(errno);
         }
         if (ok && fsync(parent) != 0) ok = NO;
-        if (!ok) unlinkat(parent, name, 0);
+        if (!ok && created) unlinkat(parent, name, 0);
     }
     if (ok && fsync(parent) != 0) { ok = NO; error = wq_errno(errno); }
-    if (!ok) unlinkat(parent, name, 0);
+    if (!ok && created) unlinkat(parent, name, 0);
     close(parent);
     // Every failure is logged; of the successes the first few and then a
     // count. Deleting 10,000 files wrote 10,000 lines and pushed everything
@@ -1908,7 +1912,7 @@ BOOL wq_copy_to_local(NSString *path, NSString *dest, NSString **errorText)
     int in = wq_open(path, O_RDONLY, 0);
     if (in < 0) { if (errorText) *errorText = wq_errno(errno); return NO; }
     struct stat source, destination;
-    if (fstat(in, &source) != 0) { close(in); return NO; }
+    if (fstat(in, &source) != 0) { if (errorText) *errorText = wq_errno(errno); close(in); return NO; }
     // stat intentionally follows a destination alias for this identity check.
     if (stat(dest.fileSystemRepresentation, &destination) == 0 && WQSameObject(&source, &destination)) {
         close(in); if (errorText) *errorText = WQLocalized(@"Source and destination are the same file"); return NO;

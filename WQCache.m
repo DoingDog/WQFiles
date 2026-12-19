@@ -839,6 +839,7 @@ static NSString *WQCacheSelectionKey(WQCacheItem *item)
     _items = kept;
     [self rebuildVisibleItems];
     [self.tableView reloadData];
+    [self updateButtons];   // the only selected row may just have gone
 }
 
 - (void)excludedAppsChanged
@@ -1127,10 +1128,14 @@ static NSString *WQCacheSelectionKey(WQCacheItem *item)
                         if (WQCacheSafetyTargetMatchesContainer(full, c, relative)) {
                             if (isFile) {
                                 struct stat fst;
-                                if (lstat(full.fileSystemRepresentation, &fst) == 0 && S_ISREG(fst.st_mode)) {
+                                // errno only means something when lstat itself failed:
+                                // a target that is a folder now is not "missing".
+                                int found = lstat(full.fileSystemRepresentation, &fst);
+                                int lstatError = found == 0 ? 0 : errno;
+                                if (found == 0 && S_ISREG(fst.st_mode)) {
                                     bytes = wq_allocated_size(&fst);
                                     state = WQCacheMeasurementKnown;
-                                } else if (errno == ENOENT) state = WQCacheMeasurementMissing;
+                                } else if (lstatError == ENOENT) state = WQCacheMeasurementMissing;
                             } else {
                                 state = WQCacheMeasureDirectory(full, taskID, cancellation, &bytes);
                                 if (state == WQCacheMeasurementCancelled) return;

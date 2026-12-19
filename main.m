@@ -6305,6 +6305,12 @@ static void wq_pass_through_edge_effects(UIView *root)
     (void)animated;
     wq_pass_through_edge_effects(vc.view);
     wq_windows_stack_changed(nav);
+    // iOS 26 adds a back swipe from anywhere on the screen. It doesn't come
+    // through gestureRecognizerShouldBegin (its delegate is UIKit's own), so
+    // it could leave an editor without the unsaved-changes question: off on
+    // editor screens, where the edge swipe and Back still ask.
+    if (@available(iOS 26.0, *))
+        self.interactiveContentPopGestureRecognizer.enabled = ![vc conformsToProtocol:@protocol(WQUnsavedEditing)];
 #if WQ_TOUCH_TRACE
     wq_trace_navigation_bar(nav, [NSString stringWithFormat:@"shown %@ \"%@\"", NSStringFromClass(vc.class), vc.title ?: @""]);
 #else
@@ -8098,12 +8104,13 @@ static BOOL wq_start_screen_show_warnings(UIViewController *screen, NSArray<WQHe
     NSString *key = [NSString stringWithFormat:@"%@|%@", NSBundle.mainBundle.infoDictionary[@"CFBundleVersion"], text];
     NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
     if ([[defaults stringForKey:@"WQHealthWarned"] isEqualToString:key]) return NO;
-    [defaults setObject:key forKey:@"WQHealthWarned"];
     UIAlertController *alert = wq_alert_controller(@"Not everything works here", text, UIAlertControllerStyleAlert);
     [alert addAction:wq_alert_action(@"OK", UIAlertActionStyleCancel, ^(UIAlertAction *__unused a) { if (then) then(); })];
     UIViewController *host = screen.tabBarController ?: screen.navigationController ?: screen;
     while (host.presentedViewController) host = host.presentedViewController;
-    [host presentViewController:alert animated:YES completion:nil];
+    // "Shown once per build" is noted when it is on screen: a presentation
+    // iOS refuses (a screen on its way out) must not use up the one showing.
+    [host presentViewController:alert animated:YES completion:^{ [defaults setObject:key forKey:@"WQHealthWarned"]; }];
     return YES;
 }
 
@@ -10079,8 +10086,12 @@ static void wq_test_hotdog_carrier(UIViewController *host, void (^finish)(BOOL o
     void (^settle)(BOOL, NSUInteger, NSString *) = ^(BOOL ok, NSUInteger count, NSString *status) {
         if (settled) return;
         settled = YES;
-        UIViewController *presenter = waiting.presentingViewController ?: host;
-        [presenter dismissViewControllerAnimated:YES completion:^{ if (finish) finish(ok, count, status); }];
+        // Only the waiting alert is closed. When it never got on screen,
+        // asking `host` to dismiss closed whatever it shows, or the
+        // Settings sheet itself.
+        UIViewController *presenter = waiting.presentingViewController;
+        if (presenter) [presenter dismissViewControllerAnimated:YES completion:^{ if (finish) finish(ok, count, status); }];
+        else if (finish) finish(ok, count, status);
     };
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         NSArray<NSString *> *apps = wq_hotdog_list_dir(@"/private/var/mobile/Containers/Data/Application");

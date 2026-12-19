@@ -172,6 +172,8 @@ static BOOL wq_zip_local_header(WQZipWriter *w, WQZipEntry *e)
 
 static BOOL wq_zip_add_file(WQZipWriter *w, NSString *path, NSString *name, const struct stat *st)
 {
+    // Known before a byte is read: not after compressing 4 GB of it.
+    if (st && (uint64_t)st->st_size >= kWQZipMax32) return wq_zip_too_big(w);
     int in = w->io.openRead(path);
     if (in < 0 && w->io.skipUnreadable && (errno == EACCES || errno == EPERM)) {
         if ([w->io.expectedUnreadableNames containsObject:path.lastPathComponent]) w->io.expectedUnreadable++;

@@ -399,6 +399,10 @@ static inline NSString *WQUpdateVersionInSource(NSData *data)
     id version = [newest isKindOfClass:NSDictionary.class] ? newest[@"version"] : nil;
     if (![version isKindOfClass:NSString.class]) version = app[@"version"];
     if (![version isKindOfClass:NSString.class] || ![version length] || [version length] > 20) return nil;
+    // Digits and dots only: "0.9.80-beta" or a trailing space compares as
+    // newer than 0.9.80 and would show the banner for the installed version.
+    NSCharacterSet *other = [NSCharacterSet characterSetWithCharactersInString:@"0123456789."].invertedSet;
+    if ([version rangeOfCharacterFromSet:other].location != NSNotFound) return nil;
     return version;
 }
 

@@ -71,7 +71,9 @@ static inline void WQScanJournalRemove(NSString *key)
     [NSFileManager.defaultManager removeItemAtPath:WQScanJournalPath(key) error:nil];
 }
 // Journals nobody resumed (an app uninstalled mid-measure, a scan never
-// reopened): removed at launch once older than `age` seconds.
+// reopened): removed at launch once older than `age` seconds. A finished
+// scan's result is no such journal: the Apps and Cache Cleaner lists show it
+// until the next scan, however long ago that was.
 static inline void WQScanJournalPrune(NSTimeInterval age)
 {
     NSString *directory = WQScanJournalDirectory();
@@ -79,7 +81,11 @@ static inline void WQScanJournalPrune(NSTimeInterval age)
         if (![name hasSuffix:@".plist"]) continue;
         NSString *path = [directory stringByAppendingPathComponent:name];
         NSDate *modified = [NSFileManager.defaultManager attributesOfItemAtPath:path error:nil].fileModificationDate;
-        if (modified && -modified.timeIntervalSinceNow > age) [NSFileManager.defaultManager removeItemAtPath:path error:nil];
+        if (!modified || -modified.timeIntervalSinceNow <= age) continue;
+        id envelope = [NSDictionary dictionaryWithContentsOfFile:path];
+        id key = [envelope isKindOfClass:NSDictionary.class] ? envelope[@"key"] : nil;
+        if ([key isKindOfClass:NSString.class] && [key hasPrefix:@"task-result:"]) continue;
+        [NSFileManager.defaultManager removeItemAtPath:path error:nil];
     }
 }
 static inline NSDictionary *WQScanEncode(id object, NSArray<NSString *> *keys)

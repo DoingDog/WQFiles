@@ -123,8 +123,10 @@ static NSArray *wq_language_rules(NSString *language, NSRegularExpressionOptions
         *options |= NSRegularExpressionCaseInsensitive;
         return @[
             @[@(WQSyntaxComment), @"--[^\\n]*|/\\*[\\s\\S]*?(?:\\*/|$(?![\\s\\S]))"],
-            @[@(WQSyntaxString), @"'(?:[^']|'')*'"],
-            @[@(WQSyntaxKey), @"\"(?:[^\"]|\"\")*\"|`[^`]*`|\\[[^\\]\\n]*\\]"],
+            // Atomic, like kDQ/kSQ above: a long literal in a dump
+            // otherwise overflows the matcher and colouring ends there.
+            @[@(WQSyntaxString), @"'(?>[^']*)(?>(?:''(?>[^']*))*)'"],
+            @[@(WQSyntaxKey), @"\"(?>[^\"]*)(?>(?:\"\"(?>[^\"]*))*)\"|`[^`]*`|\\[[^\\]\\n]*\\]"],
             @[@(WQSyntaxKeyword), wq_words(kSQLKeywords)],
             @[@(WQSyntaxNumber), kNumber],
         ];

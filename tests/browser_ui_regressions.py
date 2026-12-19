@@ -349,3 +349,26 @@ for title in ('"Back Up App Data"', '"Back Up App Group"'):
     require(described, "Needs Allow Shortcuts to Read Files + Allow Shortcuts to Change Files", f"{title} names both switches")
 
 print("backup actions need the Read switch: PASS")
+
+# Third pass, third batch: the smaller items.
+main = (ROOT / "main.m").read_text()
+access = (ROOT / "WQAccess.m").read_text()
+hotdog = (ROOT / "WQHotdog.m").read_text()
+sqlite_viewer = (ROOT / "WQSQLiteViewer.m").read_text()
+backup_fd = access.split("fclonefileat(fd, parent, name, 0) == 0", 1)[1].split("NSString *wq_backup_original_path", 1)[0]
+if "if (!ok) unlinkat(parent, name, 0);" in backup_fd:
+    raise AssertionError("a backup name that was already taken is unlinked")
+require(hotdog, "memo[@(oldOff)] = (id)kCFNull;   // being emitted", "a bookmark array that names itself is refused")
+require(hotdog, "[gHDKnownInodes removeObjectForKey:canonical];", "a folder id that no longer opens is forgotten")
+require((ROOT / "WQScanJournal.h").read_text(), '[key hasPrefix:@"task-result:"]) continue;', "finished scan results are not pruned")
+require((ROOT / "WQArchive.m").read_text(), "if (st && (uint64_t)st->st_size >= kWQZipMax32) return wq_zip_too_big(w);", "a file too large for a ZIP is refused before it is read")
+require(sqlite_viewer, "if (!missing) return;", "tables are counted once")
+require(sqlite_viewer, "[_counting cancel];\n    [self.navigationController pushViewController:rows animated:YES];", "opening a table stops the counting ahead of it")
+forbid(sqlite_viewer, "(strongSelf->_pageCancel != page && strongSelf->_exportCancel != export)", "Stop appears for a page that only just started")
+forbid((ROOT / "WQInspector.m").read_text(), 'containsString:@"terminated"]', "any error with the word terminated reads as a timeout")
+require(main, "self.interactiveContentPopGestureRecognizer.enabled = ![vc conformsToProtocol:@protocol(WQUnsavedEditing)];", "the iOS 26 full-screen back swipe is off on editors")
+forbid(main, "waiting.presentingViewController ?: host", "the carrier test dismisses its host")
+require(main, 'completion:^{ [defaults setObject:key forKey:@"WQHealthWarned"]; }', "a warning counts as shown once it is on screen")
+require((ROOT / "WQWebServer.m").read_text(), "time(NULL) - ls.st_mtime > 3600", "leftovers of interrupted uploads are removed")
+
+print("December 19 third-pass checks, third batch: PASS")

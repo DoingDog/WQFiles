@@ -721,6 +721,17 @@ static NSString *WQWebRealPath(NSString *path)
         if (!_stopped) reply(409, sqliteRefusal);
         return;
     }
+    // What an upload left behind when the app was killed in the middle of
+    // it: such a file is hidden from every list, so nobody else removes it.
+    // An hour old is no upload still being written.
+    for (NSString *left in wq_list(dir, NULL) ?: @[]) {
+        if (![left.lowercaseString hasPrefix:kWQUploadStagePrefix]) continue;
+        NSString *stale = [dir stringByAppendingPathComponent:left];
+        struct stat ls;
+        if (lstat(stale.fileSystemRepresentation, &ls) == 0 && S_ISREG(ls.st_mode) && time(NULL) - ls.st_mtime > 3600 &&
+            unlink(stale.fileSystemRepresentation) == 0)
+            wq_log(@"wifi sharing: removed a leftover of an interrupted upload (%lld bytes)", (long long)ls.st_size);
+    }
     // Stage the bytes on the destination volume outside the publish lock.
     // Only the final no-replace rename is serialized with Stop.
     NSString *stageName = [kWQUploadStagePrefix stringByAppendingString:NSUUID.UUID.UUIDString];

@@ -456,6 +456,14 @@ static NSString *wq_inspector_text(NSData *bytes, BOOL truncated)
 
 static void wq_inspector_release_bytes(void *bytes, void *context) { (void)bytes; CFRelease(context); }
 
+// What JavaScriptCore reports when the watchdog stops a script. Looking for
+// the word "terminated" alone took any error with that word in it (a
+// script's own "connection terminated by peer") for a timeout.
+static BOOL wq_inspector_was_terminated(NSString *exceptionText)
+{
+    return [exceptionText hasSuffix:@"JavaScript execution terminated."];
+}
+
 WQInspectorResult *wq_inspector_run(WQInspector *inspector, NSData *bytes, BOOL truncated,
                                     NSString *fileName, unsigned long long fileSize,
                                     NSTimeInterval timeLimit, NSArray<NSString *> **logOut, NSString **error)
@@ -546,7 +554,7 @@ WQInspectorResult *wq_inspector_run(WQInspector *inspector, NSData *bytes, BOOL 
     }
     if (logOut) *logOut = [log copy];
     if (exceptionText) {
-        if ([exceptionText containsString:@"terminated"])
+        if (wq_inspector_was_terminated(exceptionText))
             exceptionText = WQLocalizedFormat(@"The script took longer than %.0f seconds and was stopped.", timeLimit);
         if (error) *error = exceptionText;
         return nil;
@@ -557,7 +565,7 @@ WQInspectorResult *wq_inspector_run(WQInspector *inspector, NSData *bytes, BOOL 
     BOOL timedOut = NO;
     exceptionText = nil;
     NSString *problem = wq_inspector_check(result, out, started + 2 * timeLimit, &timedOut);
-    if (timedOut || [exceptionText containsString:@"terminated"])
+    if (timedOut || wq_inspector_was_terminated(exceptionText))
         problem = WQLocalizedFormat(@"The script took longer than %.0f seconds and was stopped.", timeLimit);
     else if (!problem && exceptionText)
         problem = exceptionText;   // a getter, toJSON or toString threw while the result was read

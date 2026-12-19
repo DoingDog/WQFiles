@@ -458,6 +458,9 @@ static uint32_t wq_bm_emit(NSData *src, NSUInteger hdr, uint32_t oldOff,
     if (oldOff == leafOldOff && leaf)
         return wq_bm_append(body, leafType, leaf.bytes, (uint32_t)leaf.length);
     NSNumber *seen = memo[@(oldOff)];
+    // An array that names itself or one it sits in (a damaged saved
+    // bookmark) would recurse until the stack ran out, on every grant.
+    if ((id)seen == (id)kCFNull) { *bad = YES; return 0; }
     if (seen) return seen.unsignedIntValue;
 
     BOOL ok = YES;
@@ -468,6 +471,7 @@ static uint32_t wq_bm_emit(NSData *src, NSUInteger hdr, uint32_t oldOff,
 
     uint32_t newOff;
     if (type == 0x0601) {
+        memo[@(oldOff)] = (id)kCFNull;   // being emitted
         NSMutableArray *children = [NSMutableArray array];
         for (uint32_t i = 0; i + 4 <= len; i += 4) {
             uint32_t c = wq_bm_read32(src, base + 8 + i, &ok);
@@ -1704,6 +1708,13 @@ static int64_t wq_hd_try_fid(NSString *canonical, NSString **outError)
     if (!wq_hd_openable(canonical)) {
         if (outError) *outError = [NSString stringWithFormat:@"fid=%llu token didn't open the path", ino];
         wq_hd_release(handle);
+        // The remembered number may belong to a folder that was since
+        // removed and made again: forget it, so the next try looks it up
+        // instead of failing the same way until the app is restarted.
+        NSRecursiveLock *lock = wq_hd_lock();
+        [lock lock];
+        [gHDKnownInodes removeObjectForKey:canonical];
+        [lock unlock];
         return -5;
     }
     return handle;
