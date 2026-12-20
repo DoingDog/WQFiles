@@ -52,6 +52,30 @@ static NSDictionary *result(void)
         [self runWindowsTest:[arguments containsObject:@"windows-relaunch"]];
         return;
     }
+    if ([arguments containsObject:@"minimal-home"]) {
+        // For the screenshot: Home in Minimal with Favorites as rows (issue #123).
+        NSString *documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+        NSMutableArray *favorites = [NSMutableArray new];
+        for (NSString *name in @[@"AirDrop", @"Downloads", @"Projects"]) {
+            NSString *dir = [documents stringByAppendingPathComponent:name];
+            [NSFileManager.defaultManager createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
+            [favorites addObject:@{ @"path": dir, @"title": name, @"readOnly": @NO }];
+        }
+        [NSUserDefaults.standardUserDefaults setObject:favorites forKey:@"WQFavorites"];
+        [NSUserDefaults.standardUserDefaults setInteger:2 forKey:@"WQHomeLayout"];
+        [NSUserDefaults.standardUserDefaults setBool:YES forKey:@"WQFavoritesOnTop"];
+        [NSUserDefaults.standardUserDefaults removeObjectForKey:WQWindowsDefaultsKey];
+        self.tabs = wq_windows_testing_tabs(NO);
+        self.window.rootViewController = self.tabs;
+        [self.window makeKeyAndVisible];
+        after(1.5, ^{
+            [NSUserDefaults.standardUserDefaults removeObjectForKey:@"WQHomeLayout"];
+            [NSUserDefaults.standardUserDefaults removeObjectForKey:@"WQFavorites"];
+            [NSUserDefaults.standardUserDefaults removeObjectForKey:@"WQFavoritesOnTop"];
+            mark(@"minimal-home-shown");
+        });
+        return;
+    }
     (void)wq_scan_queue();
     wq_cache_custom_target_add(@"com.example.fixture", @"Fixture", @"/fixture", @"Library/Fixture", NO, YES);
     // The app's own entry point installs this; the fixture has its own main.
@@ -385,7 +409,49 @@ static UICollectionViewController *shownSwitcher(UITabBarController *tabs)
                                                             wq_open_in_new_window(tabs.selectedViewController, wq_app_backup_root(), WQLocalized(@"App Backups"), NO);
                                                             require([savedWindows().currentWindow.folders.firstObject[@"titleKey"] isEqualToString:@"App Backups"],
                                                                     @"built-in place saved by its key");
-                                                            mark(@"windows-passed");
+                                                            // Issue #123 and Minimal's Favorites: rows like Containers, and
+                                                            // a move in the list's Edit mode changes the saved order and Home.
+                                                            NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+                                                            [defaults setObject:@[@{ @"path": a, @"title": @"FavA", @"readOnly": @NO },
+                                                                                  @{ @"path": b, @"title": @"FavB", @"readOnly": @NO }] forKey:@"WQFavorites"];
+                                                            [defaults setInteger:2 forKey:@"WQHomeLayout"];   // Minimal
+                                                            selectTab(tabs, 0);
+                                                            UINavigationController *homeNav = (UINavigationController *)tabs.selectedViewController;
+                                                            [homeNav popToRootViewControllerAnimated:NO];
+                                                            UIViewController *home = homeNav.viewControllers.firstObject;
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Warc-performSelector-leaks"
+                                                            [home performSelector:NSSelectorFromString(@"refreshHomeLayout")];
+                                                            [home performSelector:NSSelectorFromString(@"rebuildFavorites")];
+#pragma clang diagnostic pop
+                                                            NSArray *(^rowTitles)(void) = ^NSArray * {
+                                                                UIStackView *list = [home valueForKey:@"_favoritesList"];
+                                                                NSMutableArray *titles = [NSMutableArray new];
+                                                                for (UIView *row in list.arrangedSubviews)
+                                                                    if ([row.accessibilityIdentifier isEqualToString:@"favorite-row"])
+                                                                        [titles addObject:((UILabel *)[row valueForKey:@"titleLabel"]).text ?: @""];
+                                                                return titles;
+                                                            };
+                                                            UIView *rail = [home valueForKey:@"_favoritesRail"];
+                                                            require([rowTitles() isEqual:(@[@"FavA", @"FavB"])] && rail.hidden, @"minimal-favorites-are-rows");
+                                                            UITableViewController *list = [NSClassFromString(@"WQFavoritesViewController") new];
+                                                            [list setValue:@YES forKey:@"startsEditing"];
+                                                            [homeNav pushViewController:list animated:NO];
+                                                            after(0.6, ^{
+                                                                require(list.isEditing, @"edit-order-opens-editing");
+                                                                [list.tableView.dataSource tableView:list.tableView
+                                                                                  moveRowAtIndexPath:[NSIndexPath indexPathForRow:1 inSection:0]
+                                                                                         toIndexPath:[NSIndexPath indexPathForRow:0 inSection:0]];
+                                                                require([[[defaults arrayForKey:@"WQFavorites"] valueForKey:@"title"] isEqual:(@[@"FavB", @"FavA"])],
+                                                                        @"favorites-order-saved");
+                                                                [homeNav popToRootViewControllerAnimated:NO];
+                                                                after(0.6, ^{
+                                                                    require([rowTitles() isEqual:(@[@"FavB", @"FavA"])], @"home-follows-favorites-order");
+                                                                    [defaults removeObjectForKey:@"WQHomeLayout"];
+                                                                    [defaults removeObjectForKey:@"WQFavorites"];
+                                                                    mark(@"windows-passed");
+                                                                });
+                                                            });
                                                         });
                                                     });
                                                 });

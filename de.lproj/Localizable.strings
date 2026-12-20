@@ -1450,3 +1450,4 @@
 "Restore Windows" = "Fenster wiederherstellen";
 "Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "Fenster wiederherstellen: Alle offenen Fenster kommen zurück, wenn WQ Files wieder startet. Wenn aus, nur das vordere Fenster, und nur mit „Letzten Ordner wieder öffnen“.";
 "Not imported: %@ is left here from an earlier SQLite database named %@, and SQLite would read it as part of the imported file. Import the file under another name." = "Nicht importiert: %@ stammt noch von einer früheren SQLite-Datenbank namens %@, und SQLite würde sie als Teil der importierten Datei lesen. Importiere die Datei unter einem anderen Namen.";
+"Edit Order…" = "Reihenfolge ändern…";

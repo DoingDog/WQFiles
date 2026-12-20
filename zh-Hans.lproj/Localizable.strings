@@ -1454,3 +1454,4 @@
 "Restore Windows" = "恢复窗口";
 "Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "恢复窗口：再次启动 WQ Files 时，所有打开的窗口都会回来。关闭时，只有最前面的窗口会回来，而且仅在开启“重新打开上次的文件夹”时。";
 "Not imported: %@ is left here from an earlier SQLite database named %@, and SQLite would read it as part of the imported file. Import the file under another name." = "未导入：%@ 是此前名为 %@ 的 SQLite 数据库留下的文件，SQLite 会把它当作导入文件的一部分读取。请用其他名称导入该文件。";
+"Edit Order…" = "编辑顺序…";

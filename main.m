@@ -1153,6 +1153,20 @@ void wq_set_favorite(NSString *path, NSString *_Nullable title, BOOL readOnly, B
     [NSUserDefaults.standardUserDefaults setObject:favorites forKey:kWQFavorites];
 }
 
+// Moves the Favorite at `from` to `to` (issue #123). The indices are those of
+// wq_favorites(), the list every Favorites screen shows.
+static BOOL wq_move_favorite(NSUInteger from, NSUInteger to)
+{
+    NSMutableArray *favorites = [wq_favorites() mutableCopy];
+    if (from >= favorites.count || to >= favorites.count) return NO;
+    if (from == to) return YES;
+    NSDictionary *moved = favorites[from];
+    [favorites removeObjectAtIndex:from];
+    [favorites insertObject:moved atIndex:to];
+    [NSUserDefaults.standardUserDefaults setObject:favorites forKey:kWQFavorites];
+    return YES;
+}
+
 // Recent folders and files (home screen "Recent", classic Tools → Recent).
 // Newest first, at most kWQRecentsMax. Entry points that are always on the
 // home screen (container roots, backups) aren't recorded. Drilling down
@@ -7291,6 +7305,8 @@ static UIBarButtonItem *wq_recent_bar_button(UIViewController *host)
 }
 
 @interface WQFavoritesViewController : UITableViewController
+// Opens in Edit mode, to change the order (Home's Edit Order…).
+@property (nonatomic) BOOL startsEditing;
 @end
 
 @implementation WQFavoritesViewController {
@@ -7306,7 +7322,38 @@ static UIBarButtonItem *wq_recent_bar_button(UIViewController *host)
 {
     [super viewWillAppear:animated];
     self.title = WQLocalized(@"Favorites");
+    self.navigationItem.rightBarButtonItem = self.editButtonItem;
     [self reloadFavorites];
+    if (_startsEditing) {
+        _startsEditing = NO;
+        [self setEditing:YES animated:NO];
+    }
+}
+
+// Issue #123: drag to change the order; it is saved as soon as a row lands.
+- (BOOL)tableView:(UITableView *)tableView canMoveRowAtIndexPath:(NSIndexPath *)indexPath
+{
+    return _favorites.count > 1;
+}
+
+- (void)tableView:(UITableView *)tableView moveRowAtIndexPath:(NSIndexPath *)from toIndexPath:(NSIndexPath *)to
+{
+    if (!wq_move_favorite((NSUInteger)from.row, (NSUInteger)to.row)) [tableView reloadData];
+    _favorites = wq_favorites();
+}
+
+- (void)tableView:(UITableView *)tableView commitEditingStyle:(UITableViewCellEditingStyle)style forRowAtIndexPath:(NSIndexPath *)indexPath
+{
+    if (style != UITableViewCellEditingStyleDelete || (NSUInteger)indexPath.row >= _favorites.count) return;
+    wq_set_favorite(_favorites[(NSUInteger)indexPath.row][@"path"], nil, NO, NO);
+    _favorites = wq_favorites();
+    [tableView deleteRowsAtIndexPaths:@[indexPath] withRowAnimation:UITableViewRowAnimationAutomatic];
+    if (!_favorites.count) [self setEditing:NO animated:YES];
+}
+
+- (NSString *)tableView:(UITableView *)tableView titleForDeleteConfirmationButtonForRowAtIndexPath:(NSIndexPath *)indexPath
+{
+    return WQLocalized(@"Remove from Favorites");
 }
 
 - (void)reloadFavorites
@@ -7342,6 +7389,7 @@ static UIBarButtonItem *wq_recent_bar_button(UIViewController *host)
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
 {
     [tableView deselectRowAtIndexPath:indexPath animated:YES];
+    if (tableView.isEditing) return;
     NSDictionary *favorite = _favorites[(NSUInteger)indexPath.row];
     NSString *path = favorite[@"path"];
     dispatch_async(wq_io(), ^{
@@ -8793,6 +8841,7 @@ static void wq_present_go_to_path(UIViewController *host, void (^openFolder)(NSS
     WQHomeLayout _homeLayout;
     BOOL _wideHome, _tallHome;
     UIView *_favoritesHeader, *_favoritesRail;
+    UIStackView *_favoritesList;   // Minimal: rows like Containers instead of the pills
     NSLayoutConstraint *_favoritesRailHeight;   // 38: pills; 52: Flow cards
     UIStackView *_systemRows;
     UIView *_systemSection;
@@ -8936,6 +8985,8 @@ static void wq_present_go_to_path(UIViewController *host, void (^openFolder)(NSS
 
     _favoritesHeader = [self buildFavoritesHeader];
     _favoritesRail = [self buildFavoritesRail];
+    _favoritesList = [UIStackView new];
+    _favoritesList.axis = UILayoutConstraintAxisVertical;
     [self placeFavorites];
 
     [self buildSystemSection];
@@ -9231,17 +9282,29 @@ static void wq_present_go_to_path(UIViewController *host, void (^openFolder)(NSS
             }];
         }];
         top.state = onTop ? UIMenuElementStateOn : UIMenuElementStateOff;
-        completion(@[top]);
+        if (wq_favorites().count < 2) { completion(@[top]); return; }
+        UIAction *order = [UIAction actionWithTitle:WQLocalizedNullable(@"Edit Order…") image:[UIImage systemImageNamed:@"arrow.up.arrow.down"]
+                                         identifier:nil handler:^(UIAction *__unused a) { [weakSelf editFavoritesOrder]; }];
+        completion(@[order, top]);
     }]]];
     more.showsMenuAsPrimaryAction = YES;
     [header addArrangedSubview:more];
     return header;
 }
 
+// Issue #123: the Favorites list in Edit mode; Home rebuilds the row when
+// it comes back (viewWillAppear).
+- (void)editFavoritesOrder
+{
+    WQFavoritesViewController *list = [WQFavoritesViewController new];
+    list.startsEditing = YES;
+    [self.navigationController pushViewController:list animated:YES];
+}
+
 - (void)placeFavorites
 {
-    if (!_favoritesHeader || !_favoritesRail) return;
-    for (UIView *view in @[_favoritesHeader, _favoritesRail]) {
+    if (!_favoritesHeader || !_favoritesRail || !_favoritesList) return;
+    for (UIView *view in @[_favoritesHeader, _favoritesRail, _favoritesList]) {
         [_contentStack removeArrangedSubview:view];
         [view removeFromSuperview];
     }
@@ -9251,7 +9314,9 @@ static void wq_present_go_to_path(UIViewController *host, void (^openFolder)(NSS
     else if (!onTop) index++;   // after Tools, or before Containers
     [_contentStack insertArrangedSubview:_favoritesHeader atIndex:index];
     [_contentStack insertArrangedSubview:_favoritesRail atIndex:index + 1];
-    [_contentStack setCustomSpacing:16 afterView:_favoritesHeader];
+    [_contentStack insertArrangedSubview:_favoritesList atIndex:index + 2];
+    // Minimal's rows sit under their header like Containers'.
+    [_contentStack setCustomSpacing:_homeLayout == WQHomeLayoutMinimal ? 10 : 16 afterView:_favoritesHeader];
 }
 
 - (void)viewDidLayoutSubviews
@@ -9495,18 +9560,27 @@ static void wq_present_go_to_path(UIViewController *host, void (^openFolder)(NSS
 
 - (void)rebuildFavorites
 {
-    for (UIView *view in _favoritesStack.arrangedSubviews) {
-        [_favoritesStack removeArrangedSubview:view];
-        [view removeFromSuperview];
+    for (UIStackView *stack in @[_favoritesStack, _favoritesList]) {
+        for (UIView *view in stack.arrangedSubviews) {
+            [stack removeArrangedSubview:view];
+            [view removeFromSuperview];
+        }
     }
+    // Minimal draws Favorites as rows, like Containers and Tools; the other
+    // layouts keep the scrolling pills or Flow cards.
+    BOOL rows = _homeLayout == WQHomeLayoutMinimal;
+    _favoritesRail.hidden = rows;
+    _favoritesList.hidden = !rows;
+    if (_favoritesHeader.superview) [_contentStack setCustomSpacing:rows ? 10 : 16 afterView:_favoritesHeader];
     NSArray<NSDictionary *> *favorites = wq_favorites();
     if (!favorites.count) {
         UILabel *empty = [UILabel new];
         empty.text = WQLocalizedNullable(@"Add a folder from its More menu.");
         empty.font = [UIFont preferredFontForTextStyle:UIFontTextStyleFootnote];
+        empty.adjustsFontForContentSizeCategory = YES;
         empty.numberOfLines = 0;
         empty.textColor = UIColor.tertiaryLabelColor;
-        [_favoritesStack addArrangedSubview:empty];
+        [rows ? _favoritesList : _favoritesStack addArrangedSubview:empty];
         return;
     }
     __weak typeof(self) weakSelf = self;
@@ -9519,6 +9593,33 @@ static void wq_present_go_to_path(UIViewController *host, void (^openFolder)(NSS
         UIAction *tap = [UIAction actionWithHandler:^(UIAction *__unused a) {
             [weakSelf openPath:path title:entry[@"title"] ?: path.lastPathComponent];
         }];
+        NSString *rowTitle = entry[@"title"] ?: path.lastPathComponent;
+        UIMenu *(^menuFor)(void) = ^UIMenu * {
+            UIAction *open = [UIAction actionWithTitle:WQLocalizedNullable(@"Open") image:[UIImage systemImageNamed:@"folder"] identifier:nil
+                                               handler:^(UIAction *__unused a) { [weakSelf openPath:path title:rowTitle]; }];
+            UIAction *copy = [UIAction actionWithTitle:WQLocalizedNullable(@"Copy Path") image:[UIImage systemImageNamed:@"doc.on.doc"] identifier:nil
+                                               handler:^(UIAction *__unused a) { UIPasteboard.generalPasteboard.string = path; }];
+            UIAction *remove = [UIAction actionWithTitle:WQLocalized(@"Remove from Favorites") image:[UIImage systemImageNamed:@"star.slash"] identifier:nil
+                                                 handler:^(UIAction *__unused a) {
+                wq_set_favorite(path, nil, NO, NO);
+                [weakSelf rebuildFavorites];
+            }];
+            remove.attributes = UIMenuElementAttributesDestructive;
+            UIAction *window = [UIAction actionWithTitle:WQLocalizedNullable(@"Open in New Window") image:[UIImage systemImageNamed:@"plus.square.on.square"]
+                                              identifier:nil handler:^(UIAction *__unused a) { wq_open_in_new_window(weakSelf, path, rowTitle, NO); }];
+            return [UIMenu menuWithTitle:rowTitle children:wq_windows_available() ? @[open, window, copy, remove] : @[open, copy, remove]];
+        };
+        if (rows) {
+            WQPrismCardView *card = [[WQPrismCardView alloc] initWithTitle:rowTitle meta:[self shortPath:path]
+                                                                    symbol:@"star" tone:@"amber" compact:NO];
+            [card addAction:tap forControlEvents:UIControlEventTouchUpInside];
+            card.moreButton.menu = menuFor();
+            card.metaLabel.semanticContentAttribute = UISemanticContentAttributeForceLeftToRight;
+            card.metaLabel.textAlignment = NSTextAlignmentLeft;
+            card.accessibilityIdentifier = @"favorite-row";
+            [_favoritesList addArrangedSubview:card];
+            continue;
+        }
         UIButton *button;
         if (flow) {
             button = [[WQFlowFavoriteButton alloc] initWithTitle:entry[@"title"] ?: path.lastPathComponent];
@@ -9535,20 +9636,7 @@ static void wq_present_go_to_path(UIViewController *host, void (^openFolder)(NSS
             button.tintColor = UIColor.systemOrangeColor;
         }
         // Long press: the menu; a tap still opens the folder.
-        NSString *title = entry[@"title"] ?: path.lastPathComponent;
-        UIAction *open = [UIAction actionWithTitle:WQLocalizedNullable(@"Open") image:[UIImage systemImageNamed:@"folder"] identifier:nil
-                                           handler:^(UIAction *__unused a) { [weakSelf openPath:path title:title]; }];
-        UIAction *copy = [UIAction actionWithTitle:WQLocalizedNullable(@"Copy Path") image:[UIImage systemImageNamed:@"doc.on.doc"] identifier:nil
-                                           handler:^(UIAction *__unused a) { UIPasteboard.generalPasteboard.string = path; }];
-        UIAction *remove = [UIAction actionWithTitle:WQLocalized(@"Remove from Favorites") image:[UIImage systemImageNamed:@"star.slash"] identifier:nil
-                                             handler:^(UIAction *__unused a) {
-            wq_set_favorite(path, nil, NO, NO);
-            [weakSelf rebuildFavorites];
-        }];
-        remove.attributes = UIMenuElementAttributesDestructive;
-        UIAction *window = [UIAction actionWithTitle:WQLocalizedNullable(@"Open in New Window") image:[UIImage systemImageNamed:@"plus.square.on.square"]
-                                          identifier:nil handler:^(UIAction *__unused a) { wq_open_in_new_window(weakSelf, path, title, NO); }];
-        button.menu = [UIMenu menuWithTitle:title children:wq_windows_available() ? @[open, window, copy, remove] : @[open, copy, remove]];
+        button.menu = menuFor();
         button.showsMenuAsPrimaryAction = NO;
         [_favoritesStack addArrangedSubview:button];
     }

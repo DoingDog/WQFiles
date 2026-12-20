@@ -55,4 +55,9 @@ xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" windows-relaunch
 wait_marker windows-passed
 xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/windows-relaunched.png"
 xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
+# Minimal Home with Favorites as rows (issue #123), for a look.
+xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" minimal-home
+wait_marker minimal-home-shown
+xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/minimal-home.png"
+xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
 printf 'UIKit navigation, reconstruction, background/foreground, relaunch and windows checks: PASS\nArtifacts: %s\n' "$OUT"

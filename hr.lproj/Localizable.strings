@@ -1454,3 +1454,4 @@
 "Restore Windows" = "Vrati prozore";
 "Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "Vrati prozore: svi otvoreni prozori vraćaju se kad se WQ Files ponovno pokrene. Kad je isključeno, vraća se samo prednji prozor, i to samo uz „Ponovno otvori posljednju mapu”.";
 "Not imported: %@ is left here from an earlier SQLite database named %@, and SQLite would read it as part of the imported file. Import the file under another name." = "Nije uvezeno: %@ je ovdje ostao od ranije SQLite baze podataka nazvane %@, i SQLite bi ga čitao kao dio uvezene datoteke. Uvezite datoteku pod drugim nazivom.";
+"Edit Order…" = "Uredi redoslijed…";

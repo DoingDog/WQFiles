@@ -421,3 +421,6 @@ card = main.split("@implementation WQWindowCardCell", 1)[1].split("@end", 1)[0]
 if card.count("adjustsFontForContentSizeCategory = YES") < 2:
     raise AssertionError("window card labels follow a text-size change")
 require(main, "name:UIContentSizeCategoryDidChangeNotification object:nil];\n", "the switcher measures its cards again after a text-size change")
+# Favorites order (issue #123) and Minimal's Favorites rows
+require(main, "- (void)tableView:(UITableView *)tableView moveRowAtIndexPath:(NSIndexPath *)from toIndexPath:(NSIndexPath *)to\n{\n    if (!wq_move_favorite(", "Favorites can be reordered and the order is saved")
+require(main, "BOOL rows = _homeLayout == WQHomeLayoutMinimal;", "Minimal shows Favorites as rows like Containers")
