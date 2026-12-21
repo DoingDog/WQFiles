@@ -1136,7 +1136,7 @@
 "Select Automatically" = "자동으로 선택";
 "Always Select: it's selected after every scan and by Select All, like caches. Select by Hand: you pick it each time. You can change this later by touching and holding it in the Cache Cleaner.\n\nOnly add what the app can do without: anything it keeps there (drafts, downloads, logins) is gone once cleaned." = "항상 선택: 캐시처럼 스캔할 때마다, 그리고 모두 선택 시 선택됩니다. 직접 선택: 매번 직접 고릅니다. 나중에 캐시 정리기에서 길게 눌러 바꿀 수 있습니다.\n\n앱에 없어도 되는 것만 추가하세요. 앱이 그곳에 보관하는 것(임시 저장본, 다운로드, 로그인)은 정리 후 사라집니다.";
 "App Store Icons" = "App Store 아이콘";
-"App Store Icons: other apps' icons can't be read with worse_query. When on, WQ Files asks Apple's App Store for them, which sends the ids of your apps to Apple, along with your region and preferred languages. For a sideloaded app, touch and hold it and use Choose Icon." = "App Store 아이콘: worse_query로는 다른 앱의 아이콘을 읽을 수 없습니다. 켜면 WQ Files가 Apple의 App Store에 요청하며, 이때 앱 ID가 지역 및 선호 언어와 함께 Apple로 전송됩니다. 사이드로드한 앱은 길게 누른 다음 '아이콘 선택'을 사용하십시오.";
+"App Store Icons: iOS often doesn't let WQ Files read other apps' icons. When on, WQ Files asks Apple's App Store for them, which sends the ids of your apps to Apple, along with your region and preferred languages. For a sideloaded app, touch and hold it and use Choose Icon." = "App Store 아이콘: iOS에서는 WQ Files가 다른 앱의 아이콘을 읽지 못하는 경우가 많습니다. 켜면 WQ Files가 Apple의 App Store에 요청하며, 이때 앱 ID가 지역 및 선호 언어와 함께 Apple로 전송됩니다. 사이드로드한 앱은 길게 누른 다음 '아이콘 선택'을 사용하십시오.";
 "Another app is using this file and has locked it. Quit that app and try again." = "다른 앱이 이 파일을 사용 중이며 잠갔습니다. 해당 앱을 종료한 다음 다시 시도하십시오.";
 "Not changed: %@ belongs to the same SQLite database and another app is using it. Its files are only changed together. Quit that app and try again." = "변경되지 않음: %@ 파일이 같은 SQLite 데이터베이스에 속하며 다른 앱이 사용 중입니다. 데이터베이스 파일은 함께만 변경됩니다. 해당 앱을 종료한 다음 다시 시도하십시오.";
 "Not changed: %@ of the same SQLite database failed, and its files are only changed together." = "변경되지 않음: 같은 SQLite 데이터베이스의 %@ 파일이 실패했으며, 데이터베이스 파일은 함께만 변경됩니다.";
@@ -1455,3 +1455,6 @@
 "Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "윈도우 복원: WQ Files를 다시 시작하면 열려 있던 모든 윈도우가 돌아옵니다. 끄면 맨 앞의 윈도우만, 그리고 '마지막 폴더 다시 열기'가 켜져 있을 때만 돌아옵니다.";
 "Not imported: %@ is left here from an earlier SQLite database named %@, and SQLite would read it as part of the imported file. Import the file under another name." = "가져오지 않음: %@은(는) 이전 SQLite 데이터베이스 %@에서 남은 파일이며, SQLite가 가져온 파일의 일부로 읽게 됩니다. 다른 이름으로 가져오세요.";
 "Edit Order…" = "순서 편집…";
+"Upload failed: the connection was lost. Keep WQ Files open and on screen until the upload finishes." = "업로드 실패: 연결이 끊어졌습니다. 업로드가 끝날 때까지 WQ Files를 열어 화면에 둔 채로 두세요.";
+"Sharing stopped because WQ Files went to the background. An upload that was still running did not finish." = "WQ Files가 백그라운드로 전환되어 공유가 중단되었습니다. 진행 중이던 업로드는 완료되지 않았습니다.";
+"Compact List" = "간결한 목록";

@@ -8,8 +8,14 @@
 #import "../WQAccess.h"
 #import "../WQDir.h"
 #import "../WQWindows.h"
+#import "../WQWebServer.h"
 #import <objc/message.h>
 #include <sys/stat.h>
+#import <ImageIO/ImageIO.h>
+#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
 
 UITabBarController *wq_windows_testing_tabs(BOOL atLaunch);
 
@@ -35,6 +41,104 @@ static NSDictionary *result(void)
                           @"records": @[@{@"path": @"/fixture/Library/Fixture", @"relativePath": @"Library/Fixture"}]}],
              @"note": @"", @"complete": @YES};
 }
+// Wi-Fi sharing uploads against the real server: the page's check before
+// a file, refusals that reach the browser as their reason (the rest of the
+// body is read first), and a normal upload.
+typedef struct { NSInteger status; NSString *text; NSError *error; } WebReply;
+static WebReply webRequest(WQWebServer *server, NSString *method, NSString *path, NSDictionary *headers, NSData *body)
+{
+    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:path relativeToURL:[NSURL URLWithString:server.address]]];
+    request.HTTPMethod = method;
+    request.timeoutInterval = 60;
+    NSString *login = [[[NSString stringWithFormat:@"%@:%@", server.user, server.password] dataUsingEncoding:NSUTF8StringEncoding] base64EncodedStringWithOptions:0];
+    [request setValue:[@"Basic " stringByAppendingString:login] forHTTPHeaderField:@"Authorization"];
+    [headers enumerateKeysAndObjectsUsingBlock:^(NSString *k, NSString *v, BOOL *stop) { (void)stop; [request setValue:v forHTTPHeaderField:k]; }];
+    __block WebReply reply = {0, @"", nil};
+    dispatch_semaphore_t done = dispatch_semaphore_create(0);
+    void (^finish)(NSData *, NSURLResponse *, NSError *) = ^(NSData *data, NSURLResponse *response, NSError *error) {
+        reply.status = [(NSHTTPURLResponse *)response statusCode];
+        reply.text = data ? [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding] ?: @"" : @"";
+        reply.error = error;
+        dispatch_semaphore_signal(done);
+    };
+    NSURLSession *session = [NSURLSession sessionWithConfiguration:NSURLSessionConfiguration.ephemeralSessionConfiguration];
+    NSURLSessionTask *task = body ? [session uploadTaskWithRequest:request fromData:body completionHandler:finish]
+                                  : [session dataTaskWithRequest:request completionHandler:finish];
+    [task resume];
+    dispatch_semaphore_wait(done, DISPATCH_TIME_FOREVER);
+    [session invalidateAndCancel];
+    NSLog(@"web %@ %@ -> %ld %@ %@", method, path, (long)reply.status, reply.text, reply.error.localizedDescription ?: @"");
+    return reply;
+}
+// Like a browser: sends the whole body first and only then reads the answer.
+// Returns the status line's code, or -1 when the connection broke (what the
+// page reports as "network").
+static NSInteger rawPut(WQWebServer *server, NSString *path, NSUInteger length)
+{
+    NSURL *url = [NSURL URLWithString:server.address];
+    int fd = socket(AF_INET, SOCK_STREAM, 0);
+    int one = 1;
+    setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &one, sizeof one);
+    struct sockaddr_in addr = {.sin_len = sizeof addr, .sin_family = AF_INET, .sin_port = htons(url.port.unsignedShortValue)};
+    inet_pton(AF_INET, url.host.UTF8String, &addr.sin_addr);
+    if (connect(fd, (struct sockaddr *)&addr, sizeof addr) != 0) { close(fd); return -2; }
+    NSString *login = [[[NSString stringWithFormat:@"%@:%@", server.user, server.password] dataUsingEncoding:NSUTF8StringEncoding] base64EncodedStringWithOptions:0];
+    NSString *head = [NSString stringWithFormat:@"PUT /%@ HTTP/1.1\r\nHost: %@\r\nAuthorization: Basic %@\r\nX-WQ-Upload: 1\r\nContent-Length: %lu\r\n\r\n",
+                      path, url.host, login, (unsigned long)length];
+    BOOL broken = send(fd, head.UTF8String, strlen(head.UTF8String), 0) < 0;
+    static char zeros[64 * 1024];
+    for (NSUInteger sent = 0; !broken && sent < length; ) {
+        ssize_t n = send(fd, zeros, MIN(sizeof zeros, length - sent), 0);
+        if (n <= 0) broken = YES; else sent += (NSUInteger)n;
+    }
+    char answer[256] = {0};
+    ssize_t got = broken ? -1 : recv(fd, answer, sizeof answer - 1, 0);
+    close(fd);
+    if (got <= 12) return -1;
+    return atoi(answer + 9);   // "HTTP/1.1 404 …"
+}
+static void runWifiUploadTest(void)
+{
+    NSString *documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+    NSString *root = [documents stringByAppendingPathComponent:@"WebUpload"];
+    [NSFileManager.defaultManager removeItemAtPath:root error:nil];
+    [NSFileManager.defaultManager createDirectoryAtPath:root withIntermediateDirectories:YES attributes:nil error:nil];
+    WQWebServer *server = [[WQWebServer alloc] initWithRoot:root title:@"WebUpload" rootEntries:nil];
+    server.allowUploads = YES;
+    NSString *error = nil;
+    require([server start:&error], [NSString stringWithFormat:@"sharing-starts-%@", error ?: @""]);
+    NSDictionary *upload = @{@"X-WQ-Upload": @"1"};
+    NSDictionary *(^sized)(NSString *) = ^(NSString *size) { return @{@"X-WQ-Upload": @"1", @"X-WQ-Size": size}; };
+
+    WebReply r = webRequest(server, @"GET", @"upload/small.txt", sized(@"5"), nil);
+    require(r.status == 200, @"upload-check-accepts");
+    r = webRequest(server, @"GET", @"upload/huge.bin", sized(@"1000000000000000000"), nil);
+    require(r.status == 507 && [r.text containsString:@"space"], @"upload-check-reports-space");
+    r = webRequest(server, @"GET", @"upload/missing/a.bin", sized(@"5"), nil);
+    require(r.status == 404, @"upload-check-reports-missing-folder");
+    r = webRequest(server, @"GET", @"upload/small.txt", @{@"X-WQ-Size": @"5"}, nil);
+    require(r.status == 403, @"upload-check-needs-page-header");
+
+    // Refused after the browser started sending: it still gets the answer.
+    require(rawPut(server, @"upload/missing/big.bin", 48 * 1024 * 1024) == 404, @"refused-upload-answer-reaches-browser");
+    server.allowUploads = NO;
+    require(rawPut(server, @"upload/big.bin", 48 * 1024 * 1024) == 403, @"uploads-off-answer-reaches-browser");
+    server.allowUploads = YES;
+
+    r = webRequest(server, @"PUT", @"upload/small.txt", upload, [@"hello" dataUsingEncoding:NSUTF8StringEncoding]);
+    require(r.status == 201, @"upload-succeeds");
+    NSString *written = [NSString stringWithContentsOfFile:[root stringByAppendingPathComponent:@"small.txt"] encoding:NSUTF8StringEncoding error:nil];
+    require([written isEqualToString:@"hello"], @"upload-written");
+    require(server.activeUploads == 0, @"no-upload-left-in-flight");
+    r = webRequest(server, @"GET", @"browse/", nil, nil);
+    require(r.status == 200 && [r.text containsString:@"data-lost="], @"page-explains-lost-connection");
+    r = webRequest(server, @"GET", @"app.js", nil, nil);
+    require([r.text containsString:@"X-WQ-Size"] && [r.text containsString:@"c.onerror=lost"], @"page-checks-before-sending");
+    [server stop];
+    [NSFileManager.defaultManager removeItemAtPath:root error:nil];
+    mark(@"wifi-upload-done");
+}
+
 @interface TestScene : UIResponder <UIWindowSceneDelegate>
 @property (nonatomic, strong) UIWindow *window;
 @property UITabBarController *tabs;
@@ -50,6 +154,156 @@ static NSDictionary *result(void)
     NSArray<NSString *> *arguments = NSProcessInfo.processInfo.arguments;
     if ([arguments containsObject:@"windows"] || [arguments containsObject:@"windows-relaunch"]) {
         [self runWindowsTest:[arguments containsObject:@"windows-relaunch"]];
+        return;
+    }
+    if ([arguments containsObject:@"wifi-upload"]) {
+        self.window.rootViewController = [UIViewController new];
+        [self.window makeKeyAndVisible];
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{ runWifiUploadTest(); });
+        return;
+    }
+    if ([arguments containsObject:@"pictures"]) {
+        // Tapping a WebP opens it as a picture, not in the hex viewer, and an
+        // animated GIF plays (#129).
+        NSString *documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+        NSString *dir = [documents stringByAppendingPathComponent:@"Pictures"];
+        [NSFileManager.defaultManager removeItemAtPath:dir error:nil];
+        [NSFileManager.defaultManager createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
+        // 1x1 lossless WebP.
+        NSData *webp = [[NSData alloc] initWithBase64EncodedString:@"UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==" options:0];
+        [webp writeToFile:[dir stringByAppendingPathComponent:@"a.webp"] atomically:YES];
+        NSMutableData *gif = [NSMutableData new];
+        CGImageDestinationRef dest = CGImageDestinationCreateWithData((__bridge CFMutableDataRef)gif, (__bridge CFStringRef)UTTypeGIF.identifier, 3, NULL);
+        NSArray *colors = @[UIColor.redColor, UIColor.greenColor, UIColor.blueColor];
+        for (UIColor *color in colors) {
+            UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(120, 120)];
+            UIImage *frame = [renderer imageWithActions:^(UIGraphicsImageRendererContext *ctx) { [color setFill]; [ctx fillRect:CGRectMake(0, 0, 120, 120)]; }];
+            NSDictionary *props = @{ (id)kCGImagePropertyGIFDictionary: @{ (id)kCGImagePropertyGIFDelayTime: @0.2 } };
+            CGImageDestinationAddImage(dest, frame.CGImage, (__bridge CFDictionaryRef)props);
+        }
+        require(CGImageDestinationFinalize(dest), @"gif-fixture-written");
+        CFRelease(dest);
+        [gif writeToFile:[dir stringByAppendingPathComponent:@"b.gif"] atomically:YES];
+        WQDirViewController *folder = [[WQDirViewController alloc] initWithPath:dir title:@"Pictures"];
+        UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:folder];
+        self.window.rootViewController = nav;
+        [self.window makeKeyAndVisible];
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            [folder tableView:folder.tableView didSelectRowAtIndexPath:[NSIndexPath indexPathForRow:0 inSection:0]];
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                UIViewController *top = nav.topViewController;
+                require([NSStringFromClass(top.class) isEqualToString:@"WQFileViewController"], @"webp-opens-in-file-viewer");
+                UIImageView *imageView = [top valueForKey:@"_imageView"];
+                require(imageView.image != nil && !imageView.hidden, @"webp-shows-as-picture");
+                [nav popViewControllerAnimated:NO];
+                [folder tableView:folder.tableView didSelectRowAtIndexPath:[NSIndexPath indexPathForRow:1 inSection:0]];
+                dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                    UIViewController *gifView = nav.topViewController;
+                    UIImageView *gifImage = [gifView valueForKey:@"_imageView"];
+                    require(gifImage.image.images.count == 3, @"gif-plays-all-frames");
+                    require(fabs(gifImage.image.duration - 0.6) < 0.05, @"gif-keeps-its-length");
+                    mark(@"pictures-shown");
+                });
+            });
+        });
+        return;
+    }
+    if ([arguments containsObject:@"apps-list"]) {
+        // The Apps list under the theme: clear rows and no line above the
+        // first app, for a look.
+        [NSUserDefaults.standardUserDefaults removeObjectForKey:@"WQClassicDesign"];
+        WQScanTask *task = [WQScanTask taskNamed:@"apps"];
+        NSUInteger generation = [task beginFresh:YES cancel:^{}];
+        NSMutableArray *rows = [NSMutableArray new];
+        NSArray *names = @[@"CapCut", @"Spotify", @"Instagram", @"Facebook", @"TikTok", @"InShot", @"WhatsApp", @"Google Maps"];
+        for (NSUInteger i = 0; i < names.count; i++)
+            [rows addObject:@{@"container": [NSString stringWithFormat:@"/fixture/%lu", (unsigned long)i],
+                              @"bundleID": [NSString stringWithFormat:@"com.example.app%lu", (unsigned long)i], @"name": names[i],
+                              @"bytes": @((names.count - i) * 900000000ULL), @"sizeKnown": @YES, @"hasAccess": @YES, @"hasIdentity": @YES}];
+        [task finish:@{@"rows": rows, @"note": @"", @"complete": @YES} generation:generation];
+        WQAppsViewController *apps = [WQAppsViewController new];
+        UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:apps];
+        nav.navigationBar.prefersLargeTitles = YES;
+        self.window.rootViewController = nav;
+        [self.window makeKeyAndVisible];
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            UITableViewCell *first = [apps.tableView cellForRowAtIndexPath:[NSIndexPath indexPathForRow:0 inSection:0]];
+            require(first != nil && [first.backgroundColor isEqual:UIColor.clearColor], @"apps-rows-clear-under-theme");
+            BOOL edgeShown = NO;
+            for (UIView *view in first.subviews)
+                if (view != first.contentView && !view.hidden && view.frame.size.height <= 1.0 && view.frame.origin.y < 0.5
+                    && view.frame.size.width > first.bounds.size.width / 2) edgeShown = YES;
+            require(!edgeShown, @"apps-no-line-above-first-row");
+            mark(@"apps-list-shown");
+        });
+        return;
+    }
+    if ([arguments containsObject:@"compact-list"]) {
+        // Compact List and swipe right to rename (issue #127).
+        NSString *documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+        NSString *dir = [documents stringByAppendingPathComponent:@"Compact"];
+        [NSFileManager.defaultManager removeItemAtPath:dir error:nil];
+        [NSFileManager.defaultManager createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
+        for (int i = 0; i < 30; i++)
+            [[NSString stringWithFormat:@"%d", i] writeToFile:[dir stringByAppendingPathComponent:[NSString stringWithFormat:@"file-%02d.txt", i]]
+                                                    atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        [NSUserDefaults.standardUserDefaults setInteger:0 forKey:@"WQFolderView"];
+        WQDirViewController *folder = [[WQDirViewController alloc] initWithPath:dir title:@"Compact"];
+        UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:folder];
+        self.window.rootViewController = nav;
+        [self.window makeKeyAndVisible];
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            UITableView *table = folder.tableView;
+            NSIndexPath *first = [NSIndexPath indexPathForRow:0 inSection:0];
+            CGFloat listHeight = [table rectForRowAtIndexPath:first].size.height;
+            UISwipeActionsConfiguration *swipe = [folder tableView:table leadingSwipeActionsConfigurationForRowAtIndexPath:first];
+            require(swipe.actions.count == 1 && [swipe.actions.firstObject.title isEqualToString:WQLocalized(@"Rename")], @"swipe-right-offers-rename");
+            require(!swipe.performsFirstActionWithFullSwipe, @"full-swipe-does-not-rename");
+            [NSUserDefaults.standardUserDefaults setInteger:2 forKey:@"WQFolderView"];
+            [NSNotificationCenter.defaultCenter postNotificationName:@"WQFolderViewChanged" object:nil];
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                [table layoutIfNeeded];
+                CGFloat compactHeight = [table rectForRowAtIndexPath:first].size.height;
+                UITableViewCell *cell = [table cellForRowAtIndexPath:first];
+                UIListContentConfiguration *cfg = (UIListContentConfiguration *)cell.contentConfiguration;
+                NSLog(@"rows: list %.1f, compact %.1f, font %.1f, margins %.1f, cell %.1f, pref %ld", listHeight, compactHeight,
+                      cfg.textProperties.font.pointSize, cfg.directionalLayoutMargins.top, cell.bounds.size.height,
+                      (long)[NSUserDefaults.standardUserDefaults integerForKey:@"WQFolderView"]);
+                require(compactHeight > 0 && compactHeight < listHeight * 0.85, @"compact-rows-are-shorter");
+                mark(@"compact-list-shown");
+            });
+        });
+        return;
+    }
+    if ([arguments containsObject:@"text-find"]) {
+        // Search in the text viewer (issue #126): the toolbar button opens
+        // iOS's find bar on the file's text.
+        NSString *documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+        [NSFileManager.defaultManager createDirectoryAtPath:documents withIntermediateDirectories:YES attributes:nil error:nil];
+        NSString *file = [documents stringByAppendingPathComponent:@"game.cfg"];
+        NSMutableString *text = [NSMutableString new];
+        for (int i = 0; i < 2000; i++) [text appendFormat:@"setting_%d = %d\n", i, i * 3];
+        [text appendString:@"max_fps = 120\n"];
+        [text writeToFile:file atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        UIViewController *viewer = ((id (*)(id, SEL, id))objc_msgSend)([NSClassFromString(@"WQFileViewController") alloc], @selector(initWithPath:), file);
+        UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:viewer];
+        self.window.rootViewController = nav;
+        [self.window makeKeyAndVisible];
+        if (@available(iOS 16.0, *)) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            UITextView *textView = [viewer valueForKey:@"_textView"];
+            require([textView.text containsString:@"max_fps = 120"], @"text-viewer-loaded");
+            require(textView.findInteractionEnabled, @"text-viewer-find-enabled");
+            UIBarButtonItem *button = nil;
+            for (UIBarButtonItem *item in viewer.navigationItem.rightBarButtonItems)
+                if ([item.accessibilityLabel isEqualToString:WQLocalized(@"Find")]) button = item;
+            require(button != nil, @"text-viewer-find-button");
+            ((void (*)(id, SEL, id))objc_msgSend)(viewer, button.action, button);
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                require(textView.findInteraction.isFindNavigatorVisible, @"text-viewer-find-bar-shown");
+                textView.findInteraction.searchText = @"max_fps";
+                mark(@"text-find-shown");
+            });
+        });
         return;
     }
     if ([arguments containsObject:@"minimal-home"]) {

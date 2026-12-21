@@ -1136,7 +1136,7 @@
 "Select Automatically" = "自动选择";
 "Always Select: it's selected after every scan and by Select All, like caches. Select by Hand: you pick it each time. You can change this later by touching and holding it in the Cache Cleaner.\n\nOnly add what the app can do without: anything it keeps there (drafts, downloads, logins) is gone once cleaned." = "始终选择：像缓存一样，在每次扫描后以及“全选”时被选中。手动选择：每次由你自己选择。之后可在缓存清理中按住它来更改。\n\n只添加 App 可以舍弃的内容：它保存在那里的东西（草稿、下载、登录）清理后将会丢失。";
 "App Store Icons" = "App Store 图标";
-"App Store Icons: other apps' icons can't be read with worse_query. When on, WQ Files asks Apple's App Store for them, which sends the ids of your apps to Apple, along with your region and preferred languages. For a sideloaded app, touch and hold it and use Choose Icon." = "App Store 图标：worse_query 无法读取其他应用的图标。开启后，WQ Files 会向 Apple 的 App Store 获取这些图标，并将你的应用 ID 连同你的地区和首选语言发送给 Apple。对于侧载的应用，请长按它并使用“选择图标”。";
+"App Store Icons: iOS often doesn't let WQ Files read other apps' icons. When on, WQ Files asks Apple's App Store for them, which sends the ids of your apps to Apple, along with your region and preferred languages. For a sideloaded app, touch and hold it and use Choose Icon." = "App Store 图标：iOS 经常不允许 WQ Files 读取其他应用的图标。开启后，WQ Files 会向 Apple 的 App Store 获取这些图标，并将你的应用 ID 连同你的地区和首选语言发送给 Apple。对于侧载的应用，请长按它并使用“选择图标”。";
 "Another app is using this file and has locked it. Quit that app and try again." = "另一个 App 正在使用此文件并已将其锁定。请退出该 App 后重试。";
 "Not changed: %@ belongs to the same SQLite database and another app is using it. Its files are only changed together. Quit that app and try again." = "未更改：%@ 属于同一个 SQLite 数据库，且另一个 App 正在使用它。数据库的文件只会一起更改。请退出该 App 后重试。";
 "Not changed: %@ of the same SQLite database failed, and its files are only changed together." = "未更改：同一个 SQLite 数据库中的 %@ 失败，数据库的文件只会一起更改。";
@@ -1455,3 +1455,6 @@
 "Restore Windows: all open windows come back when WQ Files starts again. When off, only the window in front does, and only with Reopen Last Folder." = "恢复窗口：再次启动 WQ Files 时，所有打开的窗口都会回来。关闭时，只有最前面的窗口会回来，而且仅在开启“重新打开上次的文件夹”时。";
 "Not imported: %@ is left here from an earlier SQLite database named %@, and SQLite would read it as part of the imported file. Import the file under another name." = "未导入：%@ 是此前名为 %@ 的 SQLite 数据库留下的文件，SQLite 会把它当作导入文件的一部分读取。请用其他名称导入该文件。";
 "Edit Order…" = "编辑顺序…";
+"Upload failed: the connection was lost. Keep WQ Files open and on screen until the upload finishes." = "上传失败：连接已断开。请让 WQ Files 保持打开并显示在屏幕上，直到上传完成。";
+"Sharing stopped because WQ Files went to the background. An upload that was still running did not finish." = "WQ Files 进入后台，共享已停止。仍在进行的上传未能完成。";
+"Compact List" = "紧凑列表";

@@ -1837,6 +1837,21 @@ int64_t wq_hotdog_token(NSString *path)
         photosError = fidError = @"no carrier";
     }
     if (handle < 0) handle = wq_hd_try_plain(canonical, &plainError);
+    // iOS 27.2 refuses the grant for some folders in Library (Caches,
+    // Preferences) while the grant for Library itself still covers them: on
+    // 27.2.1 both list, and their files open for writing except a few iOS
+    // blocks one by one (com.apple.springboard.plist). The caller checks the
+    // handle really opens the target (wq_grant_opens), so a Library grant that
+    // doesn't reach it is released again.
+    if (handle < 0 && carrier && wq_hd_under(canonical, kLibraryRoot) && ![canonical isEqualToString:kLibraryRoot]) {
+        NSString *libraryError = nil;
+        handle = wq_hd_try_photos(kLibraryRoot, &libraryError);
+        if (handle < 0) handle = wq_hd_try_fid(kLibraryRoot, &libraryError);
+        static dispatch_once_t announced;
+        if (handle >= 0) dispatch_once(&announced, ^{
+            wq_log(@"hotdog: %@ refused its own grant; using the grant for Library instead", canonical);
+        });
+    }
 
     if (handle >= 0) {
         wq_hd_set_status([NSString stringWithFormat:@"active (%@)", canonical.lastPathComponent ?: canonical]);

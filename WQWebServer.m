@@ -256,6 +256,7 @@ static BOOL WQWebReserveSpace(unsigned long long length, unsigned long long rese
     NSUInteger _authFailures;
     CFAbsoluteTime _authBlockedUntil;
     atomic_bool _stopped;
+    atomic_uint _uploadsInFlight;
     NSLock *_publishLock;
     NSMutableSet<NSNumber *> *_clients;      // accepted sockets still being served; guarded by _publishLock
     NSCountedSet<NSString *> *_addresses;    // connections per remote address; guarded by _publishLock
@@ -301,6 +302,11 @@ static NSString *WQWebRealPath(NSString *path)
 - (void)dealloc
 {
     [self stop];
+}
+
+- (NSUInteger)activeUploads
+{
+    return atomic_load(&_uploadsInFlight);
 }
 
 + (NSString *)randomPassword
@@ -547,6 +553,10 @@ static NSString *WQWebRealPath(NSString *path)
                      early:[buffer subdataWithRange:NSMakeRange(bodyStart, buffer.length - bodyStart)]];
         return;
     }
+    if ([method isEqualToString:@"GET"] && [target hasPrefix:@"/upload/"]) {
+        [self answerUploadCheck:fd target:target headers:headers];
+        return;
+    }
     if (!isHead && ![method isEqualToString:@"GET"]) {
         [self respond:fd status:405 type:@"text/plain" body:[@"Not allowed" dataUsingEncoding:NSUTF8StringEncoding]
                  head:NO extra:@{@"Allow": @"GET, HEAD, PUT"}];
@@ -611,31 +621,116 @@ static NSString *WQWebRealPath(NSString *path)
 
 #pragma mark Uploads
 
+// Whether an upload of `declared` bytes to `target` (/upload/<folder>/<name>)
+// may start: 0 with the folder, its components and the name, or the HTTP
+// status to refuse it with and the reason. Shared by the page's check before
+// it sends a file and by the upload itself, so a refusal reaches the browser
+// as text before gigabytes are sent for nothing.
+- (int)checkUpload:(NSString *)target length:(unsigned long long)declared headers:(NSDictionary<NSString *, NSString *> *)headers
+               dir:(NSString **)dirOut components:(NSArray<NSString *> **)componentsOut name:(NSString **)nameOut
+           message:(NSString **)message
+{
+    NSRange q = [target rangeOfString:@"?"];
+    if (q.location != NSNotFound) target = [target substringToIndex:q.location];
+    if (!self.allowUploads) { *message = WQLocalized(@"Uploads are off."); return 403; }
+    if (![headers[@"x-wq-upload"] isEqualToString:@"1"] || ![target hasPrefix:@"/upload/"]) { *message = @"Forbidden"; return 403; }
+    NSArray<NSString *> *components = WQWebPathComponents([target substringFromIndex:8]);
+    NSString *name = components.lastObject;
+    if (!name.length || strlen(name.fileSystemRepresentation) > 255) { *message = WQLocalized(@"Not found."); return 400; }
+    NSArray<NSString *> *dirComponents = [components subarrayWithRange:NSMakeRange(0, components.count - 1)];
+    struct stat st;
+    NSString *dir = (!dirComponents.count && _entries) ? nil : [self resolve:dirComponents stat:&st];   // not into a container root
+    if (!dir || !S_ISDIR(st.st_mode)) { *message = WQLocalized(@"Not found."); return 404; }
+    if (declared > (unsigned long long)LLONG_MAX) { *message = @"Bad Request"; return 400; }
+    // Room for the upload twice (temporary copy, then next to its
+    // destination) and a reserve, beside what uploads in progress hold.
+    struct statfs fs;
+    if (statfs(NSTemporaryDirectory().fileSystemRepresentation, &fs) == 0) {
+        unsigned long long available = (unsigned long long)fs.f_bavail * fs.f_bsize;
+        NSLock *lock = WQWebSpaceLock();
+        [lock lock];
+        unsigned long long unreserved = available > gWQWebReserved ? available - gWQWebReserved : 0;
+        [lock unlock];
+        if (!WQWebUploadFits(declared, unreserved)) { *message = WQLocalized(@"Not enough space on this device."); return 507; }
+    }
+    if ([headers[@"x-wq-replace"] isEqualToString:@"1"] && !self.replaceExisting) {
+        *message = WQLocalized(@"Replace Existing Files is off. Reload the page.");
+        return 403;
+    }
+    // Only a check: a file that would be replaced leaves the guard to the
+    // replace path, as the upload itself does.
+    if (![headers[@"x-wq-replace"] isEqualToString:@"1"]) {
+        NSString *sqliteRefusal = wq_sqlite_import_refusal([dir stringByAppendingPathComponent:name], [NSSet set]);
+        if (sqliteRefusal) { *message = sqliteRefusal; return 409; }
+    }
+    if (dirOut) *dirOut = dir;
+    if (componentsOut) *componentsOut = dirComponents;
+    if (nameOut) *nameOut = name;
+    return 0;
+}
+
+// GET /upload/<folder>/<name> with X-WQ-Upload and X-WQ-Size: the page asks
+// before each file, so "Not enough space" and the other refusals show as
+// their reason instead of a dropped connection halfway through a big file.
+- (void)answerUploadCheck:(int)fd target:(NSString *)target headers:(NSDictionary<NSString *, NSString *> *)headers
+{
+    unsigned long long size = 0;
+    NSString *message = nil;
+    int status = WQWebParseUnsigned(headers[@"x-wq-size"] ?: @"", &size)
+        ? [self checkUpload:target length:size headers:headers dir:NULL components:NULL name:NULL message:&message]
+        : 400;
+    if (status == 400 && !message) message = @"Bad Request";
+    [self respond:fd status:status ?: 200 type:@"text/plain; charset=utf-8"
+             body:[(status ? message : @"OK") dataUsingEncoding:NSUTF8StringEncoding] head:NO extra:nil];
+}
+
+// Reads and drops the rest of a refused upload's body. Closing with bytes
+// still coming makes the connection reset, and the browser then reports
+// "network" instead of the answer it was sent.
+- (void)discardBody:(int)fd remaining:(unsigned long long)remaining
+{
+    char *chunk = malloc(kWQWebChunk);
+    while (chunk && remaining > 0 && !_stopped) {
+        ssize_t n = recv(fd, chunk, (size_t)MIN((unsigned long long)kWQWebChunk, remaining), 0);
+        if (n < 0 && errno == EINTR) continue;
+        if (n <= 0) break;
+        remaining -= (unsigned long long)n;
+    }
+    free(chunk);
+}
+
 // PUT /upload/<folder>/<name>, raw file bytes as the body. The page sends an
 // X-WQ-Upload header: a custom header makes browsers ask first (CORS
 // preflight, which this server never allows), so other web sites can't upload.
 - (void)handleUpload:(int)fd target:(NSString *)target headers:(NSDictionary<NSString *, NSString *> *)headers early:(NSData *)early
 {
+    atomic_fetch_add(&_uploadsInFlight, 1);
+    [self receiveUpload:fd target:target headers:headers early:early];
+    atomic_fetch_sub(&_uploadsInFlight, 1);
+}
+
+- (void)receiveUpload:(int)fd target:(NSString *)target headers:(NSDictionary<NSString *, NSString *> *)headers early:(NSData *)early
+{
     void (^reply)(int, NSString *) = ^(int status, NSString *text) {
         [self respond:fd status:status type:@"text/plain; charset=utf-8" body:[text dataUsingEncoding:NSUTF8StringEncoding] head:NO extra:nil];
     };
-    NSRange q = [target rangeOfString:@"?"];
-    if (q.location != NSNotFound) target = [target substringToIndex:q.location];
-    if (!self.allowUploads) { reply(403, WQLocalized(@"Uploads are off.")); return; }
-    if (![headers[@"x-wq-upload"] isEqualToString:@"1"] || ![target hasPrefix:@"/upload/"]) { reply(403, @"Forbidden"); return; }
-    NSArray<NSString *> *components = WQWebPathComponents([target substringFromIndex:8]);
-    NSString *name = components.lastObject;
-    if (!name.length || strlen(name.fileSystemRepresentation) > 255) { reply(400, WQLocalized(@"Not found.")); return; }
-    NSArray<NSString *> *dirComponents = [components subarrayWithRange:NSMakeRange(0, components.count - 1)];
-    struct stat st;
-    NSString *dir = (!dirComponents.count && _entries) ? nil : [self resolve:dirComponents stat:&st];   // not into a container root
-    if (!dir || !S_ISDIR(st.st_mode)) { reply(404, WQLocalized(@"Not found.")); return; }
     NSString *lengthText = headers[@"content-length"];
     if (!lengthText.length || headers[@"transfer-encoding"]) { reply(411, @"Length Required"); return; }
     // Digits only, all of them: "12abc" or "-1" is not a length.
     unsigned long long declared = 0;
     if (!WQWebParseUnsigned(lengthText, &declared) || declared > (unsigned long long)LLONG_MAX) { reply(400, @"Bad Request"); return; }
     long long length = (long long)declared;
+    unsigned long long unread = declared - MIN((unsigned long long)early.length, declared);
+    // A refusal is answered, then the rest of the body is read, so the
+    // browser shows the reason.
+    void (^refuse)(int, NSString *) = ^(int status, NSString *text) {
+        reply(status, text);
+        [self discardBody:fd remaining:unread];
+    };
+    NSString *dir = nil, *name = nil, *refusal = nil;
+    NSArray<NSString *> *dirComponents = nil;
+    int refused = [self checkUpload:target length:declared headers:headers dir:&dir components:&dirComponents name:&name message:&refusal];
+    if (refused) { refuse(refused, refusal); return; }
     // An upload is written to temporary storage and then copied next to its
     // destination: room for both, and a reserve, before a byte is read.
     // Uploads running at the same time each reserve their room, so two of
@@ -645,7 +740,7 @@ static NSString *WQWebRealPath(NSString *path)
     unsigned long long available = spaceKnown ? (unsigned long long)fs.f_bavail * fs.f_bsize : 0;
     unsigned long long reservation = declared > ULLONG_MAX / 2 ? ULLONG_MAX : declared * 2;
     if (spaceKnown && !WQWebReserveSpace(declared, reservation, available)) {
-        reply(507, WQLocalized(@"Not enough space on this device."));
+        refuse(507, WQLocalized(@"Not enough space on this device."));
         return;
     }
     if (!spaceKnown) reservation = 0;
@@ -657,7 +752,7 @@ static NSString *WQWebRealPath(NSString *path)
     }
     NSString *temp = [NSTemporaryDirectory() stringByAppendingPathComponent:[@"WQUpload-" stringByAppendingString:NSUUID.UUID.UUIDString]];
     int out = open(temp.fileSystemRepresentation, O_WRONLY | O_CREAT | O_EXCL, 0600);
-    if (out < 0) { reply(500, @(strerror(errno))); return; }
+    if (out < 0) { refuse(500, @(strerror(errno))); return; }
     unsigned long long remaining = (unsigned long long)length;
     BOOL ok = YES;
     int writeError = 0;
@@ -678,7 +773,8 @@ static NSString *WQWebRealPath(NSString *path)
         unlink(temp.fileSystemRepresentation);
         if (writeError == ENOSPC) reply(507, WQLocalized(@"Not enough space on this device."));
         else if (writeError) reply(500, @(strerror(writeError)));
-        return;   // the browser went away
+        if (writeError && !_stopped) [self discardBody:fd remaining:remaining];
+        return;   // otherwise the browser went away
     }
     void (^succeeded)(NSString *, BOOL) = ^(NSString *finalName, BOOL replaced) {
         wq_log(@"wifi sharing: uploaded %@ (%lld bytes) to %@%@", finalName, length, dir, replaced ? @", replacing the old file" : @"");
@@ -865,7 +961,7 @@ static NSString *WQWebRealPath(NSString *path)
 - (void)respond:(int)fd status:(int)status type:(NSString *)type body:(NSData *)body head:(BOOL)head
           extra:(nullable NSDictionary<NSString *, NSString *> *)extra
 {
-    NSDictionary *reasons = @{@200: @"OK", @201: @"Created", @206: @"Partial Content", @411: @"Length Required", @507: @"Insufficient Storage", @302: @"Found", @400: @"Bad Request", @401: @"Unauthorized", @429: @"Too Many Requests", @503: @"Service Unavailable",
+    NSDictionary *reasons = @{@200: @"OK", @201: @"Created", @206: @"Partial Content", @411: @"Length Required", @507: @"Insufficient Storage", @409: @"Conflict", @302: @"Found", @400: @"Bad Request", @401: @"Unauthorized", @429: @"Too Many Requests", @503: @"Service Unavailable",
                               @403: @"Forbidden", @404: @"Not Found", @405: @"Method Not Allowed", @416: @"Range Not Satisfiable",
                               @431: @"Request Header Fields Too Large", @500: @"Internal Server Error"};
     NSMutableString *h = [NSMutableString stringWithFormat:@"HTTP/1.1 %d %@\r\nContent-Type: %@\r\nContent-Length: %lu\r\n"
@@ -1129,13 +1225,18 @@ static NSString *const kWQWebScript =
     "var input=document.getElementById('wq-up'),box=document.getElementById('wq-box'),"
     "label=document.getElementById('wq-label'),bar=document.getElementById('wq-bar');"
     "function fmt(t,v){return t.replace('%@',v);}"
+    "function lost(){label.textContent=b.dataset.lost;}"
+    "function head(x,f){x.setRequestHeader('X-WQ-Upload','1');if(b.dataset.replace)x.setRequestHeader('X-WQ-Replace','1');}"
+    "function failed(x){label.textContent=fmt(b.dataset.failed,x.responseText||x.status);}"
     "function send(files,i){if(i>=files.length){label.textContent=b.dataset.done;setTimeout(function(){location.reload();},700);return;}"
-    "var f=files[i],x=new XMLHttpRequest();box.hidden=false;bar.value=0;"
+    "var f=files[i],url=base+encodeURIComponent(f.name),c=new XMLHttpRequest();box.hidden=false;bar.value=0;"
     "label.textContent=fmt(b.dataset.uploading,f.name)+(files.length>1?' ('+(i+1)+'/'+files.length+')':'');"
-    "x.open('PUT',base+encodeURIComponent(f.name));x.setRequestHeader('X-WQ-Upload','1');if(b.dataset.replace)x.setRequestHeader('X-WQ-Replace','1');"
+    "c.open('GET',url);head(c,f);c.setRequestHeader('X-WQ-Size',String(f.size));"
+    "c.onload=function(){if(c.status>=200&&c.status<300)put(files,i,f,url);else failed(c);};c.onerror=lost;c.send();}"
+    "function put(files,i,f,url){var x=new XMLHttpRequest();x.open('PUT',url);head(x,f);"
     "x.upload.onprogress=function(e){if(e.lengthComputable)bar.value=e.loaded/e.total;};"
-    "x.onload=function(){if(x.status>=200&&x.status<300)send(files,i+1);else label.textContent=fmt(b.dataset.failed,x.responseText||x.status);};"
-    "x.onerror=function(){label.textContent=fmt(b.dataset.failed,'network');};x.send(f);}"
+    "x.onload=function(){if(x.status>=200&&x.status<300)send(files,i+1);else failed(x);};"
+    "x.onerror=lost;x.send(f);}"
     "input.addEventListener('change',function(){if(input.files.length)send(Array.prototype.slice.call(input.files),0);});"
     "document.addEventListener('dragover',function(e){e.preventDefault();b.classList.add('drag');});"
     "document.addEventListener('dragleave',function(e){if(!e.relatedTarget)b.classList.remove('drag');});"
@@ -1269,9 +1370,10 @@ static NSString *WQWebTone(WQWebItem *item)
 {
     NSString *attributes = @"", *script = @"";
     if (uploadBase) {
-        attributes = [NSString stringWithFormat:@" data-upload=\"%@\" data-uploading=\"%@\" data-done=\"%@\" data-failed=\"%@\"",
+        attributes = [NSString stringWithFormat:@" data-upload=\"%@\" data-uploading=\"%@\" data-done=\"%@\" data-failed=\"%@\" data-lost=\"%@\"",
                       WQWebHTMLEscape(uploadBase), WQWebHTMLEscape(WQLocalized(@"Uploading %@…")),
-                      WQWebHTMLEscape(WQLocalized(@"Uploaded.")), WQWebHTMLEscape(WQLocalized(@"Upload failed: %@"))];
+                      WQWebHTMLEscape(WQLocalized(@"Uploaded.")), WQWebHTMLEscape(WQLocalized(@"Upload failed: %@")),
+                      WQWebHTMLEscape(WQLocalized(@"Upload failed: the connection was lost. Keep WQ Files open and on screen until the upload finishes."))];
         if (self.replaceExisting) attributes = [attributes stringByAppendingString:@" data-replace=\"1\""];
         script = @"<script src=\"/app.js\"></script>";
     }
@@ -1383,6 +1485,10 @@ static NSString *WQWebTone(WQWebItem *item)
     // Allow Uploads starts off on every visit; Replace Existing Files is
     // remembered (it does nothing until uploads are allowed).
     BOOL _uploadable, _allowUploads, _replaceExisting;
+    // Going to the background during an upload: the time iOS gives to finish
+    // it before sharing stops, and the check for when it has.
+    UIBackgroundTaskIdentifier _finishTask;
+    NSTimer *_finishTimer;
 }
 
 - (instancetype)initWithRoot:(NSString *)root title:(NSString *)title entries:(NSArray<WQWebEntry *> *)entries uploadable:(BOOL)uploadable
@@ -1393,6 +1499,7 @@ static NSString *WQWebTone(WQWebItem *item)
         _folderTitle = [title copy];
         _entries = [entries copy];
         _requests = [NSMutableArray new];
+        _finishTask = UIBackgroundTaskInvalid;
         _replaceExisting = [NSUserDefaults.standardUserDefaults boolForKey:kWQSharingReplacePref];
         self.title = WQLocalizedNullable(@"Wi-Fi Sharing");
     }
@@ -1410,12 +1517,16 @@ static NSString *WQWebTone(WQWebItem *item)
         style:UIBarButtonItemStylePlain target:self action:@selector(close)];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(backgrounded)
                                                name:UIApplicationDidEnterBackgroundNotification object:nil];
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(returned)
+                                               name:UIApplicationWillEnterForegroundNotification object:nil];
     [self startSharing];
 }
 
 - (void)dealloc
 {
     [NSNotificationCenter.defaultCenter removeObserver:self];
+    [_finishTimer invalidate];
+    if (_finishTask != UIBackgroundTaskInvalid) [UIApplication.sharedApplication endBackgroundTask:_finishTask];
     [_server stop];
     UIApplication.sharedApplication.idleTimerDisabled = NO;
 }
@@ -1434,10 +1545,52 @@ static NSString *WQWebTone(WQWebItem *item)
 
 - (void)backgrounded
 {
-    if (!_server.running) return;
+    if (!_server.running || _finishTask != UIBackgroundTaskInvalid) return;
+    // An upload under way gets the time iOS allows to finish (about 30 s)
+    // instead of being cut off at once; sharing stops when it is done.
+    if (_server.activeUploads > 0) {
+        __weak typeof(self) weakSelf = self;
+        _finishTask = [UIApplication.sharedApplication beginBackgroundTaskWithName:@"WQ Wi-Fi upload" expirationHandler:^{
+            [weakSelf stopForBackground];
+        }];
+        if (_finishTask != UIBackgroundTaskInvalid) {
+            wq_log(@"wifi sharing: WQ Files went to the background during an upload; letting it finish");
+            _finishTimer = [NSTimer scheduledTimerWithTimeInterval:0.5 repeats:YES block:^(NSTimer *timer) {
+                typeof(self) me = weakSelf;
+                if (!me) { [timer invalidate]; return; }
+                if (me->_server.activeUploads == 0) [me stopForBackground];
+            }];
+            return;
+        }
+    }
+    [self stopForBackground];
+}
+
+- (void)stopForBackground
+{
+    if (!_server.running) { [self endFinishTask]; return; }
+    BOOL cut = _server.activeUploads > 0;
+    if (cut) wq_log(@"wifi sharing: background time ran out with an upload still running");
     [self stopSharing];
-    _problem = WQLocalized(@"Sharing stopped because WQ Files went to the background.");
+    _problem = WQLocalized(cut ? @"Sharing stopped because WQ Files went to the background. An upload that was still running did not finish."
+                               : @"Sharing stopped because WQ Files went to the background.");
     [self.tableView reloadData];
+}
+
+// Back before the upload finished: sharing simply goes on.
+- (void)returned
+{
+    [self endFinishTask];
+}
+
+- (void)endFinishTask
+{
+    [_finishTimer invalidate];
+    _finishTimer = nil;
+    if (_finishTask == UIBackgroundTaskInvalid) return;
+    UIBackgroundTaskIdentifier task = _finishTask;
+    _finishTask = UIBackgroundTaskInvalid;
+    [UIApplication.sharedApplication endBackgroundTask:task];
 }
 
 - (void)startSharing
@@ -1464,6 +1617,7 @@ static NSString *WQWebTone(WQWebItem *item)
 
 - (void)stopSharing
 {
+    [self endFinishTask];
     [_server stop];
     _qr = nil;
     UIApplication.sharedApplication.idleTimerDisabled = NO;

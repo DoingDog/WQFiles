@@ -168,7 +168,7 @@ hotd0g's two primitives (PhotosFileProvider path traversal and LocalStorage
 | `/private/var/mobile` | yes | the mobile home itself; Documents, tmp and anything else mobile-owned |
 | `/private/var/mobile/Containers` | yes | app data, extension data, internal daemons, app groups |
 | `/private/var/mobile/Media` | yes | DCIM, PhotoData, Books, downloads |
-| `/private/var/mobile/Library` | iOS 27 only (refused on iOS 15 to 18); on iOS 27.2.1, Library and `Logs/CrashReporter` open, but `Caches` and `Preferences` are refused ([#101](https://github.com/kolbicz/WQFiles/issues/101)) | Mail, Messages, Safari, Notes, Preferences, caches, Mobile Documents |
+| `/private/var/mobile/Library` | iOS 27 only (refused on iOS 15 to 18); from iOS 27.2, `Caches` and `Preferences` refuse their own grant, so WQ Files opens them with the grant for Library; a few files there stay read-only, such as `com.apple.springboard.plist` ([#101](https://github.com/kolbicz/WQFiles/issues/101)) | Mail, Messages, Safari, Notes, Preferences, caches, Mobile Documents |
 | `/private/var/containers/Bundle/Application` | **no** | app bundles (`Info.plist`, `Assets.car`, icon PNGs) |
 | `/private/var/containers/Data/System` | **no** | System Data |
 | `/private/var/containers/Shared/SystemGroup` | **no** | system groups, including lsd's icon cache |
@@ -424,8 +424,8 @@ App names come from LaunchServices' own database, read from lsd's container
 only have localized names use a built-in table. Apple services without an icon
 get a symbol tile.
 
-Other apps' icons can't be read with worse_query, so they show a neutral
-placeholder. **Settings → App Store Icons** fetches them from Apple's public
+iOS often doesn't let WQ Files read other apps' icons (neither worse_query nor
+hotd0g reaches the app bundles), so they show a neutral placeholder. **Settings → App Store Icons** fetches them from Apple's public
 App Store lookup instead: one request per 50 apps, in your region's store and
 then the US store. This sends the bundle IDs of your apps and your region to
 Apple. Icons are kept as small PNGs (a few KB each) and not backed up.

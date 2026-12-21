@@ -146,7 +146,7 @@ static void wq_configure_shortcuts_row(UITableViewCell *cell, UIListContentConfi
     cell.selectionStyle = UITableViewCellSelectionStyleNone;
 }
 
-static NSString *const kWQStoreIconsFooter = @"App Store Icons: other apps' icons can't be read with worse_query. When on, WQ Files asks Apple's App Store for them, which sends the ids of your apps to Apple, along with your region and preferred languages. For a sideloaded app, touch and hold it and use Choose Icon.";
+static NSString *const kWQStoreIconsFooter = @"App Store Icons: iOS often doesn't let WQ Files read other apps' icons. When on, WQ Files asks Apple's App Store for them, which sends the ids of your apps to Apple, along with your region and preferred languages. For a sideloaded app, touch and hold it and use Choose Icon.";
 static BOOL wq_show_folder_sizes(void)
 {
     return [NSUserDefaults.standardUserDefaults boolForKey:kWQShowFolderSizesPref];
@@ -260,6 +260,7 @@ static NSString *wq_file_hex_dump(NSData *data, BOOL truncated)
     UITextView *_textView;
     UIImageView *_imageView;
     UIBarButtonItem *_editButton;
+    UIBarButtonItem *_findButton;   // issue #126
     WQViewKind _kind;
     NSPropertyListFormat _plistFormat;
     BOOL _truncated;
@@ -363,6 +364,9 @@ static UIColor *wq_syntax_color(WQSyntaxKind kind)
     _textView.smartDashesType = UITextSmartDashesTypeNo;
     _textView.alwaysBounceVertical = YES;
     _textView.delegate = self;
+    // Search in the file (issue #126): iOS's own find bar, with ⌘F, the
+    // match count and next/previous, and Replace while editing.
+    if (@available(iOS 16.0, *)) _textView.findInteractionEnabled = YES;
     [self.view addSubview:_textView];
     __weak typeof(self) weakSelf = self;
     wq_set_back_action(self, ^{ [weakSelf leave]; });
@@ -393,7 +397,10 @@ static UIColor *wq_syntax_color(WQSyntaxKind kind)
                           handler:^(UIAction *__unused a) { [weakSelf reopenAs:WQOpenMedia]; }],
     ]];
     UIBarButtonItem *more = [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:@"ellipsis.circle"] menu:openAs];
-    self.navigationItem.rightBarButtonItems = @[share, more];
+    _findButton = [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:@"magnifyingglass"]
+                                                   style:UIBarButtonItemStylePlain target:self action:@selector(findInText:)];
+    _findButton.accessibilityLabel = WQLocalized(@"Find");
+    self.navigationItem.rightBarButtonItems = @[share, more, _findButton];
     _textView.text = WQLocalizedNullable(@"Loading…");
     [self load];
 }
@@ -422,6 +429,45 @@ static UIImage *wq_downsampled_image(NSString *path, NSData *head, NSDictionary 
     UIImage *image = [UIImage imageWithCGImage:scaled];
     CGImageRelease(scaled);
     return image;
+}
+
+// An animated GIF, WebP or PNG as a playing image (#129); nil for a single
+// frame. Frames are scaled so all of them together stay near 128 MB, and at
+// most 300 are kept. UIKit plays frames at one even pace, so the clip's total
+// length is kept and frames that iOS would hold longer play evenly.
+static UIImage *wq_animated_image(NSData *data)
+{
+    CGImageSourceRef source = CGImageSourceCreateWithData((__bridge CFDataRef)data, NULL);
+    if (!source) return nil;
+    size_t count = MIN(CGImageSourceGetCount(source), (size_t)300);
+    if (count < 2) { CFRelease(source); return nil; }
+    CGFloat side = MAX(200, MIN(1024, floor(sqrt((128.0 * 1024 * 1024 / 4) / count))));
+    NSDictionary *options = @{ (id)kCGImageSourceCreateThumbnailFromImageAlways: @YES,
+                               (id)kCGImageSourceCreateThumbnailWithTransform: @YES,
+                               (id)kCGImageSourceThumbnailMaxPixelSize: @(side) };
+    NSMutableArray<UIImage *> *frames = [NSMutableArray arrayWithCapacity:count];
+    NSTimeInterval total = 0;
+    for (size_t i = 0; i < count; i++) {
+        CGImageRef frame = CGImageSourceCreateThumbnailAtIndex(source, i, (__bridge CFDictionaryRef)options);
+        if (!frame) continue;
+        [frames addObject:[UIImage imageWithCGImage:frame]];
+        CGImageRelease(frame);
+        NSDictionary *props = CFBridgingRelease(CGImageSourceCopyPropertiesAtIndex(source, i, NULL));
+        double delay = 0;
+        NSArray *kinds = @[@[(id)kCGImagePropertyGIFDictionary, (id)kCGImagePropertyGIFUnclampedDelayTime, (id)kCGImagePropertyGIFDelayTime],
+                           @[(id)kCGImagePropertyPNGDictionary, (id)kCGImagePropertyAPNGUnclampedDelayTime, (id)kCGImagePropertyAPNGDelayTime],
+                           @[(id)kCGImagePropertyWebPDictionary, (id)kCGImagePropertyWebPUnclampedDelayTime, (id)kCGImagePropertyWebPDelayTime]];
+        for (NSArray *kind in kinds) {
+            NSDictionary *dict = props[kind[0]];
+            if (![dict isKindOfClass:NSDictionary.class]) continue;
+            delay = [dict[kind[1]] doubleValue] ?: [dict[kind[2]] doubleValue];
+            break;
+        }
+        total += delay >= 0.02 ? delay : 0.1;   // browsers treat tiny delays as 0.1 s
+    }
+    CFRelease(source);
+    if (frames.count < 2) return nil;
+    return [UIImage animatedImageWithImages:frames duration:total];
 }
 
 - (void)load
@@ -469,7 +515,7 @@ static UIImage *wq_downsampled_image(NSString *path, NSData *head, NSDictionary 
                 }
             }
             if (!display.plistText && !display.image) {
-                display.image = [UIImage imageWithData:view];
+                display.image = (display.truncated ? nil : wq_animated_image(view)) ?: [UIImage imageWithData:view];
                 if (!display.image) {
                     NSString *text = [[NSString alloc] initWithData:textView encoding:NSUTF8StringEncoding];
                     if (text && ![text containsString:@"\0"]) display.text = text;
@@ -532,6 +578,9 @@ static UIImage *wq_downsampled_image(NSString *path, NSData *head, NSDictionary 
         _imageView.image = display.image;
         _imageView.hidden = NO;
         _textView.hidden = YES;
+        NSMutableArray *items = [self.navigationItem.rightBarButtonItems mutableCopy];
+        [items removeObject:_findButton];
+        self.navigationItem.rightBarButtonItems = items;
         return;
     }
     if (display.text) {
@@ -544,6 +593,48 @@ static UIImage *wq_downsampled_image(NSString *path, NSData *head, NSDictionary 
     }
     _kind = WQViewHex;
     _textView.text = display.hexText ?: @"";
+}
+
+- (void)findInText:(id)__unused sender
+{
+    if (_textView.hidden) return;
+    if (@available(iOS 16.0, *)) {
+        [_textView.findInteraction presentFindNavigatorShowingReplace:NO];
+        return;
+    }
+    // iOS 15 has no find bar: ask for the text, then select the next match
+    // after the selection, wrapping around to the top.
+    static NSString *last;
+    __weak typeof(self) weakSelf = self;
+    UIAlertController *alert = wq_alert_controller(@"Find", nil, UIAlertControllerStyleAlert);
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *field) {
+        field.text = last;
+        field.autocorrectionType = UITextAutocorrectionTypeNo;
+        field.autocapitalizationType = UITextAutocapitalizationTypeNone;
+    }];
+    [alert addAction:wq_alert_action(@"Cancel", UIAlertActionStyleCancel, nil)];
+    __weak UIAlertController *weakAlert = alert;
+    [alert addAction:wq_alert_action(@"Find", UIAlertActionStyleDefault, ^(UIAlertAction *__unused a) {
+        typeof(self) me = weakSelf;
+        NSString *needle = weakAlert.textFields.firstObject.text;
+        if (!me || !needle.length) return;
+        last = needle;
+        NSString *text = me->_textView.text ?: @"";
+        NSUInteger start = MIN(NSMaxRange(me->_textView.selectedRange), text.length);
+        NSStringCompareOptions options = NSCaseInsensitiveSearch | NSDiacriticInsensitiveSearch;
+        NSRange found = [text rangeOfString:needle options:options range:NSMakeRange(start, text.length - start)];
+        if (found.location == NSNotFound) found = [text rangeOfString:needle options:options range:NSMakeRange(0, start)];
+        if (found.location == NSNotFound) {
+            UIAlertController *none = wq_alert_controller(@"Not found", WQVerbatim(needle), UIAlertControllerStyleAlert);
+            [none addAction:wq_alert_action(@"OK", UIAlertActionStyleDefault, nil)];
+            [me presentViewController:none animated:YES completion:nil];
+            return;
+        }
+        [me->_textView becomeFirstResponder];
+        me->_textView.selectedRange = found;
+        [me->_textView scrollRangeToVisible:found];
+    })];
+    [self presentViewController:alert animated:YES completion:nil];
 }
 
 - (void)updateEditButton
@@ -688,6 +779,17 @@ static UIImage *wq_downsampled_image(NSString *path, NSData *head, NSDictionary 
 
 #pragma mark - Choosing a viewer
 
+// A picture header ImageIO recognizes. Video containers (MP4/MOV share
+// "ftyp" with HEIC) are not pictures to ImageIO, so they aren't caught here.
+static BOOL wq_is_picture_header(NSData *head)
+{
+    if (head.length < 8) return NO;
+    CGImageSourceRef probe = CGImageSourceCreateWithData((__bridge CFDataRef)head, NULL);
+    BOOL picture = probe && CGImageSourceGetType(probe) != NULL;
+    if (probe) CFRelease(probe);
+    return picture;
+}
+
 static WQOpenMode wq_sniff(NSData *head)
 {
     const uint8_t *b = head.bytes;
@@ -697,6 +799,10 @@ static WQOpenMode wq_sniff(NSData *head)
     if ((n >= 8 && memcmp(b, "\x89PNG", 4) == 0) || (n >= 3 && b[0] == 0xff && b[1] == 0xd8 && b[2] == 0xff) ||
         (n >= 4 && memcmp(b, "GIF8", 4) == 0) || (n >= 12 && memcmp(b + 4, "ftyp", 4) == 0))
         return WQOpenText;   // images: the file viewer renders them
+    // Every other picture format ImageIO recognizes (WebP, TIFF, BMP, ICO…,
+    // #129) also goes to the file viewer, which renders it; before, a WebP
+    // file has zero bytes in its header and opened in the hex viewer.
+    if (wq_is_picture_header(head)) return WQOpenText;
     if (n == 0) return WQOpenText;
     if (memchr(b, 0, n)) return WQOpenHex;
     NSString *text = nil;
@@ -1709,16 +1815,52 @@ static mode_t wq_permission_bit(NSInteger section, NSInteger row)
 
 // ⋯ › List or Icons, for every folder; Thumbnails (on by default) shows
 // pictures and videos by their content instead of a generic icon.
-static NSString *const kWQFolderViewPref = @"WQFolderView";          // 0 List, 1 Icons
+static NSString *const kWQFolderViewPref = @"WQFolderView";          // 0 List, 1 Icons, 2 Compact List (#127)
 static NSString *const kWQThumbnailsOffPref = @"WQThumbnailsOff";
 static BOOL wq_folder_icons(void) { return [NSUserDefaults.standardUserDefaults integerForKey:kWQFolderViewPref] == 1; }
 static BOOL wq_thumbnails_on(void) { return ![NSUserDefaults.standardUserDefaults boolForKey:kWQThumbnailsOffPref]; }
 static NSString *const kWQFolderViewChanged = @"WQFolderViewChanged";
-static void wq_set_folder_view(BOOL icons, BOOL thumbnails)
+static BOOL wq_folder_compact(void) { return [NSUserDefaults.standardUserDefaults integerForKey:kWQFolderViewPref] == 2; }
+static void wq_set_folder_view(NSInteger view, BOOL thumbnails)
 {
-    [NSUserDefaults.standardUserDefaults setInteger:icons ? 1 : 0 forKey:kWQFolderViewPref];
+    [NSUserDefaults.standardUserDefaults setInteger:view forKey:kWQFolderViewPref];
     [NSUserDefaults.standardUserDefaults setBool:!thumbnails forKey:kWQThumbnailsOffPref];
     [NSNotificationCenter.defaultCenter postNotificationName:kWQFolderViewChanged object:nil];
+}
+
+// ⋯ › List, Compact List, Icons and Thumbnails, as one inline group.
+static UIMenu *wq_folder_view_menu(void)
+{
+    NSInteger view = [NSUserDefaults.standardUserDefaults integerForKey:kWQFolderViewPref];
+    BOOL thumbnails = wq_thumbnails_on();
+    NSArray *choices = @[@[@"List", @"list.bullet", @0], @[@"Compact List", @"list.dash", @2], @[@"Icons", @"square.grid.2x2", @1]];
+    NSMutableArray<UIMenuElement *> *items = [NSMutableArray new];
+    for (NSArray *choice in choices) {
+        NSInteger value = [choice[2] integerValue];
+        UIAction *action = [UIAction actionWithTitle:WQLocalized(choice[0]) image:[UIImage systemImageNamed:choice[1]] identifier:nil
+                                             handler:^(UIAction *__unused a) { wq_set_folder_view(value, thumbnails); }];
+        action.state = view == value ? UIMenuElementStateOn : UIMenuElementStateOff;
+        [items addObject:action];
+    }
+    UIAction *pictures = [UIAction actionWithTitle:WQLocalized(@"Thumbnails") image:[UIImage systemImageNamed:@"photo"] identifier:nil
+                                           handler:^(UIAction *__unused a) { wq_set_folder_view(view, !thumbnails); }];
+    pictures.state = thumbnails ? UIMenuElementStateOn : UIMenuElementStateOff;
+    [items addObject:pictures];
+    return [UIMenu menuWithTitle:@"" image:nil identifier:nil options:UIMenuOptionsDisplayInline children:items];
+}
+
+// Compact List (#127): tighter rows, smaller text and icons, so about half
+// again as many items fit on the screen. Text still follows Dynamic Type.
+static void wq_compact_row(UIListContentConfiguration *c)
+{
+    NSDirectionalEdgeInsets margins = c.directionalLayoutMargins;
+    c.directionalLayoutMargins = NSDirectionalEdgeInsetsMake(4, margins.leading, 4, margins.trailing);
+    c.textToSecondaryTextVerticalPadding = 0;
+    c.imageToTextPadding = 10;
+    c.textProperties.font = [UIFont preferredFontForTextStyle:UIFontTextStyleSubheadline];
+    c.secondaryTextProperties.font = [UIFont preferredFontForTextStyle:UIFontTextStyleCaption2];
+    c.imageProperties.maximumSize = CGSizeMake(24, 24);
+    c.imageProperties.reservedLayoutSize = CGSizeMake(24, 24);
 }
 
 // What a file is, as iOS names its type ("PNG image"); nil for folders and
@@ -2589,17 +2731,7 @@ static NSString *wq_search_limit_text(NSUInteger limit)
 {
     __weak typeof(self) weakSelf = self;
     UIDeferredMenuElement *view = [UIDeferredMenuElement elementWithUncachedProvider:^(void (^completion)(NSArray<UIMenuElement *> *)) {
-        BOOL icons = wq_folder_icons(), thumbnails = wq_thumbnails_on();
-        UIAction *list = [UIAction actionWithTitle:WQLocalized(@"List") image:[UIImage systemImageNamed:@"list.bullet"] identifier:nil
-                                           handler:^(UIAction *__unused a) { wq_set_folder_view(NO, thumbnails); }];
-        list.state = icons ? UIMenuElementStateOff : UIMenuElementStateOn;
-        UIAction *grid = [UIAction actionWithTitle:WQLocalized(@"Icons") image:[UIImage systemImageNamed:@"square.grid.2x2"] identifier:nil
-                                           handler:^(UIAction *__unused a) { wq_set_folder_view(YES, thumbnails); }];
-        grid.state = icons ? UIMenuElementStateOn : UIMenuElementStateOff;
-        UIAction *pictures = [UIAction actionWithTitle:WQLocalized(@"Thumbnails") image:[UIImage systemImageNamed:@"photo"] identifier:nil
-                                               handler:^(UIAction *__unused a) { wq_set_folder_view(icons, !thumbnails); }];
-        pictures.state = thumbnails ? UIMenuElementStateOn : UIMenuElementStateOff;
-        completion(@[[UIMenu menuWithTitle:@"" image:nil identifier:nil options:UIMenuOptionsDisplayInline children:@[list, grid, pictures]]]);
+        completion(@[wq_folder_view_menu()]);
     }];
     NSMutableArray<UIMenuElement *> *children = [NSMutableArray arrayWithObject:view];
     if (_query) [children addObject:[UIDeferredMenuElement elementWithUncachedProvider:^(void (^completion)(NSArray<UIMenuElement *> *)) {
@@ -2964,6 +3096,7 @@ static NSArray<WQItem *> *wq_outermost_items(NSArray<WQItem *> *items)
     content.secondaryTextProperties.numberOfLines = 3;
     content.secondaryTextProperties.lineBreakMode = NSLineBreakByTruncatingMiddle;
     wq_list_row_image(content, [self thumbnailFor:item], [UIImage systemImageNamed:item.isDir ? @"folder.fill" : @"doc"], wq_thumbnails_on());
+    if (wq_folder_compact()) wq_compact_row(content);
     cell.contentConfiguration = content;
     cell.accessoryType = _selecting
         ? ([_selected containsObject:item.path] ? UITableViewCellAccessoryCheckmark : UITableViewCellAccessoryNone)
@@ -3593,7 +3726,8 @@ static NSString *wq_builtin_title_key(NSString *path, NSString *title);
     // Thumbnails switched on: whether rows keep room for a picture is
     // worked out with the filter (and reloads the list).
     [self applyFilter];
-    [self.tableView reloadSectionIndexTitles];
+    // applyFilter doesn't redraw the rows: List, Compact List and Icons do.
+    [self.tableView reloadData];
 }
 
 // Thumbnails: the cached picture, or nil for now; the row is redrawn when
@@ -3747,17 +3881,7 @@ static NSString *wq_builtin_title_key(NSString *path, NSString *title);
     }
     // List or Icons, and Thumbnails (#106), for every folder.
     [menuItems addObject:[UIDeferredMenuElement elementWithUncachedProvider:^(void (^completion)(NSArray<UIMenuElement *> *)) {
-        BOOL icons = wq_folder_icons(), thumbnails = wq_thumbnails_on();
-        UIAction *list = [UIAction actionWithTitle:WQLocalized(@"List") image:[UIImage systemImageNamed:@"list.bullet"] identifier:nil
-                                           handler:^(UIAction *__unused a) { wq_set_folder_view(NO, thumbnails); }];
-        list.state = icons ? UIMenuElementStateOff : UIMenuElementStateOn;
-        UIAction *grid = [UIAction actionWithTitle:WQLocalized(@"Icons") image:[UIImage systemImageNamed:@"square.grid.2x2"] identifier:nil
-                                           handler:^(UIAction *__unused a) { wq_set_folder_view(YES, thumbnails); }];
-        grid.state = icons ? UIMenuElementStateOn : UIMenuElementStateOff;
-        UIAction *pictures = [UIAction actionWithTitle:WQLocalized(@"Thumbnails") image:[UIImage systemImageNamed:@"photo"] identifier:nil
-                                               handler:^(UIAction *__unused a) { wq_set_folder_view(icons, !thumbnails); }];
-        pictures.state = thumbnails ? UIMenuElementStateOn : UIMenuElementStateOff;
-        completion(@[[UIMenu menuWithTitle:@"" image:nil identifier:nil options:UIMenuOptionsDisplayInline children:@[list, grid, pictures]]]);
+        completion(@[wq_folder_view_menu()]);
     }]];
     // Built when the menu opens, so the checkmarks show the current order.
     [menuItems addObject:[UIDeferredMenuElement elementWithUncachedProvider:^(void (^completion)(NSArray<UIMenuElement *> *)) {
@@ -5194,6 +5318,7 @@ static NSSet<NSString *> *wq_backed_up_bundle_ids(void)
                                                  : item.isDir ? @"folder.fill" : (item.isLink ? @"link" : @"doc")],
                       _mayHaveThumbnails && wq_thumbnails_on());
     if (appIcon && !thumbnail) c.imageProperties.maximumSize = CGSizeMake(36, 36);
+    if (wq_folder_compact()) wq_compact_row(c);
     if (item.unreadable) {
         c.textProperties.color = UIColor.tertiaryLabelColor;
         c.secondaryTextProperties.color = UIColor.tertiaryLabelColor;
@@ -5341,8 +5466,27 @@ static NSSet<NSString *> *wq_backed_up_bundle_ids(void)
 - (UISwipeActionsConfiguration *)tableView:(UITableView *)tableView
     leadingSwipeActionsConfigurationForRowAtIndexPath:(NSIndexPath *)indexPath
 {
-    // Delete is on the left swipe only (issue #36).
-    return [UISwipeActionsConfiguration configurationWithActions:@[]];
+    // Delete is on the left swipe only (issue #36); swiping right offers
+    // Rename (#127), and a full swipe does nothing, so nothing happens by
+    // accident.
+    UISwipeActionsConfiguration *none = [UISwipeActionsConfiguration configurationWithActions:@[]];
+    if (_selectingBackups || _selectingFiles || _error || [self grid] || self.readOnly || _backupStorage) return none;
+    if (indexPath.section != 0 || (NSUInteger)indexPath.row >= _items.count) return none;
+    NSString *itemPath = [_items[(NSUInteger)indexPath.row].path copy];
+    __weak typeof(self) weakSelf = self;
+    UIContextualAction *rename = [UIContextualAction contextualActionWithStyle:UIContextualActionStyleNormal
+        title:WQLocalizedNullable(@"Rename") handler:^(UIContextualAction *__unused a, UIView *__unused view, void (^done)(BOOL)) {
+        done(YES);
+        WQDirViewController *strongSelf = weakSelf;
+        if (!strongSelf) return;
+        for (WQItem *current in strongSelf->_items)
+            if ([current.path isEqualToString:itemPath]) { [strongSelf promptRename:current]; break; }
+    }];
+    rename.image = [UIImage systemImageNamed:@"pencil"];
+    rename.backgroundColor = UIColor.systemBlueColor;
+    UISwipeActionsConfiguration *config = [UISwipeActionsConfiguration configurationWithActions:@[rename]];
+    config.performsFirstActionWithFullSwipe = NO;
+    return config;
 }
 
 - (UIContextMenuConfiguration *)tableView:(UITableView *)tableView

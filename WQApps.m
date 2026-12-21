@@ -545,6 +545,44 @@ static const NSUInteger kWQCompareShown = 300;
 @interface WQAppsViewController () <UIDocumentPickerDelegate>
 @end
 
+// An Apps row. Under the theme the first row drops the grouped table's
+// full-width line along the top of the section: rows are clear there, so it
+// was a lone line between the count and the first app. The line is one of
+// the cell's own hairline subviews (not the content), and UIKit shows it
+// again on layout, so it is hidden after each one.
+@interface WQAppRowCell : UITableViewCell
+@property (nonatomic) BOOL hidesTopEdge;
+@end
+
+@implementation WQAppRowCell {
+    NSHashTable<UIView *> *_hidden;
+}
+
+- (void)setHidesTopEdge:(BOOL)hides
+{
+    _hidesTopEdge = hides;
+    [self setNeedsLayout];
+}
+
+- (void)layoutSubviews
+{
+    [super layoutSubviews];
+    for (UIView *view in _hidden) view.hidden = NO;
+    [_hidden removeAllObjects];
+    if (!_hidesTopEdge) return;
+    if (!_hidden) _hidden = [NSHashTable weakObjectsHashTable];
+    for (UIView *view in self.subviews) {
+        if (view == self.contentView || view == self.backgroundView || view == self.selectedBackgroundView || view.hidden) continue;
+        CGRect frame = view.frame;
+        if (frame.size.height <= 1.0 && frame.origin.y < 0.5 && frame.size.width > self.bounds.size.width / 2) {
+            view.hidden = YES;
+            [_hidden addObject:view];
+        }
+    }
+}
+
+@end
+
 @implementation WQAppsViewController {
     WQScanTask *_scanTask;
     NSDictionary *_shownScanResult;
@@ -2351,8 +2389,12 @@ static void WQAppScanWatch(WQScanCancellation *cancellation, NSUInteger lastSeri
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath
 {
-    UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:@"app"]
-        ?: [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:@"app"];
+    WQAppRowCell *cell = [tableView dequeueReusableCellWithIdentifier:@"app"]
+        ?: [[WQAppRowCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:@"app"];
+    // The theme's background shows through, as in folders: the grouped
+    // table's own gray rows sat on it as a slab.
+    cell.backgroundColor = wq_prism_enabled() ? [UIColor clearColor] : nil;
+    cell.hidesTopEdge = wq_prism_enabled() && indexPath.row == 0;
     UIListContentConfiguration *c = cell.defaultContentConfiguration;
     if (_busy && !_apps.count) {
         c.text = WQLocalizedNullable(@"Scanning…");

@@ -60,4 +60,29 @@ xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" minimal-home
 wait_marker minimal-home-shown
 xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/minimal-home.png"
 xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
-printf 'UIKit navigation, reconstruction, background/foreground, relaunch and windows checks: PASS\nArtifacts: %s\n' "$OUT"
+# WebP opens as a picture and GIFs play (#129).
+xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" pictures
+wait_marker pictures-shown
+xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
+# The Apps list under the theme.
+xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" apps-list
+wait_marker apps-list-shown
+xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/apps-list.png"
+xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
+# Compact List and swipe to rename (issue #127).
+xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" compact-list
+wait_marker compact-list-shown
+xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/compact-list.png"
+xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
+# Search in the text viewer (issue #126).
+xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" text-find
+wait_marker text-find-shown
+sleep 1
+xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/text-find.png"
+xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
+# Wi-Fi sharing uploads against the real server: the check before sending,
+# refusals that reach the browser, and a normal upload.
+xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" wifi-upload
+wait_marker wifi-upload-done
+xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
+printf 'UIKit navigation, reconstruction, background/foreground, relaunch, windows, Wi-Fi upload, text search, compact list, Apps list and picture checks: PASS\nArtifacts: %s\n' "$OUT"

@@ -424,3 +424,44 @@ require(main, "name:UIContentSizeCategoryDidChangeNotification object:nil];\n", 
 # Favorites order (issue #123) and Minimal's Favorites rows
 require(main, "- (void)tableView:(UITableView *)tableView moveRowAtIndexPath:(NSIndexPath *)from toIndexPath:(NSIndexPath *)to\n{\n    if (!wq_move_favorite(", "Favorites can be reordered and the order is saved")
 require(main, "BOOL rows = _homeLayout == WQHomeLayoutMinimal;", "Minimal shows Favorites as rows like Containers")
+
+# Wi-Fi uploads: the page asks before sending, a refusal reaches the browser
+# (the rest of the body is read first), and an upload under way gets
+# background time before sharing stops.
+web = (ROOT / "WQWebServer.m").read_text()
+require(web, "[self answerUploadCheck:fd target:target headers:headers]", "the page's upload check is answered")
+require(web, "[self discardBody:fd remaining:unread]", "a refused upload is read to the end before closing")
+require(web, "if (writeError && !_stopped) [self discardBody:fd remaining:remaining];", "a failed write still lets the browser read why")
+require(web, "beginBackgroundTaskWithName:@\"WQ Wi-Fi upload\"", "an upload under way gets background time")
+require(web, "if (me->_server.activeUploads == 0) [me stopForBackground];", "sharing stops once the upload is done")
+require(web, "c.onerror=lost;c.send();}", "the page checks before sending a file")
+print("Wi-Fi upload checks: PASS")
+
+# Search in the text viewer (issue #126): iOS's find bar on iOS 16+, a
+# toolbar button for it, and a simple next-match search on iOS 15.
+require(main, "if (@available(iOS 16.0, *)) _textView.findInteractionEnabled = YES;", "the text viewer has a find bar")
+require(main, "[_textView.findInteraction presentFindNavigatorShowingReplace:NO];", "the search button opens the find bar")
+require(main, "self.navigationItem.rightBarButtonItems = @[share, more, _findButton];", "the text viewer shows a search button")
+require(main, "[items removeObject:_findButton];", "images don't show the search button")
+print("Text viewer search checks: PASS")
+
+# Compact List and swipe right to rename (issue #127), without new buttons.
+require(main, "@[@\"Compact List\", @\"list.dash\", @2]", "the ⋯ menu offers Compact List")
+require(main, "if (wq_folder_compact()) wq_compact_row(c);", "folders use compact rows")
+require(main, "if (wq_folder_compact()) wq_compact_row(content);", "search results use compact rows")
+require(main, "config.performsFirstActionWithFullSwipe = NO;", "a full swipe right never renames")
+print("Compact list checks: PASS")
+
+# Library folders that refuse their own hotd0g grant on iOS 27.2+ (Caches,
+# Preferences) open with the grant for Library (#101).
+hotdog = (ROOT / "WQHotdog.m").read_text()
+require(hotdog, "if (handle < 0 && carrier && wq_hd_under(canonical, kLibraryRoot) && ![canonical isEqualToString:kLibraryRoot]) {",
+        "a refused Library folder falls back to the Library grant")
+require(hotdog, "handle = wq_hd_try_photos(kLibraryRoot, &libraryError);", "the fallback asks for Library itself")
+print("Library fallback checks: PASS")
+
+# The Apps list lets the theme show through its rows, as folders do.
+apps = (ROOT / "WQApps.m").read_text()
+require(apps, "    // table's own gray rows sat on it as a slab.\n    cell.backgroundColor = wq_prism_enabled() ? [UIColor clearColor] : nil;",
+        "Apps rows are clear under the theme")
+print("Apps list theme checks: PASS")
