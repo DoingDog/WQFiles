@@ -1465,5 +1465,9 @@
 "Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "가져오지 않음: %@의 항목 종류가 이곳과 가져올 항목에서 서로 다릅니다(파일, 폴더 또는 링크).";
 "The import stopped, and everything was put back as it was." = "가져오기가 중단되었으며 모든 항목이 원래대로 복원되었습니다.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "가져오기가 중단되었으며 일부 항목을 되돌릴 수 없었습니다. 이전 버전은 ‘Backups’에 있습니다.";
+"Not moved: %@ is not the same kind of item in both folders (file, folder or link)." = "이동하지 않음: %@의 항목 종류가 두 폴더에서 서로 다릅니다(파일, 폴더 또는 링크).";
+"The move stopped, and everything was put back as it was." = "이동이 중단되었으며 모든 항목이 원래대로 복원되었습니다.";
+"The move stopped, and some items could not be put back. The previous versions are in Backups." = "이동이 중단되었으며 일부 항목을 되돌릴 수 없었습니다. 이전 버전은 ‘Backups’에 있습니다.";
+"Some items stayed in the original folder: %@" = "일부 항목이 원래 폴더에 남았습니다: %@";
 "Nothing was changed." = "아무것도 변경되지 않았습니다.";
 "Disk Usage" = "디스크 사용량";

@@ -1461,5 +1461,9 @@
 "Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "لم يُستورد: %@ ليس من النوع نفسه هنا وفي المستورد (ملف أو مجلد أو رابط).";
 "The import stopped, and everything was put back as it was." = "توقف الاستيراد، وأُعيد كل شيء كما كان.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "توقف الاستيراد، وتعذّرت إعادة بعض العناصر. الإصدارات السابقة موجودة في «النسخ الاحتياطية».";
+"Not moved: %@ is not the same kind of item in both folders (file, folder or link)." = "لم يُنقل: %@ ليس من النوع نفسه في المجلدين (ملف أو مجلد أو رابط).";
+"The move stopped, and everything was put back as it was." = "توقف النقل، وأُعيد كل شيء كما كان.";
+"The move stopped, and some items could not be put back. The previous versions are in Backups." = "توقف النقل، وتعذّرت إعادة بعض العناصر. الإصدارات السابقة موجودة في «النسخ الاحتياطية».";
+"Some items stayed in the original folder: %@" = "بقيت بعض العناصر في المجلد الأصلي: %@";
 "Nothing was changed." = "لم يتغيّر شيء.";
 "Disk Usage" = "استخدام التخزين";

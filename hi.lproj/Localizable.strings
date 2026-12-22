@@ -1465,5 +1465,9 @@
 "Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "इंपोर्ट नहीं हुआ: %@ यहाँ और इंपोर्ट में एक ही प्रकार का आइटम नहीं है (फ़ाइल, फ़ोल्डर या लिंक)।";
 "The import stopped, and everything was put back as it was." = "इंपोर्ट रुक गया और सब कुछ पहले जैसा कर दिया गया।";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "इंपोर्ट रुक गया और कुछ आइटम वापस नहीं रखे जा सके। पिछले संस्करण Backups में हैं।";
+"Not moved: %@ is not the same kind of item in both folders (file, folder or link)." = "स्थानांतरित नहीं हुआ: %@ दोनों फ़ोल्डरों में एक ही प्रकार का आइटम नहीं है (फ़ाइल, फ़ोल्डर या लिंक)।";
+"The move stopped, and everything was put back as it was." = "स्थानांतरण रुक गया और सब कुछ पहले जैसा कर दिया गया।";
+"The move stopped, and some items could not be put back. The previous versions are in Backups." = "स्थानांतरण रुक गया और कुछ आइटम वापस नहीं रखे जा सके। पिछले संस्करण Backups में हैं।";
+"Some items stayed in the original folder: %@" = "कुछ आइटम मूल फ़ोल्डर में रह गए: %@";
 "Nothing was changed." = "कुछ भी नहीं बदला गया।";
 "Disk Usage" = "स्टोरेज उपयोग";

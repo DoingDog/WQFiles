@@ -1465,5 +1465,9 @@
 "Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "Hindi na-import: ang %@ dito ay hindi kapareho ng uri ng item sa import (file, folder o link).";
 "The import stopped, and everything was put back as it was." = "Huminto ang pag-import, at ibinalik ang lahat sa dati.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Huminto ang pag-import, at may mga item na hindi naibalik. Nasa Mga Backup ang mga dating bersyon.";
+"Not moved: %@ is not the same kind of item in both folders (file, folder or link)." = "Hindi nailipat: ang %@ ay hindi magkaparehong uri ng item sa dalawang folder (file, folder o link).";
+"The move stopped, and everything was put back as it was." = "Huminto ang paglipat, at ibinalik ang lahat sa dati.";
+"The move stopped, and some items could not be put back. The previous versions are in Backups." = "Huminto ang paglipat, at may mga item na hindi naibalik. Nasa Mga Backup ang mga dating bersyon.";
+"Some items stayed in the original folder: %@" = "May mga item na naiwan sa orihinal na folder: %@";
 "Nothing was changed." = "Walang binago.";
 "Disk Usage" = "Paggamit ng Storage";

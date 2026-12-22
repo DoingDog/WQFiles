@@ -74,6 +74,12 @@ wait_marker merge-asked
 xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/merge-folder.png"
 wait_marker merge-done
 xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
+# Moving a folder where one of that name exists asks and merges (#134).
+xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" move-folder
+wait_marker move-asked
+xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/move-folder.png"
+wait_marker move-done
+xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
 # WebP opens as a picture and GIFs play (#129).
 xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" pictures
 wait_marker pictures-shown

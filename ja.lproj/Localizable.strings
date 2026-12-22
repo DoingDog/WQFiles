@@ -1461,5 +1461,9 @@
 "Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "読み込まれませんでした: %@ は、ここと読み込み元で項目の種類が異なります（ファイル、フォルダ、リンク）。";
 "The import stopped, and everything was put back as it was." = "読み込みが中断され、すべて元の状態に戻されました。";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "読み込みが中断され、一部の項目を元に戻せませんでした。以前のバージョンはバックアップにあります。";
+"Not moved: %@ is not the same kind of item in both folders (file, folder or link)." = "移動されませんでした: %@ は、2つのフォルダで項目の種類が異なります（ファイル、フォルダ、リンク）。";
+"The move stopped, and everything was put back as it was." = "移動が中断され、すべて元の状態に戻されました。";
+"The move stopped, and some items could not be put back. The previous versions are in Backups." = "移動が中断され、一部の項目を元に戻せませんでした。以前のバージョンはバックアップにあります。";
+"Some items stayed in the original folder: %@" = "一部の項目が元のフォルダに残りました: %@";
 "Nothing was changed." = "何も変更されていません。";
 "Disk Usage" = "ディスク使用量";

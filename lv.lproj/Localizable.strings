@@ -1465,5 +1465,9 @@
 "Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "Nav importēts: %@ šeit nav tāda paša veida vienums kā importā (fails, mape vai saite).";
 "The import stopped, and everything was put back as it was." = "Importēšana tika pārtraukta, un viss tika atjaunots, kā bija.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Importēšana tika pārtraukta, un dažus vienumus neizdevās atjaunot. Iepriekšējās versijas atrodas dublējumos.";
+"Not moved: %@ is not the same kind of item in both folders (file, folder or link)." = "Nav pārvietots: %@ abās mapēs nav viena veida vienums (fails, mape vai saite).";
+"The move stopped, and everything was put back as it was." = "Pārvietošana tika pārtraukta, un viss tika atjaunots, kā bija.";
+"The move stopped, and some items could not be put back. The previous versions are in Backups." = "Pārvietošana tika pārtraukta, un dažus vienumus neizdevās atjaunot. Iepriekšējās versijas atrodas dublējumos.";
+"Some items stayed in the original folder: %@" = "Daži vienumi palika sākotnējā mapē: %@";
 "Nothing was changed." = "Nekas netika mainīts.";
 "Disk Usage" = "Vietas lietojums";

@@ -1465,5 +1465,9 @@
 "Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "Neimportované: %@ tu nie je rovnaký druh položky ako v importe (súbor, priečinok alebo odkaz).";
 "The import stopped, and everything was put back as it was." = "Import sa zastavil a všetko sa vrátilo do pôvodného stavu.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Import sa zastavil a niektoré položky sa nepodarilo vrátiť. Predchádzajúce verzie sú v Zálohách.";
+"Not moved: %@ is not the same kind of item in both folders (file, folder or link)." = "Nepresunuté: %@ nie je v oboch priečinkoch rovnaký druh položky (súbor, priečinok alebo odkaz).";
+"The move stopped, and everything was put back as it was." = "Presun sa zastavil a všetko sa vrátilo do pôvodného stavu.";
+"The move stopped, and some items could not be put back. The previous versions are in Backups." = "Presun sa zastavil a niektoré položky sa nepodarilo vrátiť. Predchádzajúce verzie sú v Zálohách.";
+"Some items stayed in the original folder: %@" = "Niektoré položky zostali v pôvodnom priečinku: %@";
 "Nothing was changed." = "Nič sa nezmenilo.";
 "Disk Usage" = "Využitie miesta";

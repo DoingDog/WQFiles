@@ -336,7 +336,8 @@ between them.
   together.
 - **Move** and **Copy to Folder…** work across apps: pick the items, open the
   target folder in any app's data, tap **Move Here**. Existing items are never
-  replaced.
+  replaced without asking: where a folder of that name exists, **Merge and
+  Replace** moves the folder into it by the same rules as for Import Folder.
 - **Long-press menu**: **Duplicate**, **Copy to Folder…** and **Get Info**
   (size, dates, owner, permissions, inode and a file's SHA-256; tap a row to
   copy it, or tap **Permissions** to change them).

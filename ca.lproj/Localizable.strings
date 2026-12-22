@@ -1465,5 +1465,9 @@
 "Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "No s'ha importat: %@ no és aquí el mateix tipus d'element que a la importació (fitxer, carpeta o enllaç).";
 "The import stopped, and everything was put back as it was." = "La importació s'ha aturat i tot s'ha deixat com estava.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "La importació s'ha aturat i alguns elements no s'han pogut restablir. Les versions anteriors són a Còpies de seguretat.";
+"Not moved: %@ is not the same kind of item in both folders (file, folder or link)." = "No s'ha mogut: %@ no és el mateix tipus d'element a les dues carpetes (fitxer, carpeta o enllaç).";
+"The move stopped, and everything was put back as it was." = "El trasllat s'ha aturat i tot s'ha deixat com estava.";
+"The move stopped, and some items could not be put back. The previous versions are in Backups." = "El trasllat s'ha aturat i alguns elements no s'han pogut restablir. Les versions anteriors són a Còpies de seguretat.";
+"Some items stayed in the original folder: %@" = "Alguns elements s'han quedat a la carpeta original: %@";
 "Nothing was changed." = "No s'ha canviat res.";
 "Disk Usage" = "Ús de l'espai";

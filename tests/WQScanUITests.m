@@ -281,6 +281,66 @@ static void runWifiUploadTest(void)
         });
         return;
     }
+    if ([arguments containsObject:@"move-folder"]) {
+        // Move Here where the folder exists: asks, stays pending on Cancel, and merges (#134).
+        NSString *documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+        NSString *dir = [documents stringByAppendingPathComponent:@"MoveTo"], *from = [documents stringByAppendingPathComponent:@"MoveFrom/Saves"];
+        NSString *here = [dir stringByAppendingPathComponent:@"Saves"];
+        NSFileManager *fm = NSFileManager.defaultManager;
+        [fm removeItemAtPath:dir error:nil]; [fm removeItemAtPath:from error:nil];
+        for (NSString *path in @[from, here]) [fm createDirectoryAtPath:path withIntermediateDirectories:YES attributes:nil error:nil];
+        [@"new" writeToFile:[from stringByAppendingPathComponent:@"slot1"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        [@"added" writeToFile:[from stringByAppendingPathComponent:@"slot3"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        [@"old" writeToFile:[here stringByAppendingPathComponent:@"slot1"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        [@"mine" writeToFile:[here stringByAppendingPathComponent:@"slot2"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        WQDirViewController *folder = [[WQDirViewController alloc] initWithPath:dir title:@"MoveTo"];
+        self.window.rootViewController = [[UINavigationController alloc] initWithRootViewController:folder];
+        [self.window makeKeyAndVisible];
+        NSString *(^text)(NSString *) = ^(NSString *path) { return [NSString stringWithContentsOfFile:path encoding:NSUTF8StringEncoding error:nil]; };
+        void (^later)(double, dispatch_block_t) = ^(double seconds, dispatch_block_t block) {
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(seconds * NSEC_PER_SEC)), dispatch_get_main_queue(), block);
+        };
+        void (^moveHere)(void) = ^{ ((void (*)(id, SEL))objc_msgSend)(folder, NSSelectorFromString(@"moveHere")); };
+        BOOL (^pending)(void) = ^BOOL { return ((BOOL (*)(id, SEL))objc_msgSend)(folder, NSSelectorFromString(@"canMoveHere")); };
+        later(1.0, ^{
+            // Picked in its own folder, with Select → Move.
+            WQDirViewController *source = [[WQDirViewController alloc] initWithPath:from.stringByDeletingLastPathComponent title:@"MoveFrom"];
+            [source loadViewIfNeeded];
+            [source setValue:[NSMutableOrderedSet orderedSetWithObject:from] forKey:@"_selectedFiles"];
+            ((void (*)(id, SEL))objc_msgSend)(source, NSSelectorFromString(@"moveSelectedFiles"));
+            require(pending(), @"move-is-pending");
+            moveHere();
+            later(1.5, ^{
+                UIAlertController *ask = (UIAlertController *)folder.presentedViewController;
+                require([ask isKindOfClass:UIAlertController.class] && ask.actions.count == 2, @"move-existing-folder-asks");
+                require([text([here stringByAppendingPathComponent:@"slot1"]) isEqualToString:@"old"], @"move-changes-nothing-before-the-answer");
+                mark(@"move-asked");
+                later(4.0, ^{
+                    [folder dismissViewControllerAnimated:NO completion:nil];   // Cancel
+                    require(pending(), @"move-stays-pending-after-cancel");
+                    later(0.5, moveHere);   // once the alert is gone
+                    later(2.0, ^{
+                        UIAlertController *again = (UIAlertController *)folder.presentedViewController;
+                        UIAlertAction *merge = nil;
+                        for (UIAlertAction *action in again.actions) if ([action.title isEqualToString:WQLocalized(@"Merge and Replace")]) merge = action;
+                        require(merge != nil, @"move-offers-merge");
+                        void (^handler)(UIAlertAction *) = [merge valueForKey:@"handler"];
+                        [folder dismissViewControllerAnimated:NO completion:^{ handler(merge); }];
+                        later(3.0, ^{
+                            require([text([here stringByAppendingPathComponent:@"slot1"]) isEqualToString:@"new"], @"move-replaces");
+                            require([text([here stringByAppendingPathComponent:@"slot2"]) isEqualToString:@"mine"], @"move-keeps-others");
+                            require([text([here stringByAppendingPathComponent:@"slot3"]) isEqualToString:@"added"], @"move-adds");
+                            require(![fm fileExistsAtPath:from] && !pending(), @"move-leaves-no-source");
+                            UIAlertController *note = (UIAlertController *)folder.presentedViewController;
+                            require([note isKindOfClass:UIAlertController.class] && [note.message containsString:@"1"], @"move-reports-replaced-files");
+                            mark(@"move-done");
+                        });
+                    });
+                });
+            });
+        });
+        return;
+    }
     if ([arguments containsObject:@"pictures"]) {
         // Tapping a WebP opens it as a picture, not in the hex viewer, and an
         // animated GIF plays (#129).

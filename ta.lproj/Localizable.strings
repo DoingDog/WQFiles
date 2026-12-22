@@ -1465,5 +1465,9 @@
 "Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "இறக்குமதி செய்யப்படவில்லை: %@ இங்கும் இறக்குமதியிலும் ஒரே வகை உருப்படி அல்ல (கோப்பு, கோப்புறை அல்லது இணைப்பு).";
 "The import stopped, and everything was put back as it was." = "இறக்குமதி நின்றது, அனைத்தும் முன்பிருந்தபடி மீட்டமைக்கப்பட்டன.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "இறக்குமதி நின்றது, சில உருப்படிகளை மீட்டமைக்க முடியவில்லை. முந்தைய பதிப்புகள் Backups-இல் உள்ளன.";
+"Not moved: %@ is not the same kind of item in both folders (file, folder or link)." = "நகர்த்தப்படவில்லை: %@ இரு கோப்புறைகளிலும் ஒரே வகை உருப்படி அல்ல (கோப்பு, கோப்புறை அல்லது இணைப்பு).";
+"The move stopped, and everything was put back as it was." = "நகர்த்தல் நின்றது, அனைத்தும் முன்பிருந்தபடி மீட்டமைக்கப்பட்டன.";
+"The move stopped, and some items could not be put back. The previous versions are in Backups." = "நகர்த்தல் நின்றது, சில உருப்படிகளை மீட்டமைக்க முடியவில்லை. முந்தைய பதிப்புகள் Backups-இல் உள்ளன.";
+"Some items stayed in the original folder: %@" = "சில உருப்படிகள் அசல் கோப்புறையிலேயே உள்ளன: %@";
 "Nothing was changed." = "எதுவும் மாற்றப்படவில்லை.";
 "Disk Usage" = "சேமிப்பகப் பயன்பாடு";

@@ -1465,5 +1465,9 @@
 "Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "Не е импортирано: %@ тук не е от същия вид като в импорта (файл, папка или връзка).";
 "The import stopped, and everything was put back as it was." = "Импортирането спря и всичко беше върнато както преди.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Импортирането спря и някои елементи не можаха да бъдат върнати. Предишните версии са в „Резервни копия“.";
+"Not moved: %@ is not the same kind of item in both folders (file, folder or link)." = "Не е преместено: %@ не е от един и същ вид в двете папки (файл, папка или връзка).";
+"The move stopped, and everything was put back as it was." = "Преместването спря и всичко беше върнато както преди.";
+"The move stopped, and some items could not be put back. The previous versions are in Backups." = "Преместването спря и някои елементи не можаха да бъдат върнати. Предишните версии са в „Резервни копия“.";
+"Some items stayed in the original folder: %@" = "Някои елементи останаха в първоначалната папка: %@";
 "Nothing was changed." = "Нищо не беше променено.";
 "Disk Usage" = "Използвано място";

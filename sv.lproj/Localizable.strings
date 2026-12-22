@@ -1465,5 +1465,9 @@
 "Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "Inte importerat: %@ är inte samma typ av objekt här som i importen (fil, mapp eller länk).";
 "The import stopped, and everything was put back as it was." = "Importen avbröts och allt återställdes som det var.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Importen avbröts och vissa objekt kunde inte återställas. De tidigare versionerna finns i Säkerhetskopior.";
+"Not moved: %@ is not the same kind of item in both folders (file, folder or link)." = "Inte flyttat: %@ är inte samma typ av objekt i båda mapparna (fil, mapp eller länk).";
+"The move stopped, and everything was put back as it was." = "Flytten avbröts och allt återställdes som det var.";
+"The move stopped, and some items could not be put back. The previous versions are in Backups." = "Flytten avbröts och vissa objekt kunde inte återställas. De tidigare versionerna finns i Säkerhetskopior.";
+"Some items stayed in the original folder: %@" = "Vissa objekt blev kvar i den ursprungliga mappen: %@";
 "Nothing was changed." = "Inget ändrades.";
 "Disk Usage" = "Diskanvändning";

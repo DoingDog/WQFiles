@@ -1461,5 +1461,9 @@
 "Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "Non importato: %@ qui non è lo stesso tipo di elemento dell'importazione (file, cartella o link).";
 "The import stopped, and everything was put back as it was." = "L'importazione si è interrotta e tutto è stato ripristinato com'era.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "L'importazione si è interrotta e non è stato possibile ripristinare alcuni elementi. Le versioni precedenti si trovano in “Backup”.";
+"Not moved: %@ is not the same kind of item in both folders (file, folder or link)." = "Non spostato: %@ non è lo stesso tipo di elemento nelle due cartelle (file, cartella o link).";
+"The move stopped, and everything was put back as it was." = "Lo spostamento si è interrotto e tutto è stato ripristinato com'era.";
+"The move stopped, and some items could not be put back. The previous versions are in Backups." = "Lo spostamento si è interrotto e non è stato possibile ripristinare alcuni elementi. Le versioni precedenti si trovano in “Backup”.";
+"Some items stayed in the original folder: %@" = "Alcuni elementi sono rimasti nella cartella originale: %@";
 "Nothing was changed." = "Non è stato modificato nulla.";
 "Disk Usage" = "Utilizzo dello spazio";

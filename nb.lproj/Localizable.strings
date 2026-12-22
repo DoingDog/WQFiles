@@ -1465,5 +1465,9 @@
 "Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "Ikke importert: %@ er ikke samme type objekt her som i importen (fil, mappe eller lenke).";
 "The import stopped, and everything was put back as it was." = "Importen stoppet, og alt ble satt tilbake slik det var.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Importen stoppet, og noen objekter kunne ikke settes tilbake. De forrige versjonene finnes i Sikkerhetskopier.";
+"Not moved: %@ is not the same kind of item in both folders (file, folder or link)." = "Ikke flyttet: %@ er ikke samme type objekt i begge mappene (fil, mappe eller lenke).";
+"The move stopped, and everything was put back as it was." = "Flyttingen stoppet, og alt ble satt tilbake slik det var.";
+"The move stopped, and some items could not be put back. The previous versions are in Backups." = "Flyttingen stoppet, og noen objekter kunne ikke settes tilbake. De forrige versjonene finnes i Sikkerhetskopier.";
+"Some items stayed in the original folder: %@" = "Noen objekter ble værende i den opprinnelige mappen: %@";
 "Nothing was changed." = "Ingenting ble endret.";
 "Disk Usage" = "Plassbruk";

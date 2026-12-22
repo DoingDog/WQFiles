@@ -5155,24 +5155,71 @@ static NSSet<NSString *> *wq_backed_up_bundle_ids(void)
     wq_set_move_paths(nil, nil, NO);
 }
 
+// A folder of the same name here: offers to merge into it, as Import Folder
+// does (issue #134). Until the answer, the move stays pending.
 - (void)moveHere
 {
     NSArray<NSString *> *paths = gWQMovePaths;
     NSArray *identities = gWQMoveIdentities;
     if (![self canMoveHere]) return;
     NSString *dest = _path;
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        NSMutableSet<NSString *> *merge = [NSMutableSet new], *seen = [NSMutableSet new];
+        NSMutableArray<NSString *> *names = [NSMutableArray new];
+        for (NSString *path in paths) {
+            NSString *name = path.lastPathComponent;
+            // Of two selected folders with one name, only the first is merged.
+            if ([seen containsObject:name.lowercaseString]) continue;
+            [seen addObject:name.lowercaseString];
+            struct stat from, here;
+            // Only real folders, never a link to one.
+            if (!wq_stat(path, &from) || !S_ISDIR(from.st_mode) ||
+                !wq_stat([dest stringByAppendingPathComponent:name], &here) || !S_ISDIR(here.st_mode)) continue;
+            [merge addObject:path];
+            [names addObject:name];
+        }
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (gWQMovePaths != paths || gWQCopyPending) return;   // cancelled or changed meanwhile
+            if (!merge.count) { [self movePaths:paths identities:identities merging:nil]; return; }
+            if (self.presentedViewController) return;   // a second tap: already asking
+            UIAlertController *ask = wq_alert_controller(@"Folder already exists",
+                WQVerbatim(WQLocalizedFormat(@"%@ already exists here. Merging replaces files with the same name (each is backed up first) and keeps all other files. Close the app that uses them first.",
+                                  [names componentsJoinedByString:@", "])), UIAlertControllerStyleAlert);
+            [ask addAction:wq_alert_action(@"Cancel", UIAlertActionStyleCancel, nil)];
+            [ask addAction:wq_alert_action(@"Merge and Replace", UIAlertActionStyleDestructive, ^(UIAlertAction *__unused a) {
+                if (gWQMovePaths == paths && !gWQCopyPending) [self movePaths:paths identities:identities merging:merge];
+            })];
+            [self presentViewController:ask animated:YES completion:nil];
+        });
+    });
+}
+
+// `merge`: the folders among `paths` to merge with the folder of that name here.
+- (void)movePaths:(NSArray<NSString *> *)paths identities:(NSArray *)identities merging:(NSSet<NSString *> *)merge
+{
+    NSString *dest = _path;
     wq_set_move_paths(nil, nil, NO);
-    [self runIO:^BOOL(NSString **error) {
+    BOOL (^work)(NSString **, NSString **) = ^BOOL(NSString **error, NSString **note) {
         // Selecting a database together with its -wal no longer lets it move
         // with rows still in the -wal; see wq_move_batch.
         NSString *first = nil;
-        NSUInteger failed = wq_move_batch(paths, identities, dest, &first);
-        if (failed && error) {
-            *error = paths.count == 1 ? first
+        NSUInteger replaced = 0;
+        NSMutableArray<NSString *> *kept = [NSMutableArray new], *notes = [NSMutableArray new];
+        NSUInteger failed = wq_move_batch_merging(paths, identities, dest, merge, &replaced, kept, &first);
+        if (replaced) [notes addObject:WQLocalizedFormat(@"Files replaced: %lu. The previous versions are in Backups.", (unsigned long)replaced)];
+        if (kept.count) [notes addObject:WQLocalizedFormat(@"Some items stayed in the original folder: %@", [kept componentsJoinedByString:@", "])];
+        if (failed) {
+            NSString *text = paths.count == 1 ? first
                 : WQLocalizedFormat(@"Items not moved: %lu of %lu.\n\n%@", (unsigned long)failed, (unsigned long)paths.count, first);
+            if (error) *error = [[@[text ?: WQLocalized(@"failed")] arrayByAddingObjectsFromArray:notes] componentsJoinedByString:@"\n\n"];
+        } else if (note && notes.count) {
+            *note = [notes componentsJoinedByString:@"\n\n"];
         }
         return failed == 0;
-    } failure:WQLocalizedNullable(@"Cannot move")];
+    };
+    // Replacing files takes time; a plain move is done at once.
+    if (merge.count) [self runBusy:WQLocalized(@"Move") failure:WQLocalizedNullable(@"Cannot move") work:work];
+    else [self runIO:^BOOL(NSString **error) { return work(error, NULL); } failure:WQLocalizedNullable(@"Cannot move")];
 }
 
 - (void)deleteSelectedFiles

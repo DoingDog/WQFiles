@@ -3159,6 +3159,13 @@ BOOL wq_chmod_expecting(NSString *path, mode_t mode, NSDictionary<NSString *, NS
 
 NSUInteger wq_move_batch(NSArray<NSString *> *paths, NSArray *identities, NSString *destDir, NSString **firstError)
 {
+    return wq_move_batch_merging(paths, identities, destDir, nil, NULL, nil, firstError);
+}
+
+NSUInteger wq_move_batch_merging(NSArray<NSString *> *paths, NSArray *identities, NSString *destDir, NSSet<NSString *> *merge,
+                                 NSUInteger *replaced, NSMutableArray<NSString *> *kept, NSString **firstError)
+{
+    if (replaced) *replaced = 0;
     NSUInteger failed = 0;
     NSString *first = nil;
     // Databases whose move already failed, by folder and base name.
@@ -3171,7 +3178,16 @@ NSUInteger wq_move_batch(NSArray<NSString *> *paths, NSArray *identities, NSStri
         NSString *family = [path.stringByDeletingLastPathComponent stringByAppendingPathComponent:
                             wq_sqlite_family_base(path.lastPathComponent)].lowercaseString;
         NSString *error = stopped[family];
-        BOOL moved = !error && wq_move_expecting(path, destDir, identity, &error);
+        BOOL moved = NO;
+        if (!error && [merge containsObject:path]) {
+            NSUInteger files = 0;
+            BOOL left = NO;
+            moved = wq_move_merging(path, destDir, identity, &files, &left, &error);
+            if (replaced) *replaced += files;
+            if (left) [kept addObject:path];
+        } else if (!error) {
+            moved = wq_move_expecting(path, destDir, identity, &error);
+        }
         if (moved) continue;
         if (!stopped[family]) {
             stopped[family] = error ?: WQLocalized(@"failed");
@@ -3251,58 +3267,59 @@ NSUInteger wq_copy_batch(NSArray<NSString *> *sources, NSArray *identities, NSSt
     return failed;
 }
 
-BOOL wq_move_expecting(NSString *path, NSString *destDir, NSDictionary<NSString *, NSNumber *> *identity, NSString **errorText)
+// Why `source` may not be moved into the folder `target` at all, or nil.
+static NSString *wq_move_refusal(NSString *source, NSString *target)
 {
-    NSString *source = WQCanonicalVarPath(path), *target = WQCanonicalVarPath(destDir);
     NSString *name = source.lastPathComponent;
-    if (!WQAbsolutePathGrammar(source) || !WQAbsolutePathGrammar(target) || !name.length) {
-        if (errorText) *errorText = WQLocalized(@"Invalid path");
-        return NO;
-    }
-    NSString *sourceParent = source.stringByDeletingLastPathComponent;
-    if ([sourceParent isEqualToString:target]) {
-        if (errorText) *errorText = WQLocalized(@"It is already in this folder");
-        return NO;
-    }
-    if ([target isEqualToString:source] || [target hasPrefix:[source stringByAppendingString:@"/"]]) {
-        if (errorText) *errorText = WQLocalized(@"A folder can't be moved into itself");
-        return NO;
-    }
-    if (wq_is_backup_storage_path(source) || wq_is_backup_storage_path([target stringByAppendingPathComponent:name])) {
-        if (errorText) *errorText = WQLocalized(@"Backup storage cannot be changed through the file browser.");
-        return NO;
-    }
-    if (wq_is_protected_folder(source) || wq_holds_backup_storage(source)) {
-        if (errorText) *errorText = WQLocalized(@"This folder can't be moved or renamed: it holds an app's or the system's data.");
-        return NO;
-    }
+    if (!WQAbsolutePathGrammar(source) || !WQAbsolutePathGrammar(target) || !name.length) return WQLocalized(@"Invalid path");
+    if ([source.stringByDeletingLastPathComponent isEqualToString:target]) return WQLocalized(@"It is already in this folder");
+    if ([target isEqualToString:source] || [target hasPrefix:[source stringByAppendingString:@"/"]])
+        return WQLocalized(@"A folder can't be moved into itself");
+    if (wq_is_backup_storage_path(source) || wq_is_backup_storage_path([target stringByAppendingPathComponent:name]))
+        return WQLocalized(@"Backup storage cannot be changed through the file browser.");
+    if (wq_is_protected_folder(source) || wq_holds_backup_storage(source))
+        return WQLocalized(@"This folder can't be moved or renamed: it holds an app's or the system's data.");
     if (wq_sqlite_is_companion(name)) {
         NSString *refusal = wq_sqlite_family_refusal([target stringByAppendingPathComponent:name]);
-        if (refusal) { if (errorText) *errorText = refusal; return NO; }
+        if (refusal) return refusal;
     }
     // As for delete and write: moving one file of a database another app has
     // open leaves its committed -wal rows behind.
-    NSString *sourceRefusal = wq_sqlite_family_refusal(source) ?: wq_sqlite_family_pending_refusal(source);
-    if (sourceRefusal) { if (errorText) *errorText = sourceRefusal; return NO; }
+    return wq_sqlite_family_refusal(source) ?: wq_sqlite_family_pending_refusal(source);
+}
+
+// The rename behind every move: `source` becomes `destination` (same volume),
+// never over an existing item and only while it is the item `identity` names.
+static BOOL wq_move_entry(NSString *source, NSString *destination, NSDictionary<NSString *, NSNumber *> *identity, NSString **errorText)
+{
+    NSString *sourceParent = source.stringByDeletingLastPathComponent, *target = destination.stringByDeletingLastPathComponent;
     int from = wq_open_directory_flags(sourceParent, O_SEARCH);
     if (from < 0) { if (errorText) *errorText = wq_errno(errno); return NO; }
     int to = wq_open_directory_flags(target, O_SEARCH);
     if (to < 0) { if (errorText) *errorText = wq_errno(errno); close(from); return NO; }
-    const char *n = name.fileSystemRepresentation;
     BOOL changed = NO;
-    BOOL ok = wq_rename_checked(from, n, to, n, source, @[sourceParent, target, source], identity, @"moveReady", source, &changed);
+    BOOL ok = wq_rename_checked(from, source.lastPathComponent.fileSystemRepresentation, to, destination.lastPathComponent.fileSystemRepresentation,
+                                source, @[sourceParent, target, source], identity, @"moveReady", source, &changed);
     int err = errno;
     if (ok) { fsync(to); fsync(from); }
     close(from);
     close(to);
-    wq_log(@"move: %@ -> %@: %@", path, destDir, ok ? @"OK" : changed ? @"changed since it was selected" : wq_errno(err));
+    wq_log(@"move: %@ -> %@: %@", source, target, ok ? @"OK" : changed ? @"changed since it was selected" : wq_errno(err));
     if (!ok && changed) return wq_selection_changed(errorText);
     if (!ok && errorText) {
-        *errorText = err == EEXIST ? WQLocalizedFormat(@"An item named \"%@\" is already there", name)
+        *errorText = err == EEXIST ? WQLocalizedFormat(@"An item named \"%@\" is already there", destination.lastPathComponent)
                    : err == EXDEV ? WQLocalized(@"Items can't be moved to another volume")
                    : wq_errno(err);
     }
     return ok;
+}
+
+BOOL wq_move_expecting(NSString *path, NSString *destDir, NSDictionary<NSString *, NSNumber *> *identity, NSString **errorText)
+{
+    NSString *source = WQCanonicalVarPath(path), *target = WQCanonicalVarPath(destDir);
+    NSString *refusal = wq_move_refusal(source, target);
+    if (refusal) { if (errorText) *errorText = refusal; return NO; }
+    return wq_move_entry(source, [target stringByAppendingPathComponent:source.lastPathComponent], identity, errorText);
 }
 
 BOOL wq_move(NSString *path, NSString *destDir, NSString **errorText)
@@ -5311,7 +5328,7 @@ BOOL wq_copy_tree_new(NSString *srcDir, NSString *dstDir, BOOL (^cancelled)(void
     return ok;
 }
 
-#pragma mark - Merging a folder (issue #132)
+#pragma mark - Merging a folder (issues #132, #134)
 
 // What a merge will do, worked out before the first write.
 @interface WQMergePlan : NSObject
@@ -5322,6 +5339,12 @@ BOOL wq_copy_tree_new(NSString *srcDir, NSString *dstDir, BOOL (^cancelled)(void
 @property (nonatomic, readonly) NSMutableArray<NSArray *> *emptied;               // [destination, version]
 @property (nonatomic) unsigned long long bytes;      // imported and backed-up data together
 @property (nonatomic) NSUInteger skipped;            // sockets, pipes, iOS's metadata file
+// Moving only: what is new here is renamed into place, not copied, and what
+// was replaced leaves the source once everything else is done.
+@property (nonatomic) BOOL moving;
+@property (nonatomic, readonly) NSMutableArray<NSArray *> *renames;               // [source, destination, identity]
+@property (nonatomic, readonly) NSMutableArray<NSArray *> *spent;                 // [source, version], files and links also here
+@property (nonatomic, readonly) NSMutableArray<NSArray *> *spentFolders;          // [source, identity], innermost first
 @end
 
 @implementation WQMergePlan
@@ -5330,6 +5353,7 @@ BOOL wq_copy_tree_new(NSString *srcDir, NSString *dstDir, BOOL (^cancelled)(void
     if ((self = [super init])) {
         _folders = [NSMutableArray new]; _files = [NSMutableArray new]; _links = [NSMutableArray new];
         _replacements = [NSMutableArray new]; _emptied = [NSMutableArray new];
+        _renames = [NSMutableArray new]; _spent = [NSMutableArray new]; _spentFolders = [NSMutableArray new];
     }
     return self;
 }
@@ -5344,7 +5368,7 @@ static NSString *wq_link_target(NSString *path)
 }
 
 // Fills `plan` for one folder and the folders below it that exist on both
-// sides. Returns why the import can't go ahead, or nil. Changes nothing.
+// sides. Returns why the merge can't go ahead, or nil. Changes nothing.
 static NSString *wq_merge_plan_folder(NSString *srcDir, NSString *dstDir, WQMergePlan *plan)
 {
     NSString *listError = nil;
@@ -5362,17 +5386,30 @@ static NSString *wq_merge_plan_folder(NSString *srcDir, NSString *dstDir, WQMerg
         if (!wq_stat(src, &ss)) return [NSString stringWithFormat:@"%@: %@", name, wq_errno(errno)];
         if ([name isEqualToString:kWQMetadataPlistName] ||
             !(S_ISREG(ss.st_mode) || S_ISDIR(ss.st_mode) || S_ISLNK(ss.st_mode))) { plan.skipped++; continue; }
+        if (plan.moving && (wq_is_backup_storage_path(src) || wq_is_backup_storage_path(dst)))
+            return WQLocalized(@"Backup storage cannot be changed through the file browser.");
         BOOL here = wq_stat(dst, &ds);
-        NSString *mismatch = WQLocalizedFormat(@"Not imported: %@ is not the same kind of item here as in the import (file, folder or link).", dst);
+        NSString *mismatch = plan.moving
+            ? WQLocalizedFormat(@"Not moved: %@ is not the same kind of item in both folders (file, folder or link).", dst)
+            : WQLocalizedFormat(@"Not imported: %@ is not the same kind of item here as in the import (file, folder or link).", dst);
         if (here && (ss.st_mode & S_IFMT) != (ds.st_mode & S_IFMT)) return mismatch;
         if (S_ISLNK(ss.st_mode)) {
             NSString *target = wq_link_target(src);
             if (!target) return [NSString stringWithFormat:@"%@: %@", name, wq_errno(errno)];
-            if (!here) [plan.links addObject:@[target, dst]];
-            else if (![target isEqualToString:wq_link_target(dst)]) return mismatch;   // links are never replaced
+            if (here && ![target isEqualToString:wq_link_target(dst)]) return mismatch;   // links are never replaced
+            if (plan.moving) {
+                if (here) [plan.spent addObject:@[src, wq_version_for_stat(&ss)]];
+                else [plan.renames addObject:@[src, dst, wq_identity_for_stat(&ss)]];
+            } else if (!here) {
+                [plan.links addObject:@[target, dst]];
+            }
             continue;
         }
         if (S_ISDIR(ss.st_mode)) {
+            if (!here && plan.moving) {
+                [plan.renames addObject:@[src, dst, wq_identity_for_stat(&ss)]];
+                continue;
+            }
             if (!here) {
                 [plan.folders addObject:@[src, dst]];
                 unsigned long long size = 0;
@@ -5382,7 +5419,18 @@ static NSString *wq_merge_plan_folder(NSString *srcDir, NSString *dstDir, WQMerg
             }
             NSString *problem = wq_merge_plan_folder(src, dst, plan);
             if (problem) return problem;
+            if (plan.moving) [plan.spentFolders addObject:@[src, wq_identity_for_stat(&ss)]];
             continue;
+        }
+        if (plan.moving) {
+            // The files of a database move together, rows in its -wal
+            // included, but not while an app has it open.
+            NSString *refusal = wq_sqlite_family_refusal(src);
+            if (refusal) return [NSString stringWithFormat:@"%@: %@", name, refusal];
+            if (here && WQSameObject(&ss, &ds)) {   // two names of one file
+                [plan.spent addObject:@[src, wq_version_for_stat(&ss)]];
+                continue;
+            }
         }
         if (wq_sqlite_is_companion(name)) {
             // A -wal without its database would join the one that is here.
@@ -5401,25 +5449,32 @@ static NSString *wq_merge_plan_folder(NSString *srcDir, NSString *dstDir, WQMerg
                 plan.bytes += (unsigned long long)cs.st_size;
             }
         }
+        if (!here && plan.moving) { [plan.renames addObject:@[src, dst, wq_identity_for_stat(&ss)]]; continue; }
         plan.bytes += (unsigned long long)ss.st_size;
         if (!here) { [plan.files addObject:@[src, dst]]; continue; }
         NSString *refusal = wq_sqlite_family_refusal(dst) ?: wq_write_refusal(dst);
         if (refusal) return [NSString stringWithFormat:@"%@: %@", name, refusal];
         [plan.replacements addObject:@[src, dst, wq_version_for_stat(&ds)]];
+        if (plan.moving) [plan.spent addObject:@[src, wq_version_for_stat(&ss)]];
         plan.bytes += (unsigned long long)ds.st_size;
     }
     return nil;
 }
 
 // Takes back what an unfinished merge did, newest first. Each entry is
-// [path, identity] for an item it created or [path, version, backup] for a
-// file it wrote over. NO when something could not be put back.
+// [path, identity] for an item it created, [path, version, backup] for a file
+// it wrote over or [path, identity, source, @YES] for an item it moved here.
+// NO when something could not be put back.
 static BOOL wq_merge_undo(NSArray<NSArray *> *done)
 {
     BOOL all = YES;
     unsigned long long freed = 0;
     // What was added goes first: it frees the space the rest may need.
     for (NSArray *entry in done.reverseObjectEnumerator) {
+        if (entry.count == 4 && !wq_move_entry(entry[0], entry[2], entry[1], NULL)) {
+            all = NO;
+            wq_log(@"merge: %@ could not be moved back to %@", entry[0], entry[2]);
+        }
         if (entry.count != 2) continue;
         NSString *path = entry[0];
         struct stat st;
@@ -5489,12 +5544,63 @@ static BOOL wq_merge_apply(WQMergePlan *plan, NSString *empty, NSMutableArray<NS
         if (parent >= 0) close(parent);
         if (!created(entry[1], ok, error)) return NO;
     }
+    for (NSArray *entry in plan.renames) @autoreleasepool {
+        NSString *error = nil;
+        if (!wq_move_entry(entry[0], entry[1], entry[2], &error)) {
+            *errorText = [NSString stringWithFormat:@"%@: %@", [entry[1] lastPathComponent], error ?: WQLocalized(@"failed")];
+            return NO;
+        }
+        [done addObject:@[entry[1], entry[2], entry[0], @YES]];
+        WQ_TREE_HOOK(@"merged", entry[1]);
+    }
+    // Last look before the source goes: a file written to since the plan was
+    // made is not (all) in the copy here.
+    for (NSArray *entry in plan.spent) {
+        struct stat st;
+        if (wq_stat(entry[0], &st) && [wq_version_for_stat(&st) isEqualToDictionary:entry[1]]) continue;
+        NSString *error = nil;
+        wq_selection_changed(&error);
+        *errorText = [NSString stringWithFormat:@"%@: %@", [entry[0] lastPathComponent], error];
+        return NO;
+    }
     return YES;
 }
 
-BOOL wq_merge_tree(NSString *srcDir, NSString *dstDir, NSUInteger *replaced, NSString **errorText)
+// Removes from the source what a finished move left there: files whose
+// contents are now at the destination (so no backup of them), and the folders
+// that are empty then. Only what is unchanged goes. NO when something stays.
+static BOOL wq_merge_clear_source(WQMergePlan *plan)
+{
+    BOOL all = YES;
+    NSMutableSet<NSString *> *stopped = [NSMutableSet new];   // databases with a file that stays: the rest stays too
+    for (NSArray *entry in plan.spent) @autoreleasepool {
+        NSString *path = entry[0], *parentPath = path.stringByDeletingLastPathComponent;
+        NSString *family = [parentPath stringByAppendingPathComponent:wq_sqlite_family_base(path.lastPathComponent)].lowercaseString;
+        const char *name = path.lastPathComponent.fileSystemRepresentation;
+        WQ_TREE_HOOK(@"mergeClear", path);
+        struct stat st;
+        int parent = [stopped containsObject:family] ? -1 : wq_open_directory_flags(parentPath, O_SEARCH);
+        BOOL ok = parent >= 0 && fstatat(parent, name, &st, AT_SYMLINK_NOFOLLOW) == 0 &&
+            [wq_version_for_stat(&st) isEqualToDictionary:entry[1]] && wq_unlinkat_granted(parent, name, 0, path) == 0;
+        if (parent >= 0) close(parent);
+        if (ok) continue;
+        all = NO;
+        [stopped addObject:family];
+        wq_log(@"merge: %@ stays in the source", path);
+    }
+    for (NSArray *entry in plan.spentFolders) @autoreleasepool {
+        if (!wq_delete_expecting(entry[0], entry[1], NULL)) all = NO;   // only removes empty folders
+    }
+    return all;
+}
+
+// `identity` and `kept` are for moving: the folder that was selected, and
+// whether anything stayed in it.
+static BOOL wq_merge_run(NSString *srcDir, NSString *dstDir, BOOL moving, NSDictionary<NSString *, NSNumber *> *identity,
+                         NSUInteger *replaced, BOOL *kept, NSString **errorText)
 {
     if (replaced) *replaced = 0;
+    if (kept) *kept = NO;
     srcDir = WQCanonicalVarPath(srcDir);
     dstDir = WQCanonicalVarPath(dstDir);
     NSString *problem = nil;
@@ -5506,9 +5612,15 @@ BOOL wq_merge_tree(NSString *srcDir, NSString *dstDir, NSUInteger *replaced, NSS
         problem = WQLocalized(@"Source and destination trees overlap or have invalid paths");
     } else if (!wq_stat(srcDir, &ss) || !wq_stat(dstDir, &ds) || !S_ISDIR(ss.st_mode) || !S_ISDIR(ds.st_mode) || WQSameObject(&ss, &ds)) {
         problem = WQLocalized(@"Cannot safely open distinct source and destination folders");
+    } else if (!wq_identity_matches(identity, &ss)) {
+        wq_selection_changed(&problem);
+    } else if (moving && ss.st_dev != ds.st_dev) {
+        problem = WQLocalized(@"Items can't be moved to another volume");
     }
     WQMergePlan *plan = [WQMergePlan new];
+    plan.moving = moving;
     if (!problem) problem = wq_merge_plan_folder(srcDir, dstDir, plan);
+    if (!problem && moving) [plan.spentFolders addObject:@[srcDir, wq_identity_for_stat(&ss)]];
     struct statfs space;
     if (!problem && statfs(dstDir.fileSystemRepresentation, &space) == 0 &&
         plan.bytes > (unsigned long long)space.f_bavail * space.f_bsize) problem = WQLocalized(@"Not enough space on this device.");
@@ -5529,16 +5641,40 @@ BOOL wq_merge_tree(NSString *srcDir, NSString *dstDir, NSUInteger *replaced, NSS
     if (plan.emptied.count) [NSFileManager.defaultManager removeItemAtPath:scratch error:nil];
     if (ok) {
         if (replaced) *replaced = plan.replacements.count;
+        if (moving && !wq_merge_clear_source(plan) && kept) *kept = YES;
     } else {
         BOOL undone = wq_merge_undo(done);
-        if (errorText) *errorText = [NSString stringWithFormat:@"%@\n\n%@", error ?: WQLocalized(@"Copying failed."),
-            undone ? WQLocalized(@"The import stopped, and everything was put back as it was.")
-                   : WQLocalized(@"The import stopped, and some items could not be put back. The previous versions are in Backups.")];
+        NSString *outcome = moving
+            ? (undone ? WQLocalized(@"The move stopped, and everything was put back as it was.")
+                      : WQLocalized(@"The move stopped, and some items could not be put back. The previous versions are in Backups."))
+            : (undone ? WQLocalized(@"The import stopped, and everything was put back as it was.")
+                      : WQLocalized(@"The import stopped, and some items could not be put back. The previous versions are in Backups."));
+        if (errorText) *errorText = [NSString stringWithFormat:@"%@\n\n%@", error ?: WQLocalized(@"Copying failed."), outcome];
     }
-    wq_log(@"merge: %@ -> %@: %@ (%lu replaced, %lu files, %lu folders and %lu links added, %lu -wal/-journal emptied, %lu skipped)",
+    wq_log(@"merge: %@ -> %@: %@ (%lu replaced, %lu files, %lu folders and %lu links added, %lu items moved, %lu -wal/-journal emptied, %lu skipped)",
            srcDir, dstDir, ok ? @"OK" : error, (unsigned long)plan.replacements.count, (unsigned long)plan.files.count,
-           (unsigned long)plan.folders.count, (unsigned long)plan.links.count, (unsigned long)plan.emptied.count, (unsigned long)plan.skipped);
+           (unsigned long)plan.folders.count, (unsigned long)plan.links.count, (unsigned long)plan.renames.count,
+           (unsigned long)plan.emptied.count, (unsigned long)plan.skipped);
     return ok;
+}
+
+BOOL wq_merge_tree(NSString *srcDir, NSString *dstDir, NSUInteger *replaced, NSString **errorText)
+{
+    return wq_merge_run(srcDir, dstDir, NO, nil, replaced, NULL, errorText);
+}
+
+BOOL wq_move_merging(NSString *path, NSString *destDir, NSDictionary<NSString *, NSNumber *> *identity,
+                     NSUInteger *replaced, BOOL *kept, NSString **errorText)
+{
+    if (replaced) *replaced = 0;
+    if (kept) *kept = NO;
+    NSString *source = WQCanonicalVarPath(path), *target = WQCanonicalVarPath(destDir);
+    NSString *refusal = wq_move_refusal(source, target);
+    if (refusal) { if (errorText) *errorText = refusal; return NO; }
+    NSString *destination = [target stringByAppendingPathComponent:source.lastPathComponent];
+    struct stat st;
+    if (!wq_stat(destination, &st) && errno == ENOENT) return wq_move_entry(source, destination, identity, errorText);   // gone meanwhile
+    return wq_merge_run(source, destination, YES, identity, replaced, kept, errorText);
 }
 
 // Container-manager enumeration is a second, permission-independent way to

@@ -1465,5 +1465,9 @@
 "Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "ไม่ได้นำเข้า: %@ ที่นี่ไม่ใช่รายการชนิดเดียวกับในการนำเข้า (ไฟล์ โฟลเดอร์ หรือลิงก์)";
 "The import stopped, and everything was put back as it was." = "การนำเข้าหยุดลง และทุกอย่างถูกคืนกลับเป็นเหมือนเดิม";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "การนำเข้าหยุดลง และบางรายการไม่สามารถคืนกลับได้ เวอร์ชันก่อนหน้าอยู่ในข้อมูลสำรอง";
+"Not moved: %@ is not the same kind of item in both folders (file, folder or link)." = "ไม่ได้ย้าย: %@ ไม่ใช่รายการชนิดเดียวกันในทั้งสองโฟลเดอร์ (ไฟล์ โฟลเดอร์ หรือลิงก์)";
+"The move stopped, and everything was put back as it was." = "การย้ายหยุดลง และทุกอย่างถูกคืนกลับเป็นเหมือนเดิม";
+"The move stopped, and some items could not be put back. The previous versions are in Backups." = "การย้ายหยุดลง และบางรายการไม่สามารถคืนกลับได้ เวอร์ชันก่อนหน้าอยู่ในข้อมูลสำรอง";
+"Some items stayed in the original folder: %@" = "บางรายการยังอยู่ในโฟลเดอร์เดิม: %@";
 "Nothing was changed." = "ไม่มีการเปลี่ยนแปลงใดๆ";
 "Disk Usage" = "การใช้พื้นที่";

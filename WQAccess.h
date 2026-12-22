@@ -310,6 +310,20 @@ BOOL wq_move_expecting(NSString *path, NSString *destDir, NSDictionary<NSString 
 // -wal that stayed behind after a name collision.
 NSUInteger wq_move_batch(NSArray<NSString *> *paths, NSArray *_Nullable identities, NSString *destDir,
                          NSString *_Nullable *_Nullable firstError);
+// The same, but the folders in `merge` (paths out of `paths`) go through
+// wq_move_merging. *replaced counts replaced files; `kept` receives the folders
+// in which something stayed.
+NSUInteger wq_move_batch_merging(NSArray<NSString *> *paths, NSArray *_Nullable identities, NSString *destDir,
+                                 NSSet<NSString *> *_Nullable merge, NSUInteger *_Nullable replaced,
+                                 NSMutableArray<NSString *> *_Nullable kept, NSString *_Nullable *_Nullable firstError);
+// Moves the folder `path` into destDir and merges it with the folder of the
+// same name there (issue #134), by the rules of wq_move_expecting and
+// wq_merge_tree: checked before the first change, replaced files backed up,
+// put back after a failure. Items that are new there are renamed into place.
+// The replaced files' sources are removed only once everything else is done
+// and only if unchanged; *kept says that something stayed in the old folder.
+BOOL wq_move_merging(NSString *path, NSString *destDir, NSDictionary<NSString *, NSNumber *> *_Nullable identity,
+                     NSUInteger *_Nullable replaced, BOOL *_Nullable kept, NSString *_Nullable *_Nullable errorText);
 // Read-only descriptor for a regular file (asks for access when refused), or -1.
 int wq_open_for_reading(NSString *path);
 

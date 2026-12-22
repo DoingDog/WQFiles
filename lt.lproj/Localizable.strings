@@ -1461,5 +1461,9 @@
 "Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "Neimportuota: %@ čia nėra tos pačios rūšies elementas kaip importe (failas, aplankas ar nuoroda).";
 "The import stopped, and everything was put back as it was." = "Importavimas sustojo, ir viskas grąžinta į ankstesnę būseną.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Importavimas sustojo, ir kai kurių elementų nepavyko grąžinti. Ankstesnės versijos yra Atsarginėse kopijose.";
+"Not moved: %@ is not the same kind of item in both folders (file, folder or link)." = "Neperkelta: %@ abiejuose aplankuose nėra tos pačios rūšies elementas (failas, aplankas ar nuoroda).";
+"The move stopped, and everything was put back as it was." = "Perkėlimas sustojo, ir viskas grąžinta į ankstesnę būseną.";
+"The move stopped, and some items could not be put back. The previous versions are in Backups." = "Perkėlimas sustojo, ir kai kurių elementų nepavyko grąžinti. Ankstesnės versijos yra Atsarginėse kopijose.";
+"Some items stayed in the original folder: %@" = "Kai kurie elementai liko pradiniame aplanke: %@";
 "Nothing was changed." = "Nieko nebuvo pakeista.";
 "Disk Usage" = "Vietos naudojimas";

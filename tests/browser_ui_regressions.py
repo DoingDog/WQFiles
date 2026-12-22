@@ -146,7 +146,7 @@ require(sqlite_save, "original = WQCanonicalVarPath(original);", "a database rea
 require(webserver, "[_addresses countForObject:address] >= kWQWebMaxPerAddress", "one address cannot take every connection")
 require(webserver, "gone = WQWebClientGone(fd);", "a ZIP stops when the browser has left")
 # Fixes from the code review of December 12.
-require(main, "NSUInteger failed = wq_move_batch(paths, identities, dest, &first);", "multi-select Move goes through wq_move_batch")
+require(main, "NSUInteger failed = wq_move_batch_merging(paths, identities, dest, merge, &replaced, kept, &first);", "multi-select Move goes through wq_move_batch_merging")
 if "wq_move_set_member_expecting" in main + access or "wholeSet" in access:
     raise AssertionError("no move may skip the pending -wal check for a selected SQLite set")
 if "wq_purge_contents_cancellable(record.path" in cache:
@@ -174,7 +174,9 @@ require(apps, "BOOL lenient = [safetyManifest[kBackupTakenWhileChanging] isEqual
         "rollback from a copy taken while the app wrote does not require it to hold still")
 require(apps, "if (manifest != nil && WQAppsSupportRestorePurgesMissingPart(manifest[@\"Reason\"])) {\n        for (NSString *part in WQAppsSupportBackupParts(bundleID)) {\n            if ([parts containsObject:part]) continue;",
         "compare lists what a restore removes from a part the backup lacks")
-require((ROOT / "WQAccess.m").read_text(), "BOOL moved = !error && wq_move_expecting(path, destDir, identity, &error);",
+require((ROOT / "WQAccess.m").read_text(), "moved = wq_move_merging(path, destDir, identity, &files, &left, &error);",
+        "Merge and Replace revalidates the picked identity")
+require((ROOT / "WQAccess.m").read_text(), "moved = wq_move_expecting(path, destDir, identity, &error);",
         "Move Here revalidates the picked identity")
 require(main, "wq_delete_tree_expecting(path, wq_identity_at(identities, i)", "folder delete revalidates the selected identity")
 require(main, "wq_rename_expecting(item.path, name, item.identity", "rename revalidates the listed identity")

@@ -1465,5 +1465,9 @@
 "Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "Ei tuotu: %@ ei ole täällä samanlainen kohde kuin tuonnissa (tiedosto, kansio tai linkki).";
 "The import stopped, and everything was put back as it was." = "Tuonti keskeytyi, ja kaikki palautettiin ennalleen.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Tuonti keskeytyi, eikä kaikkia kohteita voitu palauttaa. Edelliset versiot ovat Varmuuskopioissa.";
+"Not moved: %@ is not the same kind of item in both folders (file, folder or link)." = "Ei siirretty: %@ ei ole samanlainen kohde molemmissa kansioissa (tiedosto, kansio tai linkki).";
+"The move stopped, and everything was put back as it was." = "Siirto keskeytyi, ja kaikki palautettiin ennalleen.";
+"The move stopped, and some items could not be put back. The previous versions are in Backups." = "Siirto keskeytyi, eikä kaikkia kohteita voitu palauttaa. Edelliset versiot ovat Varmuuskopioissa.";
+"Some items stayed in the original folder: %@" = "Jotkin kohteet jäivät alkuperäiseen kansioon: %@";
 "Nothing was changed." = "Mitään ei muutettu.";
 "Disk Usage" = "Tilankäyttö";

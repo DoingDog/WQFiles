@@ -1465,5 +1465,9 @@
 "Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "Nincs importálva: %@ itt nem ugyanolyan típusú elem, mint az importban (fájl, mappa vagy hivatkozás).";
 "The import stopped, and everything was put back as it was." = "Az importálás leállt, és minden visszakerült az eredeti állapotába.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Az importálás leállt, és néhány elemet nem sikerült visszaállítani. Az előző verziók a Biztonsági mentések között találhatók.";
+"Not moved: %@ is not the same kind of item in both folders (file, folder or link)." = "Nincs áthelyezve: %@ nem ugyanolyan típusú elem a két mappában (fájl, mappa vagy hivatkozás).";
+"The move stopped, and everything was put back as it was." = "Az áthelyezés leállt, és minden visszakerült az eredeti állapotába.";
+"The move stopped, and some items could not be put back. The previous versions are in Backups." = "Az áthelyezés leállt, és néhány elemet nem sikerült visszaállítani. Az előző verziók a Biztonsági mentések között találhatók.";
+"Some items stayed in the original folder: %@" = "Néhány elem az eredeti mappában maradt: %@";
 "Nothing was changed." = "Semmi nem változott.";
 "Disk Usage" = "Tárhelyhasználat";

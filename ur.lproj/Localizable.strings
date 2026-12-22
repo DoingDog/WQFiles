@@ -1465,5 +1465,9 @@
 "Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "درآمد نہیں ہوا: %@ یہاں اور درآمد میں ایک ہی قسم کا آئٹم نہیں ہے (فائل، فولڈر یا لنک)۔";
 "The import stopped, and everything was put back as it was." = "درآمد رک گئی اور سب کچھ پہلے جیسا کر دیا گیا۔";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "درآمد رک گئی اور کچھ آئٹمز واپس نہیں رکھے جا سکے۔ پچھلے ورژن Backups میں ہیں۔";
+"Not moved: %@ is not the same kind of item in both folders (file, folder or link)." = "منتقل نہیں ہوا: %@ دونوں فولڈرز میں ایک ہی قسم کا آئٹم نہیں ہے (فائل، فولڈر یا لنک)۔";
+"The move stopped, and everything was put back as it was." = "منتقلی رک گئی اور سب کچھ پہلے جیسا کر دیا گیا۔";
+"The move stopped, and some items could not be put back. The previous versions are in Backups." = "منتقلی رک گئی اور کچھ آئٹمز واپس نہیں رکھے جا سکے۔ پچھلے ورژن Backups میں ہیں۔";
+"Some items stayed in the original folder: %@" = "کچھ آئٹمز اصل فولڈر میں رہ گئے: %@";
 "Nothing was changed." = "کچھ بھی تبدیل نہیں ہوا۔";
 "Disk Usage" = "اسٹوریج کا استعمال";
