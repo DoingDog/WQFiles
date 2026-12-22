@@ -147,11 +147,15 @@ BOOL wq_hotdog_token_active(void);
 // At least one token line is saved, whether or not it still consumes.
 BOOL wq_hotdog_token_saved(void);
 
-// The user's Paste action: `raw` is the clipboard text. Each accepted line
-// is consumed (a line whose root is covered already keeps its handle); the
-// saved lines are replaced by the ones that consumed, the handles of roots
-// the text no longer covers are released. When no line consumes, nothing
-// changes. Returns the roots covered afterwards, sorted. Off the main thread.
+// The user's Paste action: `raw` is the clipboard text. After it, the covered
+// roots are the roots of the accepted lines (valid, read-write, under the
+// three roots): a line whose root is covered already keeps its handle, any
+// other is consumed and covers its root when that succeeds. The handles of
+// roots the text doesn't mention are released. The saved lines become the
+// accepted ones; the saved line of a root whose consume failed now stays
+// too, so it is tried again on the next launch.
+// When the text has no accepted line, nothing changes. Returns the roots
+// covered afterwards, sorted. Off the main thread.
 NSArray<NSString *> *wq_hotdog_token_import(NSString *raw);
 
 // Once per launch: consumes the saved lines again; roots whose consume
