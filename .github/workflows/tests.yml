@@ -17,10 +17,16 @@ concurrency:
 jobs:
   ios-build:
     name: iOS arm64 syntax and link
-    runs-on: macos-26
+    runs-on: macos-15-intel
     timeout-minutes: 30
+    env: &xcode26
+      # The image's default is Xcode 16.4, whose SDK has no iOS 26 API;
+      # WQUI.h and main.m use two. 26.3 is installed next to it.
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
       - uses: actions/checkout@v4
+      - name: Show the Xcode in use
+        run: xcodebuild -version && xcrun --sdk iphoneos --show-sdk-version
       - name: Syntax check (-Wall -Wextra -Werror)
         run: |
           SDK=$(xcrun --sdk iphoneos --show-sdk-path)
@@ -33,10 +39,13 @@ jobs:
 
   host-tests:
     name: Host regression suites
-    runs-on: macos-26
+    runs-on: macos-15-intel
     timeout-minutes: 120
+    env: *xcode26
     steps:
       - uses: actions/checkout@v4
+      - name: Show the Xcode in use
+        run: xcodebuild -version && xcrun --sdk macosx --show-sdk-version
       - name: Compile and run every host suite (tests/run_all_tests.sh)
         run: bash tests/run_all_tests.sh
 
