@@ -357,7 +357,7 @@ static void TestTokenTextSplitting(void)
 {
     WQCheck(wq_hd_split_token_text(@"a\nb").count == 2);
     WQCheck(wq_hd_split_token_text(@"a\r\nb\r\n").count == 2);
-    WQCheck([wq_hd_split_token_text(@" a \n\n b ") isEqualToArray:@[@"a", @"b"]]);
+    WQCheck(([wq_hd_split_token_text(@" a \n\n b ") isEqualToArray:@[@"a", @"b"]]));
     WQCheck(wq_hd_split_token_text(@"").count == 0);
     WQCheck(wq_hd_split_token_text(@" \r\n\t ").count == 0);
 }
@@ -418,7 +418,7 @@ static void TestTokenCoverage(void)
     NSString *three = [@[ReadWriteLine(kTokenAppRoot), ReadWriteLine(kTokenMediaRoot), ReadWriteLine(kTokenLibraryRoot)]
                        componentsJoinedByString:@"\n"];
     NSArray<NSString *> *roots = wq_hotdog_token_import(three);
-    WQCheck([roots isEqualToArray:@[kTokenAppRoot, kTokenLibraryRoot]]);
+    WQCheck(([roots isEqualToArray:@[kTokenAppRoot, kTokenLibraryRoot]]));
     WQCheck(tokenConsumed == 3);
     WQCheck(SavedTokenLines().count == 2);
     WQCheck(wq_hotdog_token_saved());
@@ -436,7 +436,7 @@ static void TestTokenCoverage(void)
     // 再次粘贴同一段文本：仍被覆盖的根保留 handle，只有 Media 会再试一次，
     // 没有任何 release。
     tokenConsumed = 0;
-    WQCheck([wq_hotdog_token_import(three) isEqualToArray:@[kTokenAppRoot, kTokenLibraryRoot]]);
+    WQCheck(([wq_hotdog_token_import(three) isEqualToArray:@[kTokenAppRoot, kTokenLibraryRoot]]));
     WQCheck(tokenConsumed == 1);
     WQCheck(tokenReleased == 0);
     WQCheck(SavedTokenLines().count == 2);
@@ -469,10 +469,10 @@ static void TestTokenCoverage(void)
     tokenReleased = 0;
     NSString *mediaAndLibrary = [@[ReadWriteLine(kTokenMediaRoot), ReadWriteLine(kTokenLibraryRoot)]
                                  componentsJoinedByString:@"\n"];
-    WQCheck([wq_hotdog_token_import(mediaAndLibrary) isEqualToArray:@[kTokenLibraryRoot, kTokenMediaRoot]]);
+    WQCheck(([wq_hotdog_token_import(mediaAndLibrary) isEqualToArray:@[kTokenLibraryRoot, kTokenMediaRoot]]));
     WQCheck(tokenConsumed == 1);
     WQCheck(tokenReleased == 0);
-    WQCheck([SavedTokenLines() isEqualToArray:@[ReadWriteLine(kTokenMediaRoot), ReadWriteLine(kTokenLibraryRoot)]]);
+    WQCheck(([SavedTokenLines() isEqualToArray:@[ReadWriteLine(kTokenMediaRoot), ReadWriteLine(kTokenLibraryRoot)]]));
     WQCheck(wq_hotdog_token_covers(kTokenMediaRoot));
     WQCheck(wq_hotdog_token_covers(@"/private/var/mobile/Library/Caches"));
     WQCheck(!wq_hotdog_token_covers(kTokenAppRoot));
@@ -486,25 +486,25 @@ static void TestTokenCoverage(void)
     WQCheck([wq_hotdog_token_import(mediaAndLibrary) isEqualToArray:@[kTokenMediaRoot]]);
     WQCheck(tokenConsumed == 2);
     WQCheck(tokenReleased == 0);
-    WQCheck([SavedTokenLines() isEqualToArray:@[ReadWriteLine(kTokenMediaRoot), ReadWriteLine(kTokenLibraryRoot)]]);
+    WQCheck(([SavedTokenLines() isEqualToArray:@[ReadWriteLine(kTokenMediaRoot), ReadWriteLine(kTokenLibraryRoot)]]));
     WQCheck(!wq_hotdog_token_covers(kTokenLibraryRoot));
 
     // Library 的行重新 consume 成功：两个根又都被覆盖，后面的用例从这个状态开始。
     tokenRefused = [NSSet set];
     tokenConsumed = 0;
     tokenReleased = 0;
-    WQCheck([wq_hotdog_token_import(mediaAndLibrary) isEqualToArray:@[kTokenLibraryRoot, kTokenMediaRoot]]);
+    WQCheck(([wq_hotdog_token_import(mediaAndLibrary) isEqualToArray:@[kTokenLibraryRoot, kTokenMediaRoot]]));
     WQCheck(tokenConsumed == 1 && tokenReleased == 0);
 
     // 新进程：覆盖的根消失，保存的行还在。restore 重新 consume；失败的行照样保存。
     wq_hd_test_forget_token_roots();
     WQCheck(!wq_hotdog_token_active() && wq_hotdog_token_saved());
     tokenConsumed = 0;
-    WQCheck([wq_hotdog_token_restore() isEqualToArray:@[kTokenLibraryRoot, kTokenMediaRoot]]);
+    WQCheck(([wq_hotdog_token_restore() isEqualToArray:@[kTokenLibraryRoot, kTokenMediaRoot]]));
     WQCheck(tokenConsumed == 2);
     // 第二次调用不再 consume 任何行。
     tokenConsumed = 0;
-    WQCheck([wq_hotdog_token_restore() isEqualToArray:@[kTokenLibraryRoot, kTokenMediaRoot]]);
+    WQCheck(([wq_hotdog_token_restore() isEqualToArray:@[kTokenLibraryRoot, kTokenMediaRoot]]));
     WQCheck(tokenConsumed == 0);
     // Media 在启动时失败：仍然保存，不被覆盖，status 说明原因。
     tokenRefused = [NSSet setWithObject:kTokenMediaRoot];

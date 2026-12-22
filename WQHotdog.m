@@ -1276,6 +1276,7 @@ static NSArray<NSString *> *wq_hd_token_import_locked(NSString *raw)
     NSMutableSet<NSString *> *wanted = [NSMutableSet new];
     NSMutableDictionary<NSString *, NSNumber *> *fresh = [NSMutableDictionary new];
     NSMutableArray<NSString *> *keptLines = [NSMutableArray array];
+    NSUInteger consumed = 0, refused = 0;
     for (NSString *line in wq_hd_split_token_text(raw)) {
         NSString *root = wq_hd_token_acceptable_root(line);
         if (!root || [wanted containsObject:root]) continue;
@@ -1385,8 +1386,10 @@ void wq_hotdog_token_clear(void)
 #ifdef WQ_HOTDOG_TESTING
 // 单独链接本文件的宿主测试（WQGrantCacheTests、WQAccessScanTests）用：直接设置内存中
 // 被覆盖的根，不 consume 任何东西，所以没有 handle。nil 或空数组表示没有覆盖任何路径。
-// 正式构建不编译。
-void wq_test_hotdog_set_token_roots(NSArray<NSString *> *_Nullable roots)
+// 正式构建不编译。这里不写 _Nullable：声明在 WQHotdog.h 的 NS_ASSUME_NONNULL 区域内已经
+// 标注，而本文件其余的指针都没有标注，这里一写就会让 -Wnullability-completeness 要求
+// 整个文件补全标注。
+void wq_test_hotdog_set_token_roots(NSArray<NSString *> *roots)
 {
     NSRecursiveLock *lock = wq_hd_lock();
     [lock lock];
