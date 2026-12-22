@@ -123,8 +123,46 @@ static inline WQHotdogCarrierState WQHotdogCarrierStateFrom(BOOL validated, BOOL
 BOOL wq_hotdog_has_carrier(void);
 
 // Forget the connection/carrier caches: the next call connects and looks for
-// a carrier again. Called when the Access Route changes.
+// a carrier again. Called when the Access Route changes. The sandbox token
+// below is not touched: it is independent of the route.
 void wq_hotdog_reset(void);
+
+// A sandbox token from another hotd0g app (Facet: About > Sandbox Token >
+// Activate & Copy Token) is an alternative to the carrier bookmark: either
+// one valid is enough for hotd0g. The text is one to three lines, each a
+// sandbox-extension token for /private/var/mobile/Containers/Data/Application,
+// /private/var/mobile/Media or /private/var/mobile/Library (read-write). Each
+// line WQ Files accepts is consumed; a path a line covers needs neither the
+// XPC route nor worse_query, under every Access Route. Lines are saved in
+// NSUserDefaults and consumed again on every launch; one that fails then stays
+// saved and is shown as expired (copy a new one from Facet).
+//
+// Whether `path`, normalized like every hotd0g path, equals or is inside a
+// covered root. Memory only: safe on the main thread.
+BOOL wq_hotdog_token_covers(NSString *path);
+// The covered roots, sorted; empty when none is.
+NSArray<NSString *> *wq_hotdog_token_roots(void);
+// At least one root is covered.
+BOOL wq_hotdog_token_active(void);
+// At least one token line is saved, whether or not it still consumes.
+BOOL wq_hotdog_token_saved(void);
+
+// The user's Paste action: `raw` is the clipboard text. Each accepted line
+// is consumed (a line whose root is covered already keeps its handle); the
+// saved lines are replaced by the ones that consumed, the handles of roots
+// the text no longer covers are released. When no line consumes, nothing
+// changes. Returns the roots covered afterwards, sorted. Off the main thread.
+NSArray<NSString *> *wq_hotdog_token_import(NSString *raw);
+
+// Once per launch: consumes the saved lines again; roots whose consume
+// succeeds are covered (added to those covered already), lines that fail stay
+// saved. A line whose root is covered already is skipped, so a second call
+// only consumes what is missing. Returns all covered roots, sorted. Off the
+// main thread.
+NSArray<NSString *> *wq_hotdog_token_restore(void);
+
+// Forget the saved lines, release the handles: nothing is covered afterwards.
+void wq_hotdog_token_clear(void);
 
 // Whether the Siri Shortcuts service (siriactionsd), which hotd0g goes
 // through, answers right now. An app can't list processes on iOS, so "is it

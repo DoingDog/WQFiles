@@ -4,8 +4,10 @@
 //
 //  Include the implementation so the bookmark serializer can be exercised
 //  without an iOS device or an XPC service. No sandbox operation is attempted.
+//  sandbox token 的记录逻辑用假的 consume 测试（WQ_HOTDOG_TESTING）。
 //
 
+#define WQ_HOTDOG_TESTING 1
 #import <Foundation/Foundation.h>
 #include <stdatomic.h>
 #import "WQHotdog.m"
@@ -303,6 +305,214 @@ static void TestConnectSingleFlight(void)
     WQCheck(wq_hd_generation() != before);
 }
 
+#pragma mark - sandbox token (Facet)
+
+// 按 sandbox_extension_issue_file 返回的形状构造的一行 token；解析器读取的字段只有
+// 扩展类和路径。
+static NSString *TokenLine(NSString *cls, NSString *path)
+{
+    return [NSString stringWithFormat:@"7f3a9c;00;%@;01;01000007;0000000000000002;01;%@", cls, path];
+}
+
+static NSString *ReadWriteLine(NSString *path) { return TokenLine(@"com.apple.app-sandbox.read-write", path); }
+
+// 与 WQHotdog.m 自己的 kMediaRoot、kLibraryRoot 同名会重复定义，所以带 Token 前缀。
+static NSString *const kTokenAppRoot = @"/private/var/mobile/Containers/Data/Application";
+static NSString *const kTokenMediaRoot = @"/private/var/mobile/Media";
+static NSString *const kTokenLibraryRoot = @"/private/var/mobile/Library";
+
+// 假的 consume：路径在 `refused` 中的行返回失败，并统计 consume 和 release 的调用次数。
+// 由 TokenTestTearDown 复位。
+static NSUInteger tokenConsumed;
+static NSUInteger tokenReleased;
+static NSSet<NSString *> *tokenRefused;
+
+static void TokenTestSetUp(NSSet<NSString *> *refused)
+{
+    tokenConsumed = 0;
+    tokenReleased = 0;
+    tokenRefused = [refused copy];
+    wq_hd_test_consume = ^int64_t(NSString *line) {
+        tokenConsumed++;
+        return [tokenRefused containsObject:wq_hd_token_path(line)] ? -1 : (int64_t)(100 + tokenConsumed);
+    };
+    wq_hd_test_release = ^(int64_t handle) { (void)handle; tokenReleased++; };
+}
+
+// 不给其他测试留下任何状态：没有保存的行，没有覆盖的根，没有假的 consume。
+static void TokenTestTearDown(void)
+{
+    wq_hotdog_token_clear();
+    wq_hd_test_consume = nil;
+    wq_hd_test_release = nil;
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:kWQHotdogSandboxTokenPref];
+}
+
+static NSArray<NSString *> *SavedTokenLines(void)
+{
+    return [NSUserDefaults.standardUserDefaults arrayForKey:kWQHotdogSandboxTokenPref] ?: @[];
+}
+
+static void TestTokenTextSplitting(void)
+{
+    WQCheck(wq_hd_split_token_text(@"a\nb").count == 2);
+    WQCheck(wq_hd_split_token_text(@"a\r\nb\r\n").count == 2);
+    WQCheck([wq_hd_split_token_text(@" a \n\n b ") isEqualToArray:@[@"a", @"b"]]);
+    WQCheck(wq_hd_split_token_text(@"").count == 0);
+    WQCheck(wq_hd_split_token_text(@" \r\n\t ").count == 0);
+}
+
+static void TestTokenPathParsing(void)
+{
+    WQCheck([wq_hd_token_path(ReadWriteLine(kTokenAppRoot)) isEqualToString:kTokenAppRoot]);
+    // /var 的写法与其他路径一样被规范化。
+    WQCheck([wq_hd_token_path(ReadWriteLine(@"/var/mobile/Media")) isEqualToString:kTokenMediaRoot]);
+    WQCheck(wq_hd_token_path(@"a;b;c") == nil);
+    WQCheck(wq_hd_token_path(@"") == nil);
+    // 路径本身含有 ";" 时仍是最后一段；它两侧的空格和末尾的斜杠被去掉。
+    WQCheck([wq_hd_token_path(@"a;b;/private/var/a;b") isEqualToString:@"/private/var/a;b"]);
+    WQCheck([wq_hd_token_path(@"a;b; /private/var/mobile/Media/ ") isEqualToString:kTokenMediaRoot]);
+}
+
+static void TestTokenClassDetection(void)
+{
+    WQCheck(wq_hd_token_read_write(ReadWriteLine(kTokenAppRoot)));
+    WQCheck(!wq_hd_token_read_write(TokenLine(@"com.apple.app-sandbox.read", kTokenAppRoot)));
+    WQCheck(!wq_hd_token_read_write(TokenLine(@"com.apple.app-sandbox.read-only", kTokenAppRoot)));
+    WQCheck(!wq_hd_token_read_write(@"a;b;01;/private/var/mobile"));
+}
+
+// 粘贴的 token 只接受 Facet 的 helper 签发的范围：三个根本身或其中的文件夹，read-write。
+static void TestTokenAcceptance(void)
+{
+    WQCheck([wq_hd_token_acceptable_root(ReadWriteLine(kTokenAppRoot)) isEqualToString:kTokenAppRoot]);
+    WQCheck([wq_hd_token_acceptable_root(ReadWriteLine(kTokenMediaRoot)) isEqualToString:kTokenMediaRoot]);
+    WQCheck([wq_hd_token_acceptable_root(ReadWriteLine(kTokenLibraryRoot)) isEqualToString:kTokenLibraryRoot]);
+    WQCheck([wq_hd_token_acceptable_root(ReadWriteLine(@"/var/mobile/Library/Preferences"))
+             isEqualToString:@"/private/var/mobile/Library/Preferences"]);
+    WQCheck([wq_hd_token_acceptable_root(ReadWriteLine([kTokenAppRoot stringByAppendingPathComponent:@"UUID"]))
+             isEqualToString:[kTokenAppRoot stringByAppendingPathComponent:@"UUID"]]);
+    WQCheck(wq_hd_token_acceptable_root(TokenLine(@"com.apple.app-sandbox.read", kTokenAppRoot)) == nil);
+    WQCheck(wq_hd_token_acceptable_root(ReadWriteLine(@"/private/var/mobile")) == nil);
+    WQCheck(wq_hd_token_acceptable_root(ReadWriteLine(@"/private/var/mobile/Containers")) == nil);
+    WQCheck(wq_hd_token_acceptable_root(ReadWriteLine(@"/private/var/mobile/Containers/Data")) == nil);
+    WQCheck(wq_hd_token_acceptable_root(ReadWriteLine(@"/private/var/containers/Data/System")) == nil);
+    WQCheck(wq_hd_token_acceptable_root(ReadWriteLine(@"/private/var/mobile/Containers/Shared/AppGroup/UUID")) == nil);
+    WQCheck(wq_hd_token_acceptable_root(ReadWriteLine(@"/private/var/mobile/Containers/Data/PluginKitPlugin/UUID")) == nil);
+    WQCheck(wq_hd_token_acceptable_root(ReadWriteLine(@"")) == nil);
+    WQCheck(wq_hd_token_acceptable_root(@"") == nil);
+    // ".." 在匹配根之前就被解析，所以无法借它跳出根目录。
+    WQCheck(wq_hd_token_acceptable_root(ReadWriteLine([kTokenAppRoot stringByAppendingPathComponent:@"../../.."])) == nil);
+}
+
+static void TestTokenCoverage(void)
+{
+    wq_hotdog_token_clear();
+    WQCheck(!wq_hotdog_token_covers(kTokenAppRoot));
+    WQCheck(!wq_hotdog_token_covers(@"/private/var/mobile/Library/Preferences"));
+    WQCheck(!wq_hotdog_token_active());
+    WQCheck(wq_hotdog_token_roots().count == 0);
+
+    // 通过真实的 import 覆盖 Application 和 Library（Media 被拒绝）。
+    TokenTestSetUp([NSSet setWithObject:kTokenMediaRoot]);
+    NSString *three = [@[ReadWriteLine(kTokenAppRoot), ReadWriteLine(kTokenMediaRoot), ReadWriteLine(kTokenLibraryRoot)]
+                       componentsJoinedByString:@"\n"];
+    NSArray<NSString *> *roots = wq_hotdog_token_import(three);
+    WQCheck([roots isEqualToArray:@[kTokenAppRoot, kTokenLibraryRoot]]);
+    WQCheck(tokenConsumed == 3);
+    WQCheck(SavedTokenLines().count == 2);
+    WQCheck(wq_hotdog_token_saved());
+    WQCheck(wq_hotdog_token_active());
+    WQCheck(wq_hotdog_token_covers(kTokenAppRoot));
+    WQCheck(wq_hotdog_token_covers([kTokenAppRoot stringByAppendingPathComponent:@"0072C909-3063-4578-B0BA-387B4EBBCE06"]));
+    WQCheck(wq_hotdog_token_covers(@"/private/var/mobile/Library/Preferences"));
+    WQCheck(wq_hotdog_token_covers(@"/var/mobile/Library"));
+    WQCheck(wq_hotdog_token_covers(kTokenLibraryRoot));
+    WQCheck(!wq_hotdog_token_covers(@"/private/var/mobile/Containers/Data/PluginKitPlugin/UUID"));
+    WQCheck(!wq_hotdog_token_covers(@"/private/var/mobile/LibraryEvil"));
+    WQCheck(!wq_hotdog_token_covers(kTokenMediaRoot));
+    WQCheck(!wq_hotdog_token_covers(@"/private/var/mobile"));
+
+    // 再次粘贴同一段文本：仍被覆盖的根保留 handle，只有 Media 会再试一次，
+    // 没有任何 release。
+    tokenConsumed = 0;
+    WQCheck([wq_hotdog_token_import(three) isEqualToArray:@[kTokenAppRoot, kTokenLibraryRoot]]);
+    WQCheck(tokenConsumed == 1);
+    WQCheck(tokenReleased == 0);
+    WQCheck(SavedTokenLines().count == 2);
+
+    // 每一行都失败的文本不改动原有状态。
+    tokenConsumed = 0;
+    WQCheck([wq_hotdog_token_import(@"not a token\ncom.apple.app-sandbox.read-write;01;/private/var/mobile")
+             isEqualToArray:@[kTokenAppRoot, kTokenLibraryRoot]]);
+    WQCheck(tokenConsumed == 0);
+    WQCheck(tokenReleased == 0);
+    WQCheck(SavedTokenLines().count == 2);
+
+    // 根已覆盖的行不再 consume（没有 consume 成功的行时不改动任何状态）；文本带上了
+    // 之前被拒绝的 Media：Media 被消费，Library 保留 handle，文本里没有的 Application
+    // 释放 handle。
+    tokenRefused = [NSSet set];
+    tokenConsumed = 0;
+    tokenReleased = 0;
+    NSString *mediaAndLibrary = [@[ReadWriteLine(kTokenMediaRoot), ReadWriteLine(kTokenLibraryRoot)]
+                                 componentsJoinedByString:@"\n"];
+    WQCheck([wq_hotdog_token_import(mediaAndLibrary) isEqualToArray:@[kTokenLibraryRoot, kTokenMediaRoot]]);
+    WQCheck(tokenConsumed == 1);
+    WQCheck(tokenReleased == 1);
+    WQCheck([SavedTokenLines() isEqualToArray:@[ReadWriteLine(kTokenMediaRoot), ReadWriteLine(kTokenLibraryRoot)]]);
+    WQCheck(wq_hotdog_token_covers(kTokenMediaRoot));
+    WQCheck(wq_hotdog_token_covers(@"/private/var/mobile/Library/Caches"));
+    WQCheck(!wq_hotdog_token_covers(kTokenAppRoot));
+
+    // 文本里只有已覆盖的根、没有任何行被消费：状态不变。
+    tokenConsumed = 0;
+    tokenReleased = 0;
+    WQCheck([wq_hotdog_token_import(ReadWriteLine(kTokenLibraryRoot)) isEqualToArray:@[kTokenLibraryRoot, kTokenMediaRoot]]);
+    WQCheck(tokenConsumed == 0);
+    WQCheck(tokenReleased == 0);
+    WQCheck(SavedTokenLines().count == 2);
+
+    // 新进程：覆盖的根消失，保存的行还在。restore 重新 consume；失败的行照样保存。
+    wq_hd_test_forget_token_roots();
+    WQCheck(!wq_hotdog_token_active() && wq_hotdog_token_saved());
+    tokenConsumed = 0;
+    WQCheck([wq_hotdog_token_restore() isEqualToArray:@[kTokenLibraryRoot, kTokenMediaRoot]]);
+    WQCheck(tokenConsumed == 2);
+    // 第二次调用不再 consume 任何行。
+    tokenConsumed = 0;
+    WQCheck([wq_hotdog_token_restore() isEqualToArray:@[kTokenLibraryRoot, kTokenMediaRoot]]);
+    WQCheck(tokenConsumed == 0);
+    // Media 在启动时失败：仍然保存，不被覆盖，status 说明原因。
+    tokenRefused = [NSSet setWithObject:kTokenMediaRoot];
+    [NSUserDefaults.standardUserDefaults setObject:@[ReadWriteLine(kTokenAppRoot), ReadWriteLine(kTokenMediaRoot)]
+                                            forKey:kWQHotdogSandboxTokenPref];
+    wq_hd_test_forget_token_roots();
+    tokenConsumed = 0;
+    WQCheck([wq_hotdog_token_restore() isEqualToArray:@[kTokenAppRoot]]);
+    WQCheck(tokenConsumed == 2);
+    WQCheck(SavedTokenLines().count == 2);
+    WQCheck(!wq_hotdog_token_covers(kTokenMediaRoot));
+    WQCheck([wq_hotdog_status() containsString:@"sandbox token no longer works"]);
+
+    // reset（切换 Access Route）保留 token 状态。
+    wq_hotdog_reset();
+    WQCheck([wq_hotdog_token_roots() isEqualToArray:@[kTokenAppRoot]]);
+    WQCheck(SavedTokenLines().count == 2);
+
+    // clear 只 release 一次，清空覆盖的根，删除保存的行。
+    tokenReleased = 0;
+    wq_hotdog_token_clear();
+    WQCheck(tokenReleased == 1);
+    WQCheck(!wq_hotdog_token_active());
+    WQCheck(!wq_hotdog_token_saved());
+    WQCheck(![NSUserDefaults.standardUserDefaults objectForKey:kWQHotdogSandboxTokenPref]);
+    tokenReleased = 0;
+    wq_hotdog_token_clear();
+    WQCheck(tokenReleased == 0);
+    TokenTestTearDown();
+}
+
 int main(void)
 {
     @autoreleasepool {
@@ -315,6 +525,11 @@ int main(void)
         Run("TestCarrierState", ^{ TestCarrierState(); });
         Run("TestReadNames", ^{ TestReadNames(); });
         Run("TestConnectSingleFlight", ^{ TestConnectSingleFlight(); });
+        Run("TestTokenTextSplitting", ^{ TestTokenTextSplitting(); });
+        Run("TestTokenPathParsing", ^{ TestTokenPathParsing(); });
+        Run("TestTokenClassDetection", ^{ TestTokenClassDetection(); });
+        Run("TestTokenAcceptance", ^{ TestTokenAcceptance(); });
+        Run("TestTokenCoverage", ^{ TestTokenCoverage(); });
         if (failures) {
             fprintf(stderr, "WQHotdogTests: %d failure(s)\n", failures);
             return 1;

@@ -110,6 +110,10 @@ static BOOL gHDCarrierSearchFailed;
 static NSData *gCarrierBM;
 static NSString *gCarrierBlob;
 static NSMutableDictionary<NSString *, NSNumber *> *gHDFailedPaths;
+// 另一个 hotd0g app 签发的 sandbox token（见下文对应小节）：各 token 行覆盖的根，
+// 以及每个根 consume 返回的 handle。由 wq_hd_lock 保护。
+static NSSet<NSString *> *gHDTokenRoots;
+static NSDictionary<NSString *, NSNumber *> *gHDTokenHandles;
 
 // A short negative cache: a folder that just failed is retried after a few
 // seconds (a picker result, a cold daemon). It must not retry 200 containers
@@ -121,7 +125,7 @@ static const NSTimeInterval kWQHDConnectRetry __attribute__((unused)) = 5.0;
 // asked. The folder retry above made it run every few seconds of activity.
 static const NSTimeInterval kWQHDCarrierSearchRetry __attribute__((unused)) = 300.0;
 
-#if TARGET_OS_IPHONE && !TARGET_OS_SIMULATOR
+// 在两个平台上都编译：设备上的连接、grant 代码和共用的 sandbox token 代码都写 status。
 static void wq_hd_set_status(NSString *status)
 {
     NSRecursiveLock *lock = wq_hd_lock();
@@ -129,7 +133,6 @@ static void wq_hd_set_status(NSString *status)
     gHDStatus = [status copy] ?: @"unknown";
     [lock unlock];
 }
-#endif
 
 NSString *wq_hotdog_status(void)
 {
@@ -284,6 +287,55 @@ static int64_t wq_hd_consume_scope(NSData *scope)
     return wq_hd_consume((const char *)z.bytes);
 }
 
+// 从另一个 app 复制来的一行 token（不含 NUL 的字符串）：直接交给
+// sandbox_extension_consume，与 Facet 的 hd_consume_token 相同。该行被替换或清除时，
+// 用上面的 wq_hd_release 释放它返回的 handle。
+static int64_t wq_hd_consume_token(NSString *token)
+{
+    if (!token.length) return -1;
+    return wq_hd_consume(token.UTF8String);
+}
+
+static void wq_hd_release_token(int64_t handle)
+{
+    wq_hd_release(handle);
+}
+
+#else   // macOS / 模拟器：没有可 consume 的内容，任何根都不会被覆盖。
+#ifdef WQ_HOTDOG_TESTING
+// 测试用假的 consume 替换，并统计 release 调用（与 WQAccess.m 的 WQ_ACCESS_TESTING
+// 接缝写法相同）；wq_hd_test_forget_token_roots 模拟新进程：忘掉覆盖的根和它们的
+// handle，保存的 token 行保留。正式构建不编译这一段。
+static int64_t (^wq_hd_test_consume)(NSString *token);
+static void (^wq_hd_test_release)(int64_t handle);
+static void wq_hd_test_forget_token_roots(void)
+{
+    NSRecursiveLock *lock = wq_hd_lock();
+    [lock lock];
+    gHDTokenRoots = nil;
+    gHDTokenHandles = nil;
+    [lock unlock];
+}
+#endif
+
+static int64_t wq_hd_consume_token(NSString *token)
+{
+#ifdef WQ_HOTDOG_TESTING
+    if (wq_hd_test_consume) return wq_hd_test_consume(token);
+#endif
+    (void)token;
+    return -1;
+}
+
+static void wq_hd_release_token(int64_t handle)
+{
+#ifdef WQ_HOTDOG_TESTING
+    if (wq_hd_test_release) wq_hd_test_release(handle);
+#else
+    (void)handle;
+#endif
+}
+
 #endif
 
 #if TARGET_OS_IPHONE && !TARGET_OS_SIMULATOR
@@ -326,6 +378,67 @@ static NSString *wq_hd_norm(NSString *path)
 static BOOL wq_hd_under(NSString *path, NSString *root)
 {
     return [path isEqualToString:root] || [path hasPrefix:[root stringByAppendingString:@"/"]];
+}
+
+// Facet 的 activation helper 签发 token 的三个根（Facet/Sources/Core/Hotd0g.swift 的
+// helperRoots）：应用容器、Media 和 Library。粘贴的 token 只在路径等于其中之一或在
+// 其中以内时才被接受，所以覆盖范围更宽的 token（整个 Containers、/private/var/mobile）
+// 不会把访问范围扩大到 helper 签发的范围之外。App Groups、Extension Data、Internal
+// Daemons 不在其中，仍然需要 carrier bookmark 或 worse_query。
+static NSArray<NSString *> *wq_hd_token_helper_roots(void)
+{
+    static NSArray<NSString *> *roots;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        roots = @[@"/private/var/mobile/Containers/Data/Application",
+                  @"/private/var/mobile/Media",
+                  @"/private/var/mobile/Library"];
+    });
+    return roots;
+}
+
+// 从 Facet 粘贴的 token 文本：一到三行。按换行拆分（LF、CRLF、CR），每段去掉首尾空白，
+// 丢弃空段。
+static NSArray<NSString *> *wq_hd_split_token_text(NSString *raw)
+{
+    NSMutableArray<NSString *> *lines = [NSMutableArray array];
+    for (NSString *piece in [raw componentsSeparatedByCharactersInSet:NSCharacterSet.newlineCharacterSet]) {
+        NSString *line = [piece stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+        if (line.length) [lines addObject:line];
+    }
+    return lines;
+}
+
+// 一行 token 覆盖的路径：最后一个 ";" 之后的内容（签名字段之后依次是扩展类、flags、
+// inode 和路径），去掉首尾空白，再用与其他路径相同的方式规范化。不是绝对路径时返回
+// nil；路径本身含有 ";" 也没关系，因为路径是最后一段。
+static NSString *wq_hd_token_path(NSString *token)
+{
+    NSString *path = [token componentsSeparatedByString:@";"].lastObject;
+    path = [path stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    if (![path hasPrefix:@"/"]) return nil;
+    NSString *canonical = wq_hd_norm(path);
+    return [canonical hasPrefix:@"/"] ? canonical : nil;
+}
+
+// 扩展类是 read-write。先检查它，因为 "com.apple.app-sandbox.read" 是它的前缀
+// （与 Facet 的 TokenClass 顺序一致）。
+static BOOL wq_hd_token_read_write(NSString *token)
+{
+    return [token containsString:@"com.apple.app-sandbox.read-write"];
+}
+
+// 一行 token 是否被接受，返回值是它覆盖的根：非空、read-write、路径等于 helper 三个根
+// 之一或在其中以内。其余情况返回 nil，这一行既不 consume 也不保存。
+static NSString *wq_hd_token_acceptable_root(NSString *token)
+{
+    if (!token.length || !wq_hd_token_read_write(token)) return nil;
+    NSString *path = wq_hd_token_path(token);
+    if (!path) return nil;
+    for (NSString *root in wq_hd_token_helper_roots()) {
+        if (wq_hd_under(path, root)) return path;
+    }
+    return nil;
 }
 
 BOOL wq_hotdog_supports(NSString *path)
@@ -1049,6 +1162,170 @@ void wq_hotdog_reset(void)
     id old = wq_hd_take_connection();
     [lock unlock];
     wq_hd_close_connection(old);
+}
+
+#pragma mark - sandbox token from another hotd0g app
+
+// 另一个 hotd0g app（Facet：About > Sandbox Token > Activate & Copy Token）签发的
+// sandbox token 是 carrier bookmark 之外的第二种方式：consume 之后，它为自身路径解除
+// 沙盒限制，被覆盖的路径既不走 XPC，也不走 worse_query。token 是用户的凭据，与
+// wq_hotdog_reset 清掉的内容分开保存：切换 Access Route 既不释放它，也不清除它。
+//
+// 状态（由 wq_hd_lock 保护）：被覆盖的根，以及每个根 consume 返回的 handle，这样一个根
+// 不再被覆盖时只释放它自己的 handle。保存的 token 行是 consume 成功的那些行；启动时
+// consume 失败的行照样保存，界面显示为失效（设备重启后用户需要重新复制 token）。
+
+static NSString *const kWQHotdogSandboxTokenPref = @"WQHotdogSandboxTokens.v1";
+
+// NSUserDefaults 中保存的 token 行，按粘贴时的顺序。
+static NSArray<NSString *> *wq_hd_token_saved_lines(void)
+{
+    NSArray *saved = [NSUserDefaults.standardUserDefaults arrayForKey:kWQHotdogSandboxTokenPref];
+    return [saved isKindOfClass:NSArray.class] ? saved : @[];
+}
+
+static NSArray<NSString *> *wq_hd_token_sorted_roots(NSSet<NSString *> *roots)
+{
+    return [roots.allObjects sortedArrayUsingSelector:@selector(compare:)];
+}
+
+BOOL wq_hotdog_token_covers(NSString *path)
+{
+    NSString *canonical = wq_hd_norm(path);
+    NSRecursiveLock *lock = wq_hd_lock();
+    [lock lock];
+    BOOL covered = NO;
+    for (NSString *root in gHDTokenRoots) {
+        if (wq_hd_under(canonical, root)) { covered = YES; break; }
+    }
+    [lock unlock];
+    return covered;
+}
+
+NSArray<NSString *> *wq_hotdog_token_roots(void)
+{
+    NSRecursiveLock *lock = wq_hd_lock();
+    [lock lock];
+    NSArray<NSString *> *roots = wq_hd_token_sorted_roots(gHDTokenRoots ?: [NSSet set]);
+    [lock unlock];
+    return roots;
+}
+
+BOOL wq_hotdog_token_active(void)
+{
+    return wq_hotdog_token_roots().count > 0;
+}
+
+BOOL wq_hotdog_token_saved(void)
+{
+    return wq_hd_token_saved_lines().count > 0;
+}
+
+// 用户的 Paste 操作，在主线程之外调用。每个被接受的行都会被 consume，除非它的根已经
+// 被覆盖（此时保留已有的 handle）；consume 成功的根之后处于覆盖状态，文本不再覆盖的根
+// 释放其 handle。保存的行变为本次 consume 成功的行，加上仍然被覆盖的根原有的已保存行。
+// 没有任何行 consume 成功时什么都不改：原有的行和根保持原状。返回之后被覆盖的根，已排序。
+NSArray<NSString *> *wq_hotdog_token_import(NSString *raw)
+{
+    NSRecursiveLock *lock = wq_hd_lock();
+    [lock lock];
+    NSSet<NSString *> *covered = gHDTokenRoots ?: [NSSet set];
+    NSDictionary<NSString *, NSNumber *> *handles = gHDTokenHandles ?: [NSDictionary dictionary];
+    NSArray<NSString *> *saved = wq_hd_token_saved_lines();
+    [lock unlock];
+
+    NSMutableDictionary<NSString *, NSNumber *> *fresh = [NSMutableDictionary new];
+    NSMutableArray<NSString *> *lines = [NSMutableArray array];
+    NSMutableSet<NSString *> *wanted = [NSMutableSet new];
+    NSUInteger consumed = 0, refused = 0;
+    for (NSString *line in wq_hd_split_token_text(raw)) {
+        NSString *root = wq_hd_token_acceptable_root(line);
+        if (!root || [wanted containsObject:root] || [lines containsObject:line]) continue;
+        if ([covered containsObject:root]) { [wanted addObject:root]; continue; }
+        int64_t handle = wq_hd_consume_token(line);
+        if (handle < 0) { refused++; continue; }
+        consumed++;
+        fresh[root] = @(handle);
+        [wanted addObject:root];
+        [lines addObject:line];
+    }
+    if (!consumed) return wq_hotdog_token_roots();
+
+    // 根仍被覆盖的已保存行继续保存（它在本次开机中已证明可以 consume）；文本不再
+    // 覆盖的根对应的行不再保存。
+    for (NSString *line in saved) {
+        NSString *root = wq_hd_token_acceptable_root(line);
+        if (root && [wanted containsObject:root] && ![lines containsObject:line]) [lines addObject:line];
+    }
+    NSMutableDictionary<NSString *, NSNumber *> *kept = [NSMutableDictionary new];
+    NSMutableArray<NSNumber *> *stale = [NSMutableArray array];
+    for (NSString *root in wanted) kept[root] = fresh[root] ?: handles[root];
+    for (NSString *root in covered) {
+        if (![wanted containsObject:root] && handles[root]) [stale addObject:handles[root]];
+    }
+    [lock lock];
+    gHDTokenRoots = [wanted copy];
+    gHDTokenHandles = kept;
+    [NSUserDefaults.standardUserDefaults setObject:lines forKey:kWQHotdogSandboxTokenPref];
+    NSArray<NSString *> *roots = wq_hd_token_sorted_roots(gHDTokenRoots);
+    [lock unlock];
+    for (NSNumber *handle in stale) wq_hd_release_token(handle.longLongValue);
+    wq_log(@"hotdog: sandbox token: %lu line(s) consumed, %lu refused; %lu root(s) covered, %lu handle(s) released",
+           (unsigned long)consumed, (unsigned long)refused, (unsigned long)roots.count, (unsigned long)stale.count);
+    return roots;
+}
+
+// 每次启动调用一次，在主线程之外：重新 consume 已保存的行（进程重启后内核不再记得上次
+// consume 的结果）。根已被覆盖的行跳过，所以第二次调用只 consume 还缺的行。失败的行照样
+// 保存，并写进 status。
+NSArray<NSString *> *wq_hotdog_token_restore(void)
+{
+    NSArray<NSString *> *saved = wq_hd_token_saved_lines();
+    NSRecursiveLock *lock = wq_hd_lock();
+    [lock lock];
+    NSMutableSet<NSString *> *roots = [gHDTokenRoots mutableCopy] ?: [NSMutableSet new];
+    [lock unlock];
+    NSMutableDictionary<NSString *, NSNumber *> *fresh = [NSMutableDictionary new];
+    NSUInteger consumed = 0, failed = 0;
+    for (NSString *line in saved) {
+        NSString *root = wq_hd_token_acceptable_root(line);
+        if (!root || [roots containsObject:root]) continue;
+        int64_t handle = wq_hd_consume_token(line);
+        if (handle < 0) { failed++; continue; }
+        consumed++;
+        fresh[root] = @(handle);
+        [roots addObject:root];
+    }
+    if (saved.count) {
+        wq_log(@"hotdog: sandbox token: %lu saved line(s), %lu consumed, %lu failed",
+               (unsigned long)saved.count, (unsigned long)consumed, (unsigned long)failed);
+    }
+    if (failed) {
+        // 这里用字面量而不是 WQLocalized：宿主测试链接本文件时没有本地化表。
+        wq_hd_set_status(@"the saved sandbox token no longer works; copy a new one from Facet "
+                         @"(About > Sandbox Token > Activate & Copy Token)");
+    }
+    [lock lock];
+    NSMutableDictionary<NSString *, NSNumber *> *handles = [gHDTokenHandles mutableCopy] ?: [NSMutableDictionary new];
+    [handles addEntriesFromDictionary:fresh];
+    gHDTokenRoots = [roots copy];
+    gHDTokenHandles = handles;
+    NSArray<NSString *> *sorted = wq_hd_token_sorted_roots(gHDTokenRoots);
+    [lock unlock];
+    return sorted;
+}
+
+// Settings > Troubleshooting 的 Clear 操作：删除保存的行，释放 handle，之后不再覆盖任何路径。
+void wq_hotdog_token_clear(void)
+{
+    NSRecursiveLock *lock = wq_hd_lock();
+    [lock lock];
+    NSDictionary<NSString *, NSNumber *> *handles = gHDTokenHandles;
+    gHDTokenRoots = nil;
+    gHDTokenHandles = nil;
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:kWQHotdogSandboxTokenPref];
+    [lock unlock];
+    for (NSNumber *handle in handles.allValues) wq_hd_release_token(handle.longLongValue);
 }
 
 #pragma mark - connection
