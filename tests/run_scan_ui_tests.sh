@@ -60,6 +60,14 @@ xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" minimal-home
 wait_marker minimal-home-shown
 xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/minimal-home.png"
 xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
+# Disk Usage: slices, Other, drilling down (#133).
+xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" disk-usage
+wait_marker disk-usage-shown
+xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/disk-usage.png"
+wait_marker disk-usage-progress
+xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/disk-usage-progress.png"
+wait_marker disk-usage-done
+xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
 # Import Folder over an existing folder asks and merges (#132).
 xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" merge-folder
 wait_marker merge-asked
@@ -91,4 +99,4 @@ xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
 xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" wifi-upload
 wait_marker wifi-upload-done
 xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
-printf 'UIKit navigation, reconstruction, background/foreground, relaunch, windows, Wi-Fi upload, text search, compact list, Apps list, picture and folder merge checks: PASS\nArtifacts: %s\n' "$OUT"
+printf 'UIKit navigation, reconstruction, background/foreground, relaunch, windows, Wi-Fi upload, text search, compact list, Apps list, picture, folder merge and disk usage checks: PASS\nArtifacts: %s\n' "$OUT"

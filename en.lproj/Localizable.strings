@@ -1466,3 +1466,4 @@
 "The import stopped, and everything was put back as it was." = "The import stopped, and everything was put back as it was.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "The import stopped, and some items could not be put back. The previous versions are in Backups.";
 "Nothing was changed." = "Nothing was changed.";
+"Disk Usage" = "Disk Usage";

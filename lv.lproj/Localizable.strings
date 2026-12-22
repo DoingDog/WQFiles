@@ -1466,3 +1466,4 @@
 "The import stopped, and everything was put back as it was." = "Importēšana tika pārtraukta, un viss tika atjaunots, kā bija.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Importēšana tika pārtraukta, un dažus vienumus neizdevās atjaunot. Iepriekšējās versijas atrodas dublējumos.";
 "Nothing was changed." = "Nekas netika mainīts.";
+"Disk Usage" = "Vietas lietojums";

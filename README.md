@@ -339,8 +339,9 @@ between them.
   copy it, or tap **Permissions** to change them).
 - **••• menu**: **Search Inside Folders…** (names in all subfolders; tap
   **Select** in the results to move or delete several at once),
-  **Largest Files** (the 100 biggest below the folder) and **Add to
-  Favorites**. Favorites are listed on the start screen, at the top on new
+  **Largest Files** (the 100 biggest below the folder), **Disk Usage** (a
+  pie chart of what takes up the space; tap a slice or row to go deeper, small
+  items are grouped as Other) and **Add to Favorites**. Favorites are listed on the start screen, at the top on new
   installations; the Favorites header's ••• menu moves them under Tools
   (classic design: under Tools).
 - **ZIP**: **Compress** creates a ZIP next to the items. **Extract**

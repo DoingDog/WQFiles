@@ -1466,3 +1466,4 @@
 "The import stopped, and everything was put back as it was." = "De import is gestopt en alles is teruggezet zoals het was.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "De import is gestopt en sommige onderdelen konden niet worden teruggezet. De vorige versies staan in Back-ups.";
 "Nothing was changed." = "Er is niets gewijzigd.";
+"Disk Usage" = "Schijfgebruik";

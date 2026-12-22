@@ -1462,3 +1462,4 @@
 "The import stopped, and everything was put back as it was." = "Importavimas sustojo, ir viskas grąžinta į ankstesnę būseną.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Importavimas sustojo, ir kai kurių elementų nepavyko grąžinti. Ankstesnės versijos yra Atsarginėse kopijose.";
 "Nothing was changed." = "Nieko nebuvo pakeista.";
+"Disk Usage" = "Vietos naudojimas";

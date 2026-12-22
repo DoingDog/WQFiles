@@ -1466,3 +1466,4 @@
 "The import stopped, and everything was put back as it was." = "Uvoz je zaustavljen i sve je vraćeno kako je bilo.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Uvoz je zaustavljen i neke stavke nisu mogle da se vrate. Prethodne verzije su u Rezervnim kopijama.";
 "Nothing was changed." = "Ništa nije promenjeno.";
+"Disk Usage" = "Zauzeće prostora";

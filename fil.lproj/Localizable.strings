@@ -1466,3 +1466,4 @@
 "The import stopped, and everything was put back as it was." = "Huminto ang pag-import, at ibinalik ang lahat sa dati.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Huminto ang pag-import, at may mga item na hindi naibalik. Nasa Mga Backup ang mga dating bersyon.";
 "Nothing was changed." = "Walang binago.";
+"Disk Usage" = "Paggamit ng Storage";

@@ -1466,3 +1466,4 @@
 "The import stopped, and everything was put back as it was." = "Quá trình nhập đã dừng và mọi thứ được đưa về như cũ.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Quá trình nhập đã dừng và một số mục không thể đưa về như cũ. Các phiên bản trước nằm trong Bản sao lưu.";
 "Nothing was changed." = "Không có gì bị thay đổi.";
+"Disk Usage" = "Dung lượng đã dùng";

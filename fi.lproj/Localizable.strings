@@ -1466,3 +1466,4 @@
 "The import stopped, and everything was put back as it was." = "Tuonti keskeytyi, ja kaikki palautettiin ennalleen.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Tuonti keskeytyi, eikä kaikkia kohteita voitu palauttaa. Edelliset versiot ovat Varmuuskopioissa.";
 "Nothing was changed." = "Mitään ei muutettu.";
+"Disk Usage" = "Tilankäyttö";

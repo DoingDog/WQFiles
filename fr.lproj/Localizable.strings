@@ -1466,3 +1466,4 @@
 "The import stopped, and everything was put back as it was." = "L’importation s’est arrêtée et tout a été remis en l’état.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "L’importation s’est arrêtée et certains éléments n’ont pas pu être rétablis. Les versions précédentes se trouvent dans Sauvegardes.";
 "Nothing was changed." = "Rien n’a été modifié.";
+"Disk Usage" = "Utilisation de l’espace";

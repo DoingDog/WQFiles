@@ -1466,3 +1466,4 @@
 "The import stopped, and everything was put back as it was." = "La importació s'ha aturat i tot s'ha deixat com estava.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "La importació s'ha aturat i alguns elements no s'han pogut restablir. Les versions anteriors són a Còpies de seguretat.";
 "Nothing was changed." = "No s'ha canviat res.";
+"Disk Usage" = "Ús de l'espai";

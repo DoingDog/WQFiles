@@ -1466,3 +1466,4 @@
 "The import stopped, and everything was put back as it was." = "Importen avbröts och allt återställdes som det var.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Importen avbröts och vissa objekt kunde inte återställas. De tidigare versionerna finns i Säkerhetskopior.";
 "Nothing was changed." = "Inget ändrades.";
+"Disk Usage" = "Diskanvändning";

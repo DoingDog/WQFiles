@@ -1466,3 +1466,4 @@
 "The import stopped, and everything was put back as it was." = "Імпорт зупинено, усе повернуто до попереднього стану.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Імпорт зупинено, деякі об’єкти не вдалося повернути. Попередні версії зберігаються в резервних копіях.";
 "Nothing was changed." = "Нічого не змінено.";
+"Disk Usage" = "Використання місця";

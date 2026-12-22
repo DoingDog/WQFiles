@@ -1466,3 +1466,4 @@
 "The import stopped, and everything was put back as it was." = "Innflutningurinn stöðvaðist og öllu var komið í fyrra horf.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Innflutningurinn stöðvaðist og ekki tókst að koma sumum atriðum í fyrra horf. Fyrri útgáfur eru í Afritum.";
 "Nothing was changed." = "Ekkert var breytt.";
+"Disk Usage" = "Notkun á plássi";

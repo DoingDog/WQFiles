@@ -1466,3 +1466,4 @@
 "The import stopped, and everything was put back as it was." = "가져오기가 중단되었으며 모든 항목이 원래대로 복원되었습니다.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "가져오기가 중단되었으며 일부 항목을 되돌릴 수 없었습니다. 이전 버전은 ‘Backups’에 있습니다.";
 "Nothing was changed." = "아무것도 변경되지 않았습니다.";
+"Disk Usage" = "디스크 사용량";

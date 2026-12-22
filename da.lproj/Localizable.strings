@@ -1466,3 +1466,4 @@
 "The import stopped, and everything was put back as it was." = "Importen stoppede, og alt blev sat tilbage, som det var.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Importen stoppede, og nogle emner kunne ikke sættes tilbage. De tidligere versioner findes i Backups.";
 "Nothing was changed." = "Intet blev ændret.";
+"Disk Usage" = "Pladsforbrug";

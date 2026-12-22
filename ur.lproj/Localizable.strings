@@ -1466,3 +1466,4 @@
 "The import stopped, and everything was put back as it was." = "درآمد رک گئی اور سب کچھ پہلے جیسا کر دیا گیا۔";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "درآمد رک گئی اور کچھ آئٹمز واپس نہیں رکھے جا سکے۔ پچھلے ورژن Backups میں ہیں۔";
 "Nothing was changed." = "کچھ بھی تبدیل نہیں ہوا۔";
+"Disk Usage" = "اسٹوریج کا استعمال";

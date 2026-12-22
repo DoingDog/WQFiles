@@ -1466,3 +1466,4 @@
 "The import stopped, and everything was put back as it was." = "Az importálás leállt, és minden visszakerült az eredeti állapotába.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Az importálás leállt, és néhány elemet nem sikerült visszaállítani. Az előző verziók a Biztonsági mentések között találhatók.";
 "Nothing was changed." = "Semmi nem változott.";
+"Disk Usage" = "Tárhelyhasználat";

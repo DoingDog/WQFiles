@@ -1466,3 +1466,4 @@
 "The import stopped, and everything was put back as it was." = "Importul s-a oprit și totul a fost readus la starea anterioară.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Importul s-a oprit și unele elemente nu au putut fi readuse la starea anterioară. Versiunile anterioare se află în Copii de rezervă.";
 "Nothing was changed." = "Nu s-a modificat nimic.";
+"Disk Usage" = "Utilizarea spațiului";

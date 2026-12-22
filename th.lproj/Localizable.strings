@@ -1466,3 +1466,4 @@
 "The import stopped, and everything was put back as it was." = "การนำเข้าหยุดลง และทุกอย่างถูกคืนกลับเป็นเหมือนเดิม";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "การนำเข้าหยุดลง และบางรายการไม่สามารถคืนกลับได้ เวอร์ชันก่อนหน้าอยู่ในข้อมูลสำรอง";
 "Nothing was changed." = "ไม่มีการเปลี่ยนแปลงใดๆ";
+"Disk Usage" = "การใช้พื้นที่";

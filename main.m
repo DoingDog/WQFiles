@@ -21,6 +21,7 @@
 #import "WQUI.h"
 #import "WQScanJournal.h"
 #import "WQSharing.h"
+#import "WQUsageSupport.h"
 #import "WQDir.h"
 #import "WQApps.h"
 #import "WQCache.h"
@@ -3208,6 +3209,496 @@ static NSArray<WQItem *> *wq_outermost_items(NSArray<WQItem *> *items)
 
 @end
 
+#pragma mark - Disk Usage (#133)
+
+// The eight slice colors, told apart with color blindness too; gray is Other.
+static UIColor *wq_usage_color(NSUInteger slot)
+{
+    static const uint32_t light[] = { 0x257de0, 0xf47230, 0x00b894, 0xf2a600, 0xee7fac, 0x008a17, 0x6a4ce2, 0xec4647 };
+    static const uint32_t dark[]  = { 0x338ced, 0xe76624, 0x00a888, 0xd28e05, 0xe24d8b, 0x0aac23, 0x9887ef, 0xeb6263 };
+    if (slot >= kWQUsageMaxSlices) return UIColor.systemGrayColor;
+    uint32_t l = light[slot], d = dark[slot];
+    return [UIColor colorWithDynamicProvider:^UIColor *(UITraitCollection *traits) {
+        uint32_t c = traits.userInterfaceStyle == UIUserInterfaceStyleDark ? d : l;
+        return [UIColor colorWithRed:((c >> 16) & 0xff) / 255.0 green:((c >> 8) & 0xff) / 255.0 blue:(c & 0xff) / 255.0 alpha:1];
+    }];
+}
+
+@interface WQUsagePieView : UIView
+// Bytes and color of each slice, clockwise from the top.
+- (void)setSizes:(NSArray<NSNumber *> *)sizes colors:(NSArray<UIColor *> *)colors total:(NSString *)total detail:(NSString *)detail;
+@property (nonatomic, copy, nullable) void (^tapped)(NSUInteger slice);
+- (NSUInteger)sliceAtPoint:(CGPoint)point;   // NSNotFound outside the ring
+@end
+
+@implementation WQUsagePieView {
+    NSArray<NSNumber *> *_sizes;
+    NSArray<UIColor *> *_colors;
+    UILabel *_total, *_detail;
+}
+
+- (instancetype)initWithFrame:(CGRect)frame
+{
+    if ((self = [super initWithFrame:frame])) {
+        self.backgroundColor = UIColor.clearColor;
+        self.contentMode = UIViewContentModeRedraw;
+        self.isAccessibilityElement = YES;
+        self.accessibilityLabel = WQLocalized(@"Disk Usage");
+        self.accessibilityTraits = UIAccessibilityTraitImage;
+        _total = [UILabel new];
+        _total.font = [UIFont systemFontOfSize:24 weight:UIFontWeightSemibold];
+        _detail = [UILabel new];
+        _detail.font = [UIFont systemFontOfSize:13];
+        _detail.textColor = UIColor.secondaryLabelColor;
+        for (UILabel *label in @[_total, _detail]) {
+            label.textAlignment = NSTextAlignmentCenter;
+            label.adjustsFontSizeToFitWidth = YES;
+            label.minimumScaleFactor = 0.5;
+            [self addSubview:label];
+        }
+        [self addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(tap:)]];
+    }
+    return self;
+}
+
+- (void)setSizes:(NSArray<NSNumber *> *)sizes colors:(NSArray<UIColor *> *)colors total:(NSString *)total detail:(NSString *)detail
+{
+    _sizes = [sizes copy];
+    _colors = [colors copy];
+    _total.text = total;
+    _detail.text = detail;
+    self.accessibilityValue = [NSString stringWithFormat:@"%@, %@", total, detail];
+    [self setNeedsDisplay];
+}
+
+- (CGFloat)radius { return MAX(0, MIN(self.bounds.size.width - 40, self.bounds.size.height - 24) / 2); }
+- (CGFloat)hole { return [self radius] * 0.55; }
+
+- (void)layoutSubviews
+{
+    [super layoutSubviews];
+    CGFloat width = [self hole] * 1.7, x = CGRectGetMidX(self.bounds) - width / 2, y = CGRectGetMidY(self.bounds);
+    _total.frame = CGRectMake(x, y - 25, width, 30);
+    _detail.frame = CGRectMake(x, y + 6, width, 18);
+}
+
+- (void)drawRect:(CGRect __unused)rect
+{
+    CGPoint center = CGPointMake(CGRectGetMidX(self.bounds), CGRectGetMidY(self.bounds));
+    CGFloat outer = [self radius], inner = [self hole], middle = (outer + inner) / 2;
+    double total = 0;
+    NSUInteger slices = 0;
+    for (NSNumber *size in _sizes) { total += size.doubleValue; if (size.unsignedLongLongValue) slices++; }
+    if (outer <= 0) return;
+    if (total <= 0 || slices == 1) {   // nothing measured yet, or one slice: a full ring without a gap
+        UIColor *color = UIColor.tertiarySystemFillColor;
+        for (NSUInteger i = 0; i < _sizes.count; i++) if (_sizes[i].unsignedLongLongValue) color = _colors[i];
+        UIBezierPath *ring = [UIBezierPath bezierPathWithArcCenter:center radius:middle startAngle:0 endAngle:2 * M_PI clockwise:YES];
+        ring.lineWidth = outer - inner;
+        [color setStroke];
+        [ring stroke];
+        return;
+    }
+    CGFloat start = -M_PI_2;
+    for (NSUInteger i = 0; i < _sizes.count; i++) {
+        CGFloat sweep = (CGFloat)(_sizes[i].doubleValue / total * 2 * M_PI);
+        if (sweep <= 0) continue;
+        // About 2 points of background between slices; a sliver keeps half its width.
+        CGFloat gap = MIN(2 / middle, sweep / 2);
+        UIBezierPath *arc = [UIBezierPath bezierPathWithArcCenter:center radius:middle startAngle:start + gap / 2
+                                                         endAngle:start + sweep - gap / 2 clockwise:YES];
+        arc.lineWidth = outer - inner;
+        [_colors[i] setStroke];
+        [arc stroke];
+        start += sweep;
+    }
+}
+
+- (NSUInteger)sliceAtPoint:(CGPoint)point
+{
+    CGFloat dx = point.x - CGRectGetMidX(self.bounds), dy = point.y - CGRectGetMidY(self.bounds);
+    CGFloat distance = hypot(dx, dy);
+    if (distance > [self radius] + 8 || distance < [self hole] - 4 || !_sizes.count) return NSNotFound;
+    double turn = atan2(dx, -dy) / (2 * M_PI);   // 0 at the top, clockwise
+    if (turn < 0) turn += 1;
+    unsigned long long sizes[kWQUsageMaxSlices + 1];
+    NSUInteger count = MIN(_sizes.count, (NSUInteger)kWQUsageMaxSlices + 1);
+    for (NSUInteger i = 0; i < count; i++) sizes[i] = _sizes[i].unsignedLongLongValue;
+    return WQUsageSliceAt(sizes, count, turn);
+}
+
+- (void)tap:(UITapGestureRecognizer *)tap
+{
+    NSUInteger slice = [self sliceAtPoint:[tap locationInView:self]];
+    if (slice != NSNotFound && _tapped) _tapped(slice);
+}
+
+@end
+
+// [item, bytes or -1 (not measured yet), limited], largest first.
+static NSArray<NSArray *> *wq_usage_sizes(NSArray<WQItem *> *items)
+{
+    NSMutableArray<NSArray *> *sizes = [NSMutableArray arrayWithCapacity:items.count];
+    for (WQItem *item in items) {
+        long long bytes = item.isDir ? item.folderSize : (long long)item.diskSize;
+        [sizes addObject:@[item, @(bytes), @(item.isDir && item.folderSizeLimited)]];
+    }
+    [sizes sortUsingComparator:^NSComparisonResult(NSArray *a, NSArray *b) {
+        NSComparisonResult order = [b[1] compare:a[1]];
+        if (order != NSOrderedSame) return order;
+        WQItem *x = a[0], *y = b[0];
+        return [x.label ?: x.name localizedStandardCompare:y.label ?: y.name];
+    }];
+    return sizes;
+}
+
+// ⋯ › Disk Usage: what takes up the space in a folder. Every folder in it is
+// measured in turn and the chart fills in; tap a slice or row to go deeper.
+@interface WQUsageViewController : UITableViewController
+// `items`: the entries of a container list (App Data…), which can't always be
+// listed itself, with their app names; nil lists the folder.
+- (instancetype)initWithPath:(NSString *)path title:(nullable NSString *)title items:(nullable NSArray<WQItem *> *)items readOnly:(BOOL)readOnly;
+@end
+
+@implementation WQUsageViewController {
+    NSString *_root;
+    NSArray<WQItem *> *_given;
+    BOOL _readOnly;
+    WQUsagePieView *_pie;
+    NSArray<WQItem *> *_slices, *_rest;   // with a color of their own; Other
+    NSMutableDictionary<NSString *, NSNumber *> *_slots;   // path -> color: an item keeps its color as sizes arrive
+    unsigned long long _total;
+    BOOL _limited, _measuring;
+    NSString *_status;
+    float _progress;             // folders measured, 0…1; negative: no bar
+    WQScanCancellation *_cancellation;
+}
+
+- (instancetype)initWithPath:(NSString *)path title:(NSString *)title items:(NSArray<WQItem *> *)items readOnly:(BOOL)readOnly
+{
+    if ((self = [super initWithStyle:UITableViewStyleInsetGrouped])) {
+        _root = [path copy];
+        _given = [items copy];
+        _readOnly = readOnly;
+        _slots = [NSMutableDictionary new];
+        _progress = -1;
+        self.title = title.length ? title : (path.lastPathComponent.length ? path.lastPathComponent : @"/");
+        self.hidesBottomBarWhenPushed = UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPhone;
+    }
+    return self;
+}
+
+- (void)dealloc { [_cancellation cancel]; }
+
+- (void)viewDidLoad
+{
+    [super viewDidLoad];
+    if (wq_prism_enabled()) {
+        wq_prism_install_background(self);
+        self.tableView.backgroundColor = UIColor.clearColor;
+    }
+    _pie = [[WQUsagePieView alloc] initWithFrame:CGRectMake(0, 0, self.view.bounds.size.width, 300)];
+    __weak typeof(self) weakSelf = self;
+    _pie.tapped = ^(NSUInteger slice) { [weakSelf sliceTapped:slice]; };
+    self.tableView.tableHeaderView = _pie;
+    self.refreshControl = [UIRefreshControl new];
+    [self.refreshControl addTarget:self action:@selector(measureAgain) forControlEvents:UIControlEventValueChanged];
+}
+
+// Measured on every visit: sizes are kept for ten minutes, so coming back is
+// instant, and what was deleted meanwhile is gone from the chart.
+- (void)viewWillAppear:(BOOL)animated
+{
+    [super viewWillAppear:animated];
+    [self measure];
+}
+
+// The folder tapped here is measured next: this one doesn't hold it up.
+- (void)viewDidDisappear:(BOOL)animated
+{
+    [super viewDidDisappear:animated];
+    [_cancellation cancel];
+    _cancellation = nil;
+}
+
+- (void)measureAgain
+{
+    [self.refreshControl endRefreshing];
+    wq_folder_size_forget(_root);
+    [self measure];
+}
+
+- (void)measure
+{
+    [_cancellation cancel];
+    WQScanCancellation *cancellation = [WQScanCancellation new];
+    _cancellation = cancellation;
+    _measuring = YES;
+    NSString *root = _root;
+    NSArray<WQItem *> *given = _given;
+    __weak typeof(self) weakSelf = self;
+    static dispatch_queue_t queue;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        queue = dispatch_queue_create("wqfiles.disk-usage", dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INITIATED, 0));
+    });
+    dispatch_async(queue, ^{
+        NSString *error = nil;
+        NSMutableArray<WQItem *> *items = [NSMutableArray new];
+        NSArray<NSString *> *names = given ? nil : wq_list(root, &error);
+        for (NSUInteger i = 0; i < (given ? given.count : names.count); i++) @autoreleasepool {
+            NSString *path = given ? given[i].path : [root stringByAppendingPathComponent:names[i]];
+            struct stat st;
+            if (!wq_stat(path, &st) || !(S_ISDIR(st.st_mode) || S_ISREG(st.st_mode))) continue;   // gone, a link, a socket
+            WQItem *item = [WQItem new];
+            item.path = path;
+            item.name = path.lastPathComponent;
+            item.label = given ? given[i].label : nil;
+            item.isDir = S_ISDIR(st.st_mode);
+            item.isRegular = S_ISREG(st.st_mode);
+            item.diskSize = wq_allocated_size(&st);
+            [items addObject:item];
+        }
+        NSMutableArray<WQItem *> *todo = [NSMutableArray new];
+        for (WQItem *item in items) {
+            unsigned long long bytes = 0;
+            BOOL limited = NO;
+            if (!item.isDir) continue;
+            if (wq_folder_size_cached(item.path, &bytes, &limited)) { item.folderSize = (long long)bytes; item.folderSizeLimited = limited; }
+            else [todo addObject:item];
+        }
+        // The items belong to this queue: the screen gets their sizes as a copy.
+        void (^show)(NSUInteger) = ^(NSUInteger measured) {
+            BOOL finished = measured == todo.count;
+            NSArray<NSArray *> *sizes = wq_usage_sizes(items);
+            dispatch_async(dispatch_get_main_queue(), ^{
+                WQUsageViewController *screen = weakSelf;
+                if (!screen || cancellation.isCancelled) return;
+                screen->_measuring = !finished;
+                if (finished) { screen->_status = error; screen->_progress = -1; }
+                [screen showSizes:sizes];
+            });
+        };
+        // The bar moves with every folder and names the one being measured, so
+        // a large one doesn't look stuck; the chart follows twice a second.
+        void (^progress)(NSUInteger) = ^(NSUInteger index) {
+            NSString *text = WQLocalizedFormat(@"Measuring %@ %lu of %lu…", todo[index].label ?: todo[index].name,
+                                               (unsigned long)(index + 1), (unsigned long)todo.count);
+            float fraction = (float)index / (float)todo.count;
+            dispatch_async(dispatch_get_main_queue(), ^{
+                WQUsageViewController *screen = weakSelf;
+                if (!screen || cancellation.isCancelled) return;
+                screen->_status = text;
+                screen->_progress = fraction;
+                [screen updateProgress];
+            });
+        };
+        if (todo.count) progress(0);
+        show(0);
+        CFAbsoluteTime lastShown = CFAbsoluteTimeGetCurrent();
+        for (NSUInteger i = 0; i < todo.count; i++) {
+            if (!wq_scan_wait(cancellation)) return;   // paused in the background like other scans
+            WQItem *item = todo[i];
+            if (i) progress(i);
+            unsigned long long bytes = 0;
+            WQMeasureResult result = wq_measure_tree(item.path, cancellation, &bytes);
+            if (result == WQMeasureResultCancelled || cancellation.isCancelled) return;
+            item.folderSize = (long long)bytes;
+            item.folderSizeLimited = result == WQMeasureResultLimited;
+            if (result != WQMeasureResultMissing) wq_folder_size_store(item.path, bytes, item.folderSizeLimited, cancellation);
+            if (i + 1 == todo.count || CFAbsoluteTimeGetCurrent() - lastShown > 0.5) {
+                lastShown = CFAbsoluteTimeGetCurrent();
+                show(i + 1);
+            }
+        }
+    });
+}
+
+- (void)showSizes:(NSArray<NSArray *> *)sizes
+{
+    NSUInteger count = sizes.count;
+    unsigned long long *bytes = calloc(count + 1, sizeof *bytes);
+    if (!bytes) return;
+    _total = 0;
+    _limited = NO;
+    NSMutableArray<WQItem *> *shown = [NSMutableArray arrayWithCapacity:count];
+    for (NSUInteger i = 0; i < count; i++) {
+        WQItem *measured = sizes[i][0], *item = [WQItem new];
+        item.path = measured.path; item.name = measured.name; item.label = measured.label;
+        item.isDir = measured.isDir; item.isRegular = measured.isRegular;
+        item.folderSize = [sizes[i][1] longLongValue];   // for files too: what the row shows
+        item.folderSizeLimited = [sizes[i][2] boolValue];
+        [shown addObject:item];
+        bytes[i] = (unsigned long long)MAX(0LL, item.folderSize);
+        _total += bytes[i];
+        _limited |= item.folderSizeLimited;
+    }
+    NSUInteger slices = WQUsageSliceCount(bytes, count);
+    _slices = [shown subarrayWithRange:NSMakeRange(0, slices)];
+    _rest = [shown subarrayWithRange:NSMakeRange(slices, count - slices)];
+    free(bytes);
+    // Colors stay with their items; only a new slice takes a free one.
+    NSMutableIndexSet *freeSlots = [NSMutableIndexSet indexSetWithIndexesInRange:NSMakeRange(0, kWQUsageMaxSlices)];
+    NSMutableDictionary<NSString *, NSNumber *> *slots = [NSMutableDictionary new];
+    for (WQItem *item in _slices) {
+        NSNumber *slot = _slots[item.path];
+        if (slot) { slots[item.path] = slot; [freeSlots removeIndex:slot.unsignedIntegerValue]; }
+    }
+    for (WQItem *item in _slices) {
+        if (slots[item.path]) continue;
+        NSUInteger slot = freeSlots.firstIndex;
+        slots[item.path] = @(slot);
+        [freeSlots removeIndex:slot];
+    }
+    _slots = slots;
+    NSMutableArray<NSNumber *> *values = [NSMutableArray new];
+    NSMutableArray<UIColor *> *colors = [NSMutableArray new];
+    for (WQItem *item in _slices) { [values addObject:@(item.folderSize)]; [colors addObject:[self colorFor:item]]; }
+    unsigned long long other = 0;
+    for (WQItem *item in _rest) other += (unsigned long long)MAX(0LL, item.folderSize);
+    if (other) { [values addObject:@(other)]; [colors addObject:wq_usage_color(NSNotFound)]; }
+    [_pie setSizes:values colors:colors total:[self sizeText:_total limited:_limited]
+            detail:count ? WQLocalizedFormat(@"%lu items", (unsigned long)count) : WQLocalized(_measuring || _status ? @"" : @"Empty")];
+    [self.tableView reloadData];
+}
+
+- (UIColor *)colorFor:(WQItem *)item
+{
+    NSNumber *slot = _slots[item.path];
+    return wq_usage_color(slot ? slot.unsignedIntegerValue : NSNotFound);
+}
+
+- (NSString *)sizeText:(unsigned long long)bytes limited:(BOOL)limited
+{
+    return [(limited ? @"≥ " : @"") stringByAppendingString:wq_size_text(bytes)];
+}
+
+// Only once everything is measured: before, the shares would be of a part.
+- (NSString *)shareText:(unsigned long long)bytes
+{
+    if (_measuring || !_total || !bytes) return nil;
+    static NSNumberFormatter *percent;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ percent = [NSNumberFormatter new]; percent.numberStyle = NSNumberFormatterPercentStyle; percent.maximumFractionDigits = 0; });
+    double share = (double)bytes / (double)_total;
+    return share < 0.01 ? [@"< " stringByAppendingString:[percent stringFromNumber:@0.01]] : [percent stringFromNumber:@(share)];
+}
+
+- (NSArray<WQItem *> *)itemsIn:(NSInteger)section { return section == 0 ? _slices : _rest; }
+
+- (NSInteger)numberOfSectionsInTableView:(UITableView *__unused)tableView { return _rest.count ? 2 : 1; }
+- (NSInteger)tableView:(UITableView *__unused)tableView numberOfRowsInSection:(NSInteger)section
+{
+    return (NSInteger)[self itemsIn:section].count;
+}
+
+- (NSString *)tableView:(UITableView *__unused)tableView titleForHeaderInSection:(NSInteger)section
+{
+    if (section == 0) return _progress < 0 ? _status : nil;   // the bar's header has its own text
+    return _slices.count ? WQLocalized(@"Other") : nil;
+}
+
+- (CGFloat)tableView:(UITableView *__unused)tableView heightForHeaderInSection:(NSInteger __unused)section
+{
+    return UITableViewAutomaticDimension;
+}
+
+- (CGFloat)tableView:(UITableView *__unused)tableView estimatedHeightForHeaderInSection:(NSInteger __unused)section
+{
+    return 44;
+}
+
+- (UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section
+{
+    if (section != 0 || _progress < 0) return nil;   // the plain title
+    WQProgressHeaderView *header = (WQProgressHeaderView *)[tableView dequeueReusableHeaderFooterViewWithIdentifier:@"progress"]
+        ?: [[WQProgressHeaderView alloc] initWithReuseIdentifier:@"progress"];
+    [header setText:_status fraction:_progress];
+    return header;
+}
+
+- (void)updateProgress
+{
+    UIView *header = [self.tableView headerViewForSection:0];
+    if ([header isKindOfClass:WQProgressHeaderView.class]) [(WQProgressHeaderView *)header setText:_status fraction:_progress];
+}
+
+- (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section
+{
+    if (section != [self numberOfSectionsInTableView:tableView] - 1 || !_limited || _measuring) return nil;
+    return WQLocalizedFormat(@"at least %@ (some items couldn't be read)", wq_size_text(_total));
+}
+
+- (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath
+{
+    UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:@"usage"] ?:
+        [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:@"usage"];
+    WQItem *item = [self itemsIn:indexPath.section][(NSUInteger)indexPath.row];
+    UIListContentConfiguration *c = [UIListContentConfiguration valueCellConfiguration];
+    c.text = WQVerbatim(item.label ?: item.name);
+    c.textProperties.numberOfLines = 2;
+    c.textProperties.lineBreakMode = NSLineBreakByTruncatingMiddle;
+    if (item.folderSize < 0) c.secondaryText = @"…";
+    else {
+        NSString *size = [self sizeText:(unsigned long long)item.folderSize limited:item.folderSizeLimited];
+        NSString *share = [self shareText:(unsigned long long)item.folderSize];
+        c.secondaryText = share ? [NSString stringWithFormat:@"%@ · %@", size, share] : size;
+    }
+    c.image = [UIImage systemImageNamed:indexPath.section == 0 ? @"circle.fill" : (item.isDir ? @"folder" : @"doc")];
+    c.imageProperties.tintColor = indexPath.section == 0 ? [self colorFor:item] : wq_usage_color(NSNotFound);
+    c.imageProperties.preferredSymbolConfiguration = [UIImageSymbolConfiguration configurationWithPointSize:14];
+    c.imageProperties.reservedLayoutSize = CGSizeMake(20, 0);
+    cell.contentConfiguration = c;
+    cell.accessoryType = item.isDir ? UITableViewCellAccessoryDisclosureIndicator : UITableViewCellAccessoryNone;
+    return cell;
+}
+
+- (void)openItem:(WQItem *)item
+{
+    if (!item.isDir) { wq_open_file(self.navigationController, item.path, _readOnly, WQOpenAuto); return; }
+    [self.navigationController pushViewController:[[WQUsageViewController alloc] initWithPath:item.path title:item.label ?: item.name
+                                                                                       items:nil readOnly:_readOnly] animated:YES];
+}
+
+- (void)sliceTapped:(NSUInteger)slice
+{
+    if (slice < _slices.count) { [self openItem:_slices[slice]]; return; }
+    // Other: its items are listed below.
+    if (_rest.count) [self.tableView scrollToRowAtIndexPath:[NSIndexPath indexPathForRow:0 inSection:1] atScrollPosition:UITableViewScrollPositionTop animated:YES];
+}
+
+- (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
+{
+    [tableView deselectRowAtIndexPath:indexPath animated:YES];
+    [self openItem:[self itemsIn:indexPath.section][(NSUInteger)indexPath.row]];
+}
+
+// Show in Folder is where to delete, move or share it.
+- (UIContextMenuConfiguration *)tableView:(UITableView *__unused)tableView
+    contextMenuConfigurationForRowAtIndexPath:(NSIndexPath *)indexPath point:(CGPoint __unused)point
+{
+    WQItem *item = [self itemsIn:indexPath.section][(NSUInteger)indexPath.row];
+    BOOL readOnly = _readOnly;
+    __weak typeof(self) weakSelf = self;
+    return [UIContextMenuConfiguration configurationWithIdentifier:nil previewProvider:nil
+                                                    actionProvider:^UIMenu *(NSArray<UIMenuElement *> *__unused suggested) {
+        UIAction *show = [UIAction actionWithTitle:WQLocalized(@"Show in Folder") image:[UIImage systemImageNamed:@"folder"]
+                                        identifier:nil handler:^(UIAction *__unused a) {
+            NSString *parent = item.path.stringByDeletingLastPathComponent;
+            WQDirViewController *folder = [[WQDirViewController alloc] initWithPath:parent
+                                                                               title:parent.lastPathComponent.length ? parent.lastPathComponent : @"/"];
+            folder.readOnly = readOnly;
+            folder.revealName = item.name;
+            [weakSelf.navigationController pushViewController:folder animated:YES];
+        }];
+        UIAction *copy = [UIAction actionWithTitle:WQLocalizedNullable(@"Copy Path") image:[UIImage systemImageNamed:@"doc.on.doc"]
+                                        identifier:nil handler:^(UIAction *__unused a) { UIPasteboard.generalPasteboard.string = item.path; }];
+        return [UIMenu menuWithTitle:WQVerbatim(item.label ?: item.name) children:@[show, copy]];
+    }];
+}
+
+@end
+
 #pragma mark - Custom inspectors (#45)
 
 // Shows what a user-installed inspector script returns for one file: its
@@ -3879,6 +4370,8 @@ static NSString *wq_builtin_title_key(NSString *path, NSString *title);
             [folder.navigationController pushViewController:largest animated:YES];
         }]];
     }
+    [menuItems addObject:[UIAction actionWithTitle:WQLocalized(@"Disk Usage") image:[UIImage systemImageNamed:@"chart.pie"]
+                                      identifier:nil handler:^(UIAction *__unused action) { [weakSelf showDiskUsage]; }]];
     // List or Icons, and Thumbnails (#106), for every folder.
     [menuItems addObject:[UIDeferredMenuElement elementWithUncachedProvider:^(void (^completion)(NSArray<UIMenuElement *> *)) {
         completion(@[wq_folder_view_menu()]);
@@ -5828,6 +6321,14 @@ static NSSet<NSString *> *wq_backed_up_bundle_ids(void)
     // access to the folder itself, which is copied with everything inside.
     _importingFolder = YES;
     if (!wq_present_folder_picker(self, self, YES)) _importingFolder = NO;
+}
+
+// A chart of what takes up the space here (#133).
+- (void)showDiskUsage
+{
+    WQUsageViewController *usage = [[WQUsageViewController alloc] initWithPath:_path title:_baseTitle items:_labels ? _all : nil
+                                                                      readOnly:self.readOnly || _backupStorage];
+    [self.navigationController pushViewController:usage animated:YES];
 }
 
 // Shows a progress alert while work runs on the IO queue, then reports.

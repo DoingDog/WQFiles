@@ -1466,3 +1466,4 @@
 "The import stopped, and everything was put back as it was." = "Η εισαγωγή σταμάτησε και όλα επανήλθαν όπως ήταν.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Η εισαγωγή σταμάτησε και ορισμένα στοιχεία δεν ήταν δυνατό να επανέλθουν. Οι προηγούμενες εκδόσεις βρίσκονται στα Αντίγραφα ασφαλείας.";
 "Nothing was changed." = "Δεν άλλαξε τίποτα.";
+"Disk Usage" = "Χρήση χώρου";

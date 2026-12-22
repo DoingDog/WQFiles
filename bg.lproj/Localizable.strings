@@ -1466,3 +1466,4 @@
 "The import stopped, and everything was put back as it was." = "Импортирането спря и всичко беше върнато както преди.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Импортирането спря и някои елементи не можаха да бъдат върнати. Предишните версии са в „Резервни копия“.";
 "Nothing was changed." = "Нищо не беше променено.";
+"Disk Usage" = "Използвано място";

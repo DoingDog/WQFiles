@@ -1466,3 +1466,4 @@
 "The import stopped, and everything was put back as it was." = "Impor berhenti, dan semuanya dikembalikan seperti semula.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Impor berhenti, dan beberapa item tidak dapat dikembalikan. Versi sebelumnya ada di Cadangan.";
 "Nothing was changed." = "Tidak ada yang diubah.";
+"Disk Usage" = "Penggunaan Ruang";

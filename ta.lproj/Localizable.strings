@@ -1466,3 +1466,4 @@
 "The import stopped, and everything was put back as it was." = "இறக்குமதி நின்றது, அனைத்தும் முன்பிருந்தபடி மீட்டமைக்கப்பட்டன.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "இறக்குமதி நின்றது, சில உருப்படிகளை மீட்டமைக்க முடியவில்லை. முந்தைய பதிப்புகள் Backups-இல் உள்ளன.";
 "Nothing was changed." = "எதுவும் மாற்றப்படவில்லை.";
+"Disk Usage" = "சேமிப்பகப் பயன்பாடு";

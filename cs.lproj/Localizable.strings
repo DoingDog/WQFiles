@@ -1466,3 +1466,4 @@
 "The import stopped, and everything was put back as it was." = "Import se zastavil a vše bylo vráceno do původního stavu.";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Import se zastavil a některé položky se nepodařilo vrátit. Předchozí verze jsou v Zálohách.";
 "Nothing was changed." = "Nic se nezměnilo.";
+"Disk Usage" = "Využití místa";

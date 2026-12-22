@@ -162,6 +162,84 @@ static void runWifiUploadTest(void)
         dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{ runWifiUploadTest(); });
         return;
     }
+    if ([arguments containsObject:@"disk-usage"]) {
+        // Disk Usage (#133): slices by size, small items as Other, a tap goes deeper.
+        NSString *documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+        NSString *dir = [documents stringByAppendingPathComponent:@"Usage"];
+        NSFileManager *fm = NSFileManager.defaultManager;
+        [fm removeItemAtPath:dir error:nil];
+        void (^fill)(NSString *, NSUInteger) = ^(NSString *name, NSUInteger kilobytes) {
+            NSString *path = [dir stringByAppendingPathComponent:name];
+            [fm createDirectoryAtPath:path.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
+            NSMutableData *data = [NSMutableData dataWithLength:kilobytes * 1024];
+            memset(data.mutableBytes, 0x5a, data.length);
+            [data writeToFile:path atomically:NO];
+        };
+        fill(@"Videos/deep/a.mov", 8000); fill(@"Videos/b.mov", 2000);
+        fill(@"Photos/c.jpg", 5000); fill(@"music.m4a", 3000); fill(@"Caches/d", 1500);
+        fill(@"tiny1.txt", 40); fill(@"tiny2.txt", 20); fill(@"Small/e", 12);
+        WQDirViewController *folder = [[WQDirViewController alloc] initWithPath:dir title:@"Usage"];
+        UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:folder];
+        self.window.rootViewController = nav;
+        [self.window makeKeyAndVisible];
+        void (^later)(double, dispatch_block_t) = ^(double seconds, dispatch_block_t work) {
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(seconds * NSEC_PER_SEC)), dispatch_get_main_queue(), work);
+        };
+        NSArray<NSString *> *(^names)(UITableViewController *, NSInteger) = ^(UITableViewController *screen, NSInteger section) {
+            return (NSArray<NSString *> *)[[screen valueForKey:section ? @"_rest" : @"_slices"] valueForKey:@"name"];
+        };
+        later(1.0, ^{
+            ((void (*)(id, SEL))objc_msgSend)(folder, NSSelectorFromString(@"showDiskUsage"));
+            later(2.0, ^{
+                UITableViewController *usage = (UITableViewController *)nav.topViewController;
+                require([NSStringFromClass(usage.class) isEqualToString:@"WQUsageViewController"], @"disk-usage-opens");
+                require([names(usage, 0) isEqualToArray:(@[@"Videos", @"Photos", @"music.m4a", @"Caches"])], @"slices-by-size");
+                require([[usage valueForKey:@"_progress"] floatValue] < 0 && ![[usage.tableView headerViewForSection:0] isKindOfClass:WQProgressHeaderView.class],
+                        @"progress-bar-gone-when-finished");
+                require([names(usage, 1) isEqualToArray:(@[@"tiny1.txt", @"tiny2.txt", @"Small"])], @"small-items-are-other");
+                UITableViewCell *cell = [usage.tableView cellForRowAtIndexPath:[NSIndexPath indexPathForRow:0 inSection:0]];
+                NSString *value = ((UIListContentConfiguration *)cell.contentConfiguration).secondaryText;
+                require([value containsString:@"51"], @"row-shows-share");
+                mark(@"disk-usage-shown");
+                later(4.0, ^{
+                    // Right of the top, inside the ring: the largest slice.
+                    UIView *pie = usage.tableView.tableHeaderView;
+                    CGFloat ring = MIN(pie.bounds.size.width - 40, pie.bounds.size.height - 24) / 2 * 0.78;
+                    CGPoint right = CGPointMake(CGRectGetMidX(pie.bounds) + ring, CGRectGetMidY(pie.bounds));
+                    NSUInteger slice = ((NSUInteger (*)(id, SEL, CGPoint))objc_msgSend)(pie, NSSelectorFromString(@"sliceAtPoint:"), right);
+                    require(slice == 0, @"tap-hits-largest-slice");
+                    CGPoint middle = CGPointMake(CGRectGetMidX(pie.bounds), CGRectGetMidY(pie.bounds));
+                    require(((NSUInteger (*)(id, SEL, CGPoint))objc_msgSend)(pie, NSSelectorFromString(@"sliceAtPoint:"), middle) == NSNotFound, @"center-is-no-slice");
+                    // The bar as it is shown while folders are measured.
+                    [usage setValue:@0.4f forKey:@"_progress"];
+                    [usage setValue:@"Measuring Photos 3 of 7…" forKey:@"_status"];
+                    [usage.tableView reloadData];
+                    [usage.tableView layoutIfNeeded];
+                    UIView *bar = [usage.tableView headerViewForSection:0];
+                    require([bar isKindOfClass:WQProgressHeaderView.class] && bar.bounds.size.height > 20, @"progress-bar-while-measuring");
+                    require(![usage tableView:usage.tableView titleForHeaderInSection:0], @"progress-text-shown-once");
+                    mark(@"disk-usage-progress");
+                    later(4.0, ^{
+                    ((void (^)(NSUInteger))[pie valueForKey:@"tapped"])(slice);
+                    later(1.5, ^{
+                        UITableViewController *deeper = (UITableViewController *)nav.topViewController;
+                        require(deeper != usage && [deeper.title isEqualToString:@"Videos"], @"slice-goes-deeper");
+                        require([names(deeper, 0) isEqualToArray:(@[@"deep", @"b.mov"])], @"deeper-folder-measured");
+                        // Deleted meanwhile: gone from the chart on the way back.
+                        [fm removeItemAtPath:[dir stringByAppendingPathComponent:@"Photos"] error:nil];
+                        [nav popViewControllerAnimated:NO];
+                        later(1.5, ^{
+                            require([names(usage, 0) isEqualToArray:(@[@"Videos", @"music.m4a", @"Caches"])], @"return-shows-current-items");
+                            require([[usage valueForKey:@"_progress"] floatValue] < 0, @"progress-bar-gone-after-return");
+                            mark(@"disk-usage-done");
+                        });
+                    });
+                    });
+                });
+            });
+        });
+        return;
+    }
     if ([arguments containsObject:@"merge-folder"]) {
         // Import Folder where the folder exists: asks, and merges (#132).
         NSString *documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;

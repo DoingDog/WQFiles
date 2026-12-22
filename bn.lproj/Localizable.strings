@@ -1466,3 +1466,4 @@
 "The import stopped, and everything was put back as it was." = "আমদানি থেমে গেছে এবং সবকিছু আগের মতো ফিরিয়ে দেওয়া হয়েছে।";
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "আমদানি থেমে গেছে এবং কিছু আইটেম ফিরিয়ে দেওয়া যায়নি। আগের সংস্করণগুলো ব্যাকআপে আছে।";
 "Nothing was changed." = "কিছুই পরিবর্তন করা হয়নি।";
+"Disk Usage" = "স্টোরেজ ব্যবহার";
