@@ -940,6 +940,14 @@
 "Modified" = "Променен";
 "Owner" = "Собственик";
 "Permissions" = "Разрешения";
+"Locked" = "Заключен";
+"Lock" = "Заключване";
+"Unlock" = "Отключване";
+"Yes" = "Да";
+"No" = "Не";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "Заключен файл не може да бъде променян, заменян, преименуван или изтриван, докато не го отключите. Приложението или услугата на iOS, която го използва, може да спре да работи правилно, а iOS може да премахне заключването.";
+"Apps and iOS can change, replace and delete this file again." = "Приложенията и iOS отново могат да променят, заменят и изтриват този файл.";
+"“%@” is locked. Unlock it in Get Info first." = "„%@“ е заключен. Първо го отключете в „Информация“.";
 "Inode" = "Inode";
 "Points to" = "Сочи към";
 "at least %@ (some items couldn't be read)" = "поне %@ (някои елементи не можаха да бъдат прочетени)";

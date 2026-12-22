@@ -295,6 +295,13 @@ BOOL wq_rename_expecting(NSString *path, NSString *newName, NSDictionary<NSStrin
 // With `identity`, fails when the path no longer names the selected item.
 BOOL wq_chmod_expecting(NSString *path, mode_t mode, NSDictionary<NSString *, NSNumber *> *_Nullable identity,
                         NSString *_Nullable *_Nullable errorText);
+// Sets or clears the user immutable flag of a regular file (issue #101): while
+// it is set the kernel refuses to write, replace, rename or delete the file,
+// also for its owner and root, until someone clears the flag. Only the owner
+// may do this, and iOS's sandbox may refuse it even where writing works. Links,
+// folders and backup storage are refused.
+BOOL wq_set_locked_expecting(NSString *path, BOOL locked, NSDictionary<NSString *, NSNumber *> *_Nullable identity,
+                             NSString *_Nullable *_Nullable errorText);
 // Moves a file or folder into destDir (same volume), keeping its name. Never
 // replaces an existing item; refuses moves into itself and into backups.
 BOOL wq_move(NSString *path, NSString *destDir, NSString *_Nullable *_Nullable errorText);

@@ -936,6 +936,14 @@
 "Modified" = "تاريخ التعديل";
 "Owner" = "المالك";
 "Permissions" = "الأذونات";
+"Locked" = "مقفل";
+"Lock" = "قفل";
+"Unlock" = "إلغاء القفل";
+"Yes" = "نعم";
+"No" = "لا";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "لا يمكن تغيير ملف مقفل أو استبداله أو إعادة تسميته أو حذفه حتى تلغي قفله. قد يتوقف التطبيق أو خدمة iOS التي تستخدمه عن العمل بشكل صحيح، وقد يزيل iOS القفل.";
+"Apps and iOS can change, replace and delete this file again." = "يمكن للتطبيقات وiOS تغيير هذا الملف واستبداله وحذفه من جديد.";
+"“%@” is locked. Unlock it in Get Info first." = "«%@» مقفل. ألغِ قفله أولًا في «الحصول على معلومات».";
 "Inode" = "Inode";
 "Points to" = "يشير إلى";
 "at least %@ (some items couldn't be read)" = "%@ على الأقل (تعذرت قراءة بعض العناصر)";

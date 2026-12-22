@@ -940,6 +940,14 @@
 "Modified" = "Diubah suai";
 "Owner" = "Pemilik";
 "Permissions" = "Kebenaran";
+"Locked" = "Dikunci";
+"Lock" = "Kunci";
+"Unlock" = "Buka Kunci";
+"Yes" = "Ya";
+"No" = "Tidak";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "Fail yang dikunci tidak boleh diubah, diganti, dinamakan semula atau dipadamkan sehingga anda membuka kuncinya. App atau perkhidmatan iOS yang menggunakannya mungkin tidak lagi berfungsi dengan betul, dan iOS mungkin membuang kunci itu.";
+"Apps and iOS can change, replace and delete this file again." = "App dan iOS boleh mengubah, mengganti dan memadamkan fail ini semula.";
+"“%@” is locked. Unlock it in Get Info first." = "“%@” dikunci. Buka kuncinya dahulu dalam “Dapatkan Maklumat”.";
 "Inode" = "Inode";
 "Points to" = "Menunjuk kepada";
 "at least %@ (some items couldn't be read)" = "sekurang-kurangnya %@ (sesetengah item tidak dapat dibaca)";

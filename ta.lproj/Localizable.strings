@@ -940,6 +940,14 @@
 "Modified" = "மாற்றப்பட்டது";
 "Owner" = "உரிமையாளர்";
 "Permissions" = "அனுமதிகள்";
+"Locked" = "பூட்டப்பட்டது";
+"Lock" = "பூட்டு";
+"Unlock" = "பூட்டைத் திற";
+"Yes" = "ஆம்";
+"No" = "இல்லை";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "பூட்டப்பட்ட கோப்பின் பூட்டைத் திறக்கும் வரை அதை மாற்றவோ, பதிலீடு செய்யவோ, பெயர் மாற்றவோ, நீக்கவோ முடியாது. அதைப் பயன்படுத்தும் செயலி அல்லது iOS சேவை சரியாக இயங்காமல் போகலாம், iOS பூட்டை அகற்றவும் கூடும்.";
+"Apps and iOS can change, replace and delete this file again." = "செயலிகளும் iOS-உம் இந்தக் கோப்பை மீண்டும் மாற்றவும், பதிலீடு செய்யவும், நீக்கவும் முடியும்.";
+"“%@” is locked. Unlock it in Get Info first." = "“%@” பூட்டப்பட்டுள்ளது. முதலில் “தகவலைப் பெறு”-இல் பூட்டைத் திறக்கவும்.";
 "Inode" = "Inode";
 "Points to" = "சுட்டுவது";
 "at least %@ (some items couldn't be read)" = "குறைந்தது %@ (சில உருப்படிகளைப் படிக்க முடியவில்லை)";

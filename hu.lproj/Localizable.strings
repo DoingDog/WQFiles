@@ -940,6 +940,14 @@
 "Modified" = "Módosítva";
 "Owner" = "Tulajdonos";
 "Permissions" = "Engedélyek";
+"Locked" = "Zárolva";
+"Lock" = "Zárolás";
+"Unlock" = "Zárolás feloldása";
+"Yes" = "Igen";
+"No" = "Nem";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "A zárolt fájl nem módosítható, cserélhető, nevezhető át és nem törölhető, amíg fel nem oldja a zárolást. Előfordulhat, hogy az ezt használó app vagy iOS-szolgáltatás nem működik megfelelően, és az iOS eltávolíthatja a zárolást.";
+"Apps and iOS can change, replace and delete this file again." = "Az appok és az iOS ismét módosíthatják, lecserélhetik és törölhetik ezt a fájlt.";
+"“%@” is locked. Unlock it in Get Info first." = "A(z) „%@” zárolva van. Előbb oldja fel itt: „Információk”.";
 "Inode" = "Inode";
 "Points to" = "Erre mutat";
 "at least %@ (some items couldn't be read)" = "legalább %@ (néhány elem nem volt olvasható)";

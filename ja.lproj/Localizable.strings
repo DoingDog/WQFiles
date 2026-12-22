@@ -936,6 +936,14 @@
 "Modified" = "変更日";
 "Owner" = "所有者";
 "Permissions" = "パーミッション";
+"Locked" = "ロック";
+"Lock" = "ロックする";
+"Unlock" = "ロックを解除";
+"Yes" = "はい";
+"No" = "いいえ";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "ロックしたファイルは、ロックを解除するまで変更、置き換え、名前の変更、削除ができません。このファイルを使うアプリやiOSのサービスが正しく動作しなくなることがあり、iOSがロックを外すこともあります。";
+"Apps and iOS can change, replace and delete this file again." = "アプリとiOSがこのファイルを再び変更、置き換え、削除できるようになります。";
+"“%@” is locked. Unlock it in Get Info first." = "“%@”はロックされています。先に“情報を表示”でロックを解除してください。";
 "Inode" = "inode";
 "Points to" = "リンク先";
 "at least %@ (some items couldn't be read)" = "少なくとも %@（一部の項目を読み込めませんでした）";

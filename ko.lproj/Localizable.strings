@@ -940,6 +940,14 @@
 "Modified" = "수정일";
 "Owner" = "소유자";
 "Permissions" = "권한";
+"Locked" = "잠김";
+"Lock" = "잠그기";
+"Unlock" = "잠금 해제";
+"Yes" = "예";
+"No" = "아니요";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "잠긴 파일은 잠금을 해제할 때까지 변경, 대치, 이름 변경 또는 삭제할 수 없습니다. 이 파일을 사용하는 앱이나 iOS 서비스가 올바르게 작동하지 않을 수 있으며, iOS가 잠금을 제거할 수도 있습니다.";
+"Apps and iOS can change, replace and delete this file again." = "앱과 iOS가 이 파일을 다시 변경, 대치 및 삭제할 수 있습니다.";
+"“%@” is locked. Unlock it in Get Info first." = "‘%@’이(가) 잠겨 있습니다. 먼저 ‘정보 가져오기’에서 잠금을 해제하십시오.";
 "Inode" = "Inode";
 "Points to" = "가리키는 대상";
 "at least %@ (some items couldn't be read)" = "최소 %@ (일부 항목을 읽을 수 없음)";

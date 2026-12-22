@@ -940,6 +940,14 @@
 "Modified" = "Modified";
 "Owner" = "Owner";
 "Permissions" = "Permissions";
+"Locked" = "Locked";
+"Lock" = "Lock";
+"Unlock" = "Unlock";
+"Yes" = "Yes";
+"No" = "No";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock.";
+"Apps and iOS can change, replace and delete this file again." = "Apps and iOS can change, replace and delete this file again.";
+"“%@” is locked. Unlock it in Get Info first." = "“%@” is locked. Unlock it in Get Info first.";
 "Inode" = "Inode";
 "Points to" = "Points to";
 "at least %@ (some items couldn't be read)" = "at least %@ (some items couldn't be read)";

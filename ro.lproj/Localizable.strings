@@ -940,6 +940,14 @@
 "Modified" = "Modificat";
 "Owner" = "Proprietar";
 "Permissions" = "Permisiuni";
+"Locked" = "Blocat";
+"Lock" = "Blochează";
+"Unlock" = "Deblochează";
+"Yes" = "Da";
+"No" = "Nu";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "Un fișier blocat nu poate fi modificat, înlocuit, redenumit sau șters până nu îl deblochezi. Aplicația sau serviciul iOS care îl folosește poate să nu mai funcționeze corect, iar iOS poate elimina blocarea.";
+"Apps and iOS can change, replace and delete this file again." = "Aplicațiile și iOS pot din nou să modifice, să înlocuiască și să șteargă acest fișier.";
+"“%@” is locked. Unlock it in Get Info first." = "„%@” este blocat. Deblochează-l mai întâi în „Obține informații”.";
 "Inode" = "Inode";
 "Points to" = "Indică spre";
 "at least %@ (some items couldn't be read)" = "cel puțin %@ (unele elemente nu au putut fi citite)";

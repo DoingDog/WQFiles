@@ -80,6 +80,14 @@ wait_marker move-asked
 xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/move-folder.png"
 wait_marker move-done
 xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
+# Get Info locks and unlocks a file (#101).
+xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" lock-file
+wait_marker lock-asked
+xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/lock-file.png"
+wait_marker lock-locked
+xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/lock-locked.png"
+wait_marker lock-done
+xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
 # WebP opens as a picture and GIFs play (#129).
 xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" pictures
 wait_marker pictures-shown

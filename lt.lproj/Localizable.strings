@@ -936,6 +936,14 @@
 "Modified" = "Modifikuota";
 "Owner" = "Savininkas";
 "Permissions" = "Leidimai";
+"Locked" = "Užrakinta";
+"Lock" = "Užrakinti";
+"Unlock" = "Atrakinti";
+"Yes" = "Taip";
+"No" = "Ne";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "Užrakinto failo negalima keisti, pakeisti kitu, pervadinti ar ištrinti, kol jo neatrakinsite. Jį naudojanti programa ar „iOS“ paslauga gali nustoti tinkamai veikti, o „iOS“ gali pašalinti užraktą.";
+"Apps and iOS can change, replace and delete this file again." = "Programos ir „iOS“ vėl gali keisti, pakeisti kitu ir ištrinti šį failą.";
+"“%@” is locked. Unlock it in Get Info first." = "„%@“ užrakintas. Pirmiausia atrakinkite jį per „Gauti informaciją“.";
 "Inode" = "Inode";
 "Points to" = "Nukreipia į";
 "at least %@ (some items couldn't be read)" = "bent %@ (kai kurių elementų nepavyko perskaityti)";

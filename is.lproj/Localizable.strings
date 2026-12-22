@@ -940,6 +940,14 @@
 "Modified" = "Breytt";
 "Owner" = "Eigandi";
 "Permissions" = "Heimildir";
+"Locked" = "Læst";
+"Lock" = "Læsa";
+"Unlock" = "Aflæsa";
+"Yes" = "Já";
+"No" = "Nei";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "Ekki er hægt að breyta, skipta út, endurnefna eða eyða læstri skrá fyrr en þú aflæsir henni. Forritið eða iOS-þjónustan sem notar hana gæti hætt að virka rétt og iOS gæti fjarlægt lásinn.";
+"Apps and iOS can change, replace and delete this file again." = "Forrit og iOS geta aftur breytt, skipt út og eytt þessari skrá.";
+"“%@” is locked. Unlock it in Get Info first." = "„%@“ er læst. Aflæstu fyrst í „Fá upplýsingar“.";
 "Inode" = "Inode";
 "Points to" = "Vísar á";
 "at least %@ (some items couldn't be read)" = "að minnsta kosti %@ (ekki tókst að lesa sum atriði)";

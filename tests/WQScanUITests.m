@@ -341,6 +341,58 @@ static void runWifiUploadTest(void)
         });
         return;
     }
+    if ([arguments containsObject:@"lock-file"]) {
+        // Get Info → Locked: asks, then locks and unlocks (#101).
+        NSString *documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+        NSString *file = [documents stringByAppendingPathComponent:@"config.plist"];
+        [@"mine" writeToFile:file atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        UITableViewController *info = ((id (*)(id, SEL, id, BOOL, id))objc_msgSend)([NSClassFromString(@"WQInfoViewController") alloc],
+            NSSelectorFromString(@"initWithPath:editable:identity:"), file, YES, wq_item_identity(file));
+        self.window.rootViewController = [[UINavigationController alloc] initWithRootViewController:info];
+        [self.window makeKeyAndVisible];
+        void (^later)(double, dispatch_block_t) = ^(double seconds, dispatch_block_t block) {
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(seconds * NSEC_PER_SEC)), dispatch_get_main_queue(), block);
+        };
+        BOOL (^locked)(void) = ^BOOL { struct stat st; return lstat(file.fileSystemRepresentation, &st) == 0 && (st.st_flags & UF_IMMUTABLE); };
+        NSUInteger (^row)(void) = ^NSUInteger {
+            return [[info valueForKey:@"_rows"] indexOfObjectPassingTest:^BOOL(NSArray *entry, NSUInteger __unused i, BOOL *__unused stop) {
+                return [entry[0] isEqual:WQLocalized(@"Locked")];
+            }];
+        };
+        NSString *(^value)(void) = ^NSString * { return row() == NSNotFound ? nil : [info valueForKey:@"_rows"][row()][1]; };
+        void (^tap)(void) = ^{ [info tableView:info.tableView didSelectRowAtIndexPath:[NSIndexPath indexPathForRow:(NSInteger)row() inSection:0]]; };
+        void (^confirm)(void) = ^{
+            UIAlertAction *action = ((UIAlertController *)info.presentedViewController).actions.lastObject;
+            void (^handler)(UIAlertAction *) = [action valueForKey:@"handler"];
+            [info dismissViewControllerAnimated:NO completion:^{ handler(action); }];
+        };
+        later(1.5, ^{
+            require([value() isEqualToString:WQLocalized(@"No")], @"lock-row-says-no");
+            tap();
+            later(1.5, ^{
+                require([info.presentedViewController isKindOfClass:UIAlertController.class] && !locked(), @"lock-asks-first");
+                mark(@"lock-asked");
+                later(4.0, ^{
+                    confirm();
+                    later(1.5, ^{
+                        require(locked() && [value() isEqualToString:WQLocalized(@"Yes")], @"lock-locks");
+                        mark(@"lock-locked");
+                        later(4.0, ^{
+                            tap();
+                            later(1.5, ^{
+                                confirm();
+                                later(1.5, ^{
+                                    require(!locked() && [value() isEqualToString:WQLocalized(@"No")], @"unlock-unlocks");
+                                    mark(@"lock-done");
+                                });
+                            });
+                        });
+                    });
+                });
+            });
+        });
+        return;
+    }
     if ([arguments containsObject:@"pictures"]) {
         // Tapping a WebP opens it as a picture, not in the hex viewer, and an
         // animated GIF plays (#129).

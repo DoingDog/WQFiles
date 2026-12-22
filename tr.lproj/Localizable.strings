@@ -940,6 +940,14 @@
 "Modified" = "Değiştirilme";
 "Owner" = "Sahip";
 "Permissions" = "İzinler";
+"Locked" = "Kilitli";
+"Lock" = "Kilitle";
+"Unlock" = "Kilidi Aç";
+"Yes" = "Evet";
+"No" = "Hayır";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "Kilitli bir dosya, kilidini açana kadar değiştirilemez, yerine başkası konamaz, yeniden adlandırılamaz veya silinemez. Onu kullanan uygulama veya iOS hizmeti düzgün çalışmayabilir ve iOS kilidi kaldırabilir.";
+"Apps and iOS can change, replace and delete this file again." = "Uygulamalar ve iOS bu dosyayı yeniden değiştirebilir, yerine başkasını koyabilir ve silebilir.";
+"“%@” is locked. Unlock it in Get Info first." = "“%@” kilitli. Önce “Bilgi Al” bölümünde kilidini açın.";
 "Inode" = "Inode";
 "Points to" = "Hedef";
 "at least %@ (some items couldn't be read)" = "en az %@ (bazı öğeler okunamadı)";

@@ -940,6 +940,14 @@
 "Modified" = "Изменено";
 "Owner" = "Владелец";
 "Permissions" = "Права доступа";
+"Locked" = "Защищён";
+"Lock" = "Защитить";
+"Unlock" = "Снять защиту";
+"Yes" = "Да";
+"No" = "Нет";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "Защищённый файл нельзя изменить, заменить, переименовать или удалить, пока вы не снимете защиту. Приложение или служба iOS, которая его использует, может работать неправильно, а iOS может снять защиту сама.";
+"Apps and iOS can change, replace and delete this file again." = "Приложения и iOS снова смогут изменять, заменять и удалять этот файл.";
+"“%@” is locked. Unlock it in Get Info first." = "Файл «%@» защищён. Сначала снимите защиту в «Свойства».";
 "Inode" = "Inode";
 "Points to" = "Указывает на";
 "at least %@ (some items couldn't be read)" = "не менее %@ (некоторые элементы не удалось прочитать)";

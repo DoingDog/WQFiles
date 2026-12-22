@@ -940,6 +940,14 @@
 "Modified" = "ترمیم شدہ";
 "Owner" = "مالک";
 "Permissions" = "اجازتیں";
+"Locked" = "مقفل";
+"Lock" = "مقفل کریں";
+"Unlock" = "غیر مقفل کریں";
+"Yes" = "ہاں";
+"No" = "نہیں";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "مقفل فائل کو غیر مقفل کرنے تک تبدیل، متبادل، دوبارہ نامزد یا حذف نہیں کیا جا سکتا۔ اسے استعمال کرنے والی ایپ یا iOS سروس ٹھیک سے کام کرنا بند کر سکتی ہے، اور iOS قفل ہٹا سکتا ہے۔";
+"Apps and iOS can change, replace and delete this file again." = "ایپس اور iOS اس فائل کو دوبارہ تبدیل، متبادل اور حذف کر سکتے ہیں۔";
+"“%@” is locked. Unlock it in Get Info first." = "“%@” مقفل ہے۔ پہلے اسے “معلومات حاصل کریں” میں غیر مقفل کریں۔";
 "Inode" = "Inode";
 "Points to" = "اس کی طرف اشارہ";
 "at least %@ (some items couldn't be read)" = "کم از کم %@ (کچھ آئٹمز پڑھے نہیں جا سکے)";

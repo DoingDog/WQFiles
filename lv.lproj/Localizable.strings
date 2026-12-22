@@ -940,6 +940,14 @@
 "Modified" = "Modificēts";
 "Owner" = "Īpašnieks";
 "Permissions" = "Atļaujas";
+"Locked" = "Bloķēts";
+"Lock" = "Bloķēt";
+"Unlock" = "Atbloķēt";
+"Yes" = "Jā";
+"No" = "Nē";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "Bloķētu failu nevar mainīt, aizstāt, pārdēvēt vai dzēst, līdz to atbloķējat. Lietotne vai iOS pakalpojums, kas to izmanto, var pārstāt pareizi darboties, un iOS var noņemt bloķēšanu.";
+"Apps and iOS can change, replace and delete this file again." = "Lietotnes un iOS atkal var mainīt, aizstāt un dzēst šo failu.";
+"“%@” is locked. Unlock it in Get Info first." = "“%@” ir bloķēts. Vispirms atbloķējiet to sadaļā “Iegūt informāciju”.";
 "Inode" = "Inode";
 "Points to" = "Norāda uz";
 "at least %@ (some items couldn't be read)" = "vismaz %@ (dažus vienumus neizdevās nolasīt)";

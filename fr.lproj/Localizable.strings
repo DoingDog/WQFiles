@@ -940,6 +940,14 @@
 "Modified" = "Modifié";
 "Owner" = "Propriétaire";
 "Permissions" = "Autorisations";
+"Locked" = "Verrouillé";
+"Lock" = "Verrouiller";
+"Unlock" = "Déverrouiller";
+"Yes" = "Oui";
+"No" = "Non";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "Un fichier verrouillé ne peut pas être modifié, remplacé, renommé ni supprimé tant que vous ne le déverrouillez pas. L’app ou le service iOS qui l’utilise peut ne plus fonctionner correctement, et iOS peut retirer le verrou.";
+"Apps and iOS can change, replace and delete this file again." = "Les apps et iOS peuvent à nouveau modifier, remplacer et supprimer ce fichier.";
+"“%@” is locked. Unlock it in Get Info first." = "« %@ » est verrouillé. Déverrouillez-le d’abord dans « Lire les informations ».";
 "Inode" = "Inode";
 "Points to" = "Pointe vers";
 "at least %@ (some items couldn't be read)" = "au moins %@ (certains éléments n’ont pas pu être lus)";

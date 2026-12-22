@@ -940,6 +940,14 @@
 "Modified" = "Gewijzigd";
 "Owner" = "Eigenaar";
 "Permissions" = "Machtigingen";
+"Locked" = "Vergrendeld";
+"Lock" = "Vergrendel";
+"Unlock" = "Ontgrendel";
+"Yes" = "Ja";
+"No" = "Nee";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "Een vergrendeld bestand kan niet worden gewijzigd, vervangen, hernoemd of verwijderd totdat je het ontgrendelt. De app of iOS-voorziening die het gebruikt, werkt mogelijk niet meer goed, en iOS kan de vergrendeling verwijderen.";
+"Apps and iOS can change, replace and delete this file again." = "Apps en iOS kunnen dit bestand weer wijzigen, vervangen en verwijderen.";
+"“%@” is locked. Unlock it in Get Info first." = "‘%@’ is vergrendeld. Ontgrendel het eerst via ‘Toon info’.";
 "Inode" = "Inode";
 "Points to" = "Verwijst naar";
 "at least %@ (some items couldn't be read)" = "minstens %@ (sommige items konden niet worden gelezen)";

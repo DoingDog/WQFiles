@@ -26,6 +26,7 @@
 #import <string.h>
 #import <stdatomic.h>
 #import <sys/attr.h>
+#import <fts.h>
 #import <sys/clonefile.h>
 #import <sys/stat.h>
 #import <sys/mount.h>
@@ -1003,6 +1004,9 @@ static BOOL wq_holds_backup_storage(NSString *path)
     return NO;
 }
 
+// The flags with which an owner locks a file: changed or removed by nobody.
+static const uint32_t kWQUserLocks = UF_IMMUTABLE | UF_APPEND;
+
 static int wq_open(NSString *path, int flags, mode_t mode);
 static int wq_open_directory_flags(NSString *path, int flags);
 
@@ -1099,6 +1103,8 @@ static BOOL wq_backup_fd(NSString *path, int fd, NSString *unitStamp, NSString *
         int cloned = openat(parent, name, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
         struct stat clonedStat = {0}, sourceStat = {0};
         BOOL opened = cloned >= 0 && fstat(cloned, &clonedStat) == 0 && fstat(fd, &sourceStat) == 0;
+        // A clone keeps the original's lock; a locked backup could not be removed.
+        if (opened && (clonedStat.st_flags & kWQUserLocks)) fchflags(cloned, clonedStat.st_flags & ~kWQUserLocks);
         if (!opened) error = wq_errno(errno);
         else if (clonedStat.st_size != sourceStat.st_size) error = WQLocalized(@"Backup copy failed.");   // no errno to report
         else if (fsync(cloned) != 0) error = wq_errno(errno);
@@ -1166,6 +1172,15 @@ NSString *wq_backup_original_path(NSString *backupPath)
 }
 
 #pragma mark - File operations
+
+// Why a locked file can't be changed, replaced, moved or deleted, or nil. The
+// kernel refuses all of that with a bare EPERM, for its owner too.
+static NSString *wq_lock_refusal(NSString *path)
+{
+    struct stat st;
+    if (lstat(path.fileSystemRepresentation, &st) != 0 || !S_ISREG(st.st_mode) || !(st.st_flags & UF_IMMUTABLE)) return nil;
+    return WQLocalizedFormat(@"“%@” is locked. Unlock it in Get Info first.", path.lastPathComponent);
+}
 
 static NSDictionary<NSString *, NSNumber *> *wq_version_for_stat(const struct stat *st)
 {
@@ -1407,6 +1422,14 @@ static BOOL wq_mutation_open_set(NSString *path, NSDictionary *expected, WQMutat
     if (!WQAbsolutePathGrammar(WQCanonicalVarPath(path))) { if (errorText) *errorText = WQLocalized(@"Invalid file path"); return NO; }
     if (wq_is_backup_storage_path(path)) {
         if (errorText) *errorText = WQLocalized(@"Backup storage cannot be overwritten or deleted through the file browser.");
+        return NO;
+    }
+    // First: opening a locked file for writing fails with a bare EPERM, and a
+    // delete would back it up before it fails.
+    NSString *locked = wq_lock_refusal(path);
+    if (locked) {
+        wq_log(@"%@: locked", path);
+        if (errorText) *errorText = locked;
         return NO;
     }
     NSString *parent = path.stringByDeletingLastPathComponent;
@@ -2020,7 +2043,7 @@ NSString *wq_permission_hint(NSString *path, BOOL forWriting)
 
 NSString *wq_write_refusal(NSString *path)
 {
-    NSString *permissionHint = wq_permission_hint(path, YES);
+    NSString *permissionHint = wq_lock_refusal(path) ?: wq_permission_hint(path, YES);
     if (permissionHint) return permissionHint;
     if (wq_is_backup_storage_path(path)) return nil;   // the editors refuse those themselves
     int parent = wq_open_directory_flags(path.stringByDeletingLastPathComponent, O_SEARCH);
@@ -2454,7 +2477,7 @@ static BOOL wq_delete_regular_at(int dir, NSString *path, const struct stat *st,
         if (errorText) *errorText = wq_errno(err);
         return NO;
     }
-    NSString *refusal = wq_sqlite_family_refusal(path);
+    NSString *refusal = wq_lock_refusal(path) ?: wq_sqlite_family_refusal(path);
     if (refusal) {
         wq_mutation_close(&mutation);
         if (errorText) *errorText = refusal;
@@ -3047,7 +3070,7 @@ BOOL wq_rename_expecting(NSString *path, NSString *newName, NSDictionary<NSStrin
     }
     // As for delete and write: renaming one file of a database another app
     // has open leaves its committed -wal rows behind.
-    NSString *sourceRefusal = wq_sqlite_family_refusal(path) ?: wq_sqlite_family_pending_refusal(path);
+    NSString *sourceRefusal = wq_lock_refusal(path) ?: wq_sqlite_family_refusal(path) ?: wq_sqlite_family_pending_refusal(path);
     if (sourceRefusal) { if (errorText) *errorText = sourceRefusal; return NO; }
     NSString *parentPath = path.stringByDeletingLastPathComponent;
     int parent = wq_open_directory_flags(parentPath, O_SEARCH);
@@ -3112,6 +3135,12 @@ BOOL wq_chmod_expecting(NSString *path, mode_t mode, NSDictionary<NSString *, NS
         if (errorText) *errorText = WQLocalized(@"Only the permissions of files and folders can be changed.");
         return NO;
     }
+    NSString *locked = wq_lock_refusal(path);
+    if (locked) {
+        close(parent);
+        if (errorText) *errorText = locked;
+        return NO;
+    }
     // setuid, setgid and sticky stay as they are.
     mode_t wanted = (before.st_mode & 07000) | mode;
     // Through a descriptor of the checked item where it can be opened: by
@@ -3155,6 +3184,49 @@ BOOL wq_chmod_expecting(NSString *path, mode_t mode, NSDictionary<NSString *, NS
                                                      : wq_errno(err);
     errno = err;
     return ok;
+}
+
+BOOL wq_set_locked_expecting(NSString *path, BOOL locked, NSDictionary<NSString *, NSNumber *> *identity, NSString **errorText)
+{
+    NSString *name = path.lastPathComponent;
+    if (!WQAbsolutePathGrammar(WQCanonicalVarPath(path)) || !name.length || [name isEqualToString:@"/"]) {
+        if (errorText) *errorText = WQLocalized(@"Invalid path");
+        return NO;
+    }
+    if (wq_is_backup_storage_path(path)) {
+        if (errorText) *errorText = WQLocalized(@"Backup storage cannot be changed through the file browser.");
+        return NO;
+    }
+    NSString *parentPath = path.stringByDeletingLastPathComponent;
+    int parent = wq_open_directory_flags(parentPath, O_SEARCH);
+    if (parent < 0) { if (errorText) *errorText = wq_errno(errno); return NO; }
+    // Only through a descriptor of the checked file, never by name.
+    int fd = WQOpenRegularAt(parent, name.fileSystemRepresentation, O_RDONLY, 0);
+    if (fd < 0 && wq_is_denied(errno) && wq_grant(path)) fd = WQOpenRegularAt(parent, name.fileSystemRepresentation, O_RDONLY, 0);
+    int err = errno;
+    close(parent);
+    struct stat before, after;
+    if (fd < 0 || fstat(fd, &before) != 0) {
+        if (fd >= 0) { err = errno; close(fd); }
+        if (errorText) *errorText = err == EINVAL || err == ELOOP ? WQLocalized(@"Not a regular file") : wq_errno(err);
+        return NO;
+    }
+    if (!wq_identity_matches(identity, &before)) {
+        close(fd);
+        wq_log(@"lock: %@: changed since it was selected", path);
+        return wq_selection_changed(errorText);
+    }
+    uint32_t wanted = locked ? before.st_flags | UF_IMMUTABLE : before.st_flags & ~(uint32_t)UF_IMMUTABLE;
+    int rc = fchflags(fd, wanted);
+    // Readable without a grant, as many files in Library are: ask for one.
+    if (rc != 0 && wq_is_denied(errno) && wq_grant(path)) rc = fchflags(fd, wanted);
+    err = errno;
+    // Success is what the file says afterwards, not what the call returned.
+    if (rc == 0 && (fstat(fd, &after) != 0 || (after.st_flags & UF_IMMUTABLE) != (wanted & UF_IMMUTABLE))) { rc = -1; err = ENOTSUP; }
+    close(fd);
+    wq_log(@"lock: %@ %@ (flags 0x%x -> 0x%x): %@", locked ? @"lock" : @"unlock", path, before.st_flags, wanted, rc == 0 ? @"OK" : wq_errno(err));
+    if (rc != 0 && errorText) *errorText = (wq_is_denied(err) ? wq_permission_hint(path, YES) : nil) ?: wq_errno(err);
+    return rc == 0;
 }
 
 NSUInteger wq_move_batch(NSArray<NSString *> *paths, NSArray *identities, NSString *destDir, NSString **firstError)
@@ -3285,7 +3357,7 @@ static NSString *wq_move_refusal(NSString *source, NSString *target)
     }
     // As for delete and write: moving one file of a database another app has
     // open leaves its committed -wal rows behind.
-    return wq_sqlite_family_refusal(source) ?: wq_sqlite_family_pending_refusal(source);
+    return wq_lock_refusal(source) ?: wq_sqlite_family_refusal(source) ?: wq_sqlite_family_pending_refusal(source);
 }
 
 // The rename behind every move: `source` becomes `destination` (same volume),
@@ -5014,7 +5086,7 @@ static BOOL wq_remove_entry(int parent, NSString *name, NSString *path, unsigned
     // flags, so clear them and try once more. System flags stay untouched.
     if (rc != 0 && errno == EPERM &&
         fstatat(parent, item, &current, AT_SYMLINK_NOFOLLOW) == 0 && WQSameObject(&before, &current)) {
-        const uint32_t userLocks = UF_IMMUTABLE | UF_APPEND;
+        const uint32_t userLocks = kWQUserLocks;
         struct stat parentStat = {0};
         BOOL cleared = NO;
         if (fstat(parent, &parentStat) == 0 && (parentStat.st_flags & userLocks))
@@ -5186,6 +5258,22 @@ static BOOL wq_error_is_refusal(NSError *error)
 
 // `replace`: a same-named destination item is swapped out (restore callers);
 // otherwise installation is RENAME_EXCL and such an item fails the copy.
+// NSFileManager copies the lock flags too. A locked copy could not be renamed
+// into place, nor could the staging folders and app backups it lands in be
+// cleared away again, so copies are never locked.
+static void wq_unlock_copy(NSString *path)
+{
+    char *const roots[] = { (char *)path.fileSystemRepresentation, NULL };
+    FTS *walk = fts_open(roots, FTS_PHYSICAL | FTS_NOCHDIR, NULL);
+    if (!walk) return;
+    FTSENT *entry;
+    while ((entry = fts_read(walk))) {
+        if (entry->fts_info == FTS_DP || entry->fts_info == FTS_NS || entry->fts_info == FTS_ERR || entry->fts_info == FTS_DNR) continue;
+        if (entry->fts_statp->st_flags & kWQUserLocks) lchflags(entry->fts_accpath, entry->fts_statp->st_flags & ~kWQUserLocks);
+    }
+    fts_close(walk);
+}
+
 static BOOL wq_copy_contents_mode(NSString *srcDir, NSString *dstDir, BOOL replace,
                                   BOOL (^cancelled)(void), NSString **errorText)
 {
@@ -5255,6 +5343,7 @@ static BOOL wq_copy_contents_mode(NSString *srcDir, NSString *dstDir, BOOL repla
                 if (!ok) copyError = retryError ?: copyError;
             }
         }
+        if (ok) wq_unlock_copy(newPath);
         if (ok) ok = wq_sync_entry(stage, @"New") && fsync(stage) == 0;
         WQ_TREE_HOOK(@"copyStaged", dst);
         if (ok) ok = wq_directory_current(srcDir, source) && wq_directory_current(dstDir, destination) && wq_directory_current(stagePath, stage);
@@ -5425,7 +5514,7 @@ static NSString *wq_merge_plan_folder(NSString *srcDir, NSString *dstDir, WQMerg
         if (plan.moving) {
             // The files of a database move together, rows in its -wal
             // included, but not while an app has it open.
-            NSString *refusal = wq_sqlite_family_refusal(src);
+            NSString *refusal = wq_lock_refusal(src) ?: wq_sqlite_family_refusal(src);
             if (refusal) return [NSString stringWithFormat:@"%@: %@", name, refusal];
             if (here && WQSameObject(&ss, &ds)) {   // two names of one file
                 [plan.spent addObject:@[src, wq_version_for_stat(&ss)]];

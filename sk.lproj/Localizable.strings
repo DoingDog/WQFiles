@@ -940,6 +940,14 @@
 "Modified" = "Upravené";
 "Owner" = "Vlastník";
 "Permissions" = "Oprávnenia";
+"Locked" = "Zamknuté";
+"Lock" = "Zamknúť";
+"Unlock" = "Odomknúť";
+"Yes" = "Áno";
+"No" = "Nie";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "Zamknutý súbor nemožno zmeniť, nahradiť, premenovať ani vymazať, kým ho neodomknete. Aplikácia alebo služba iOS, ktorá ho používa, nemusí fungovať správne a iOS môže zámok odstrániť.";
+"Apps and iOS can change, replace and delete this file again." = "Aplikácie a iOS môžu tento súbor znova meniť, nahrádzať a mazať.";
+"“%@” is locked. Unlock it in Get Info first." = "„%@“ je zamknutý. Najprv ho odomknite v „Získať informácie“.";
 "Inode" = "Inode";
 "Points to" = "Odkazuje na";
 "at least %@ (some items couldn't be read)" = "aspoň %@ (niektoré položky sa nepodarilo prečítať)";

@@ -940,6 +940,14 @@
 "Modified" = "שונה";
 "Owner" = "בעלים";
 "Permissions" = "הרשאות";
+"Locked" = "נעול";
+"Lock" = "נעילה";
+"Unlock" = "ביטול נעילה";
+"Yes" = "כן";
+"No" = "לא";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "לא ניתן לשנות, להחליף או למחוק קובץ נעול, או לשנות את שמו, עד לביטול הנעילה. ייתכן שהאפליקציה או שירות iOS שמשתמשים בו יפסיקו לפעול כראוי, וייתכן ש-iOS יסיר את הנעילה.";
+"Apps and iOS can change, replace and delete this file again." = "אפליקציות ו-iOS יכולים שוב לשנות, להחליף ולמחוק את הקובץ הזה.";
+"“%@” is locked. Unlock it in Get Info first." = "“%@” נעול. יש לבטל קודם את הנעילה ב“קבלת מידע”.";
 "Inode" = "Inode";
 "Points to" = "מצביע אל";
 "at least %@ (some items couldn't be read)" = "לפחות %@ (לא ניתן היה לקרוא פריטים מסוימים)";

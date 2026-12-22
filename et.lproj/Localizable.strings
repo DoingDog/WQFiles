@@ -940,6 +940,14 @@
 "Modified" = "Muudetud";
 "Owner" = "Omanik";
 "Permissions" = "Õigused";
+"Locked" = "Lukustatud";
+"Lock" = "Lukusta";
+"Unlock" = "Ava lukust";
+"Yes" = "Jah";
+"No" = "Ei";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "Lukustatud faili ei saa muuta, asendada, ümber nimetada ega kustutada enne, kui selle lukust avad. Seda kasutav rakendus või iOS-i teenus ei pruugi enam õigesti töötada ning iOS võib luku eemaldada.";
+"Apps and iOS can change, replace and delete this file again." = "Rakendused ja iOS saavad seda faili taas muuta, asendada ja kustutada.";
+"“%@” is locked. Unlock it in Get Info first." = "„%@“ on lukustatud. Ava see esmalt lukust jaotises „Kuva teave“.";
 "Inode" = "Inode";
 "Points to" = "Osutab";
 "at least %@ (some items couldn't be read)" = "vähemalt %@ (mõnda üksust ei saanud lugeda)";

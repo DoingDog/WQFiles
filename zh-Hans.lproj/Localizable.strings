@@ -940,6 +940,14 @@
 "Modified" = "修改时间";
 "Owner" = "所有者";
 "Permissions" = "权限";
+"Locked" = "已锁定";
+"Lock" = "锁定";
+"Unlock" = "解锁";
+"Yes" = "是";
+"No" = "否";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "锁定的文件在解锁之前无法更改、替换、重命名或删除。使用该文件的应用或 iOS 服务可能无法正常工作，iOS 也可能会移除锁定。";
+"Apps and iOS can change, replace and delete this file again." = "应用和 iOS 可以再次更改、替换和删除此文件。";
+"“%@” is locked. Unlock it in Get Info first." = "“%@”已锁定。请先在“显示简介”中解锁。";
 "Inode" = "Inode";
 "Points to" = "指向";
 "at least %@ (some items couldn't be read)" = "至少 %@（部分项目无法读取）";

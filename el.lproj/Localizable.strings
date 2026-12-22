@@ -940,6 +940,14 @@
 "Modified" = "Τροποποιήθηκε";
 "Owner" = "Κάτοχος";
 "Permissions" = "Δικαιώματα";
+"Locked" = "Κλειδωμένο";
+"Lock" = "Κλείδωμα";
+"Unlock" = "Ξεκλείδωμα";
+"Yes" = "Ναι";
+"No" = "Όχι";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "Ένα κλειδωμένο αρχείο δεν μπορεί να αλλάξει, να αντικατασταθεί, να μετονομαστεί ή να διαγραφεί μέχρι να το ξεκλειδώσετε. Η εφαρμογή ή η υπηρεσία του iOS που το χρησιμοποιεί ίσως πάψει να λειτουργεί σωστά και το iOS ίσως αφαιρέσει το κλείδωμα.";
+"Apps and iOS can change, replace and delete this file again." = "Οι εφαρμογές και το iOS μπορούν ξανά να αλλάξουν, να αντικαταστήσουν και να διαγράψουν αυτό το αρχείο.";
+"“%@” is locked. Unlock it in Get Info first." = "Το «%@» είναι κλειδωμένο. Ξεκλειδώστε το πρώτα από «Λήψη πληροφοριών».";
 "Inode" = "Inode";
 "Points to" = "Υποδεικνύει";
 "at least %@ (some items couldn't be read)" = "τουλάχιστον %@ (δεν ήταν δυνατή η ανάγνωση ορισμένων στοιχείων)";

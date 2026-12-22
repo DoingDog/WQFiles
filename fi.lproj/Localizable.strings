@@ -940,6 +940,14 @@
 "Modified" = "Muokattu";
 "Owner" = "Omistaja";
 "Permissions" = "Käyttöoikeudet";
+"Locked" = "Lukittu";
+"Lock" = "Lukitse";
+"Unlock" = "Avaa lukitus";
+"Yes" = "Kyllä";
+"No" = "Ei";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "Lukittua tiedostoa ei voi muuttaa, korvata, nimetä uudelleen tai poistaa ennen kuin avaat lukituksen. Sitä käyttävä appi tai iOS-palvelu ei ehkä enää toimi oikein, ja iOS voi poistaa lukituksen.";
+"Apps and iOS can change, replace and delete this file again." = "Apit ja iOS voivat taas muuttaa, korvata ja poistaa tämän tiedoston.";
+"“%@” is locked. Unlock it in Get Info first." = "”%@” on lukittu. Avaa lukitus ensin kohdassa ”Näytä tiedot”.";
 "Inode" = "Inode";
 "Points to" = "Osoittaa kohteeseen";
 "at least %@ (some items couldn't be read)" = "vähintään %@ (joitakin kohteita ei voitu lukea)";

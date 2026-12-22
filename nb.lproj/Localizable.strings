@@ -940,6 +940,14 @@
 "Modified" = "Endret";
 "Owner" = "Eier";
 "Permissions" = "Tillatelser";
+"Locked" = "Låst";
+"Lock" = "Lås";
+"Unlock" = "Lås opp";
+"Yes" = "Ja";
+"No" = "Nei";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "En låst fil kan ikke endres, erstattes, gis nytt navn eller slettes før du låser den opp. Appen eller iOS-tjenesten som bruker den, kan slutte å fungere riktig, og iOS kan fjerne låsen.";
+"Apps and iOS can change, replace and delete this file again." = "Apper og iOS kan endre, erstatte og slette denne filen igjen.";
+"“%@” is locked. Unlock it in Get Info first." = "«%@» er låst. Lås den først opp i «Vis info».";
 "Inode" = "Inode";
 "Points to" = "Peker til";
 "at least %@ (some items couldn't be read)" = "minst %@ (noen elementer kunne ikke leses)";

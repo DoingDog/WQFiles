@@ -1470,7 +1470,7 @@ static NSString *wq_temp_work_dir(NSString *prefix)
     NSString *_path;
     NSMutableArray<NSArray<NSString *> *> *_rows;   // @[title, value]
     WQScanCancellation *_cancellation;
-    BOOL _editable, _modeKnown, _folder;
+    BOOL _editable, _modeKnown, _folder, _locked;
     mode_t _mode;
     NSDictionary<NSString *, NSNumber *> *_identity;
 }
@@ -1539,9 +1539,12 @@ static NSString *wq_info_date(struct timespec ts)
         show(WQLocalized(@"Owner"), WQVerbatim([NSString stringWithFormat:@"uid %u, gid %u", st.st_uid, st.st_gid]));
         show(WQLocalized(@"Permissions"), WQVerbatim(wq_info_mode_text(st.st_mode)));
         mode_t mode = st.st_mode;
+        BOOL locked = (st.st_flags & UF_IMMUTABLE) != 0;
+        if (S_ISREG(mode)) show(WQLocalized(@"Locked"), locked ? WQLocalized(@"Yes") : WQLocalized(@"No"));
         dispatch_async(dispatch_get_main_queue(), ^{
             typeof(self) strongSelf = weakSelf;
             if (!strongSelf) return;
+            strongSelf->_locked = locked;
             strongSelf->_mode = mode;
             strongSelf->_folder = S_ISDIR(mode);
             strongSelf->_modeKnown = S_ISDIR(mode) || S_ISREG(mode);
@@ -1624,13 +1627,52 @@ static NSString *wq_info_date(struct timespec ts)
 
 - (BOOL)canEditRow:(NSInteger)row
 {
-    return _editable && _modeKnown && [_rows[(NSUInteger)row][0] isEqualToString:WQLocalized(@"Permissions")];
+    return _editable && _modeKnown && ([_rows[(NSUInteger)row][0] isEqualToString:WQLocalized(@"Permissions")] || [self isLockRow:row]);
+}
+
+- (BOOL)isLockRow:(NSInteger)row
+{
+    return [_rows[(NSUInteger)row][0] isEqualToString:WQLocalized(@"Locked")];
+}
+
+// Keeps a file as it is, also when iOS would put its own version back (#101, #125).
+- (void)askToLock
+{
+    BOOL lock = !_locked;
+    UIAlertController *alert = wq_alert_controller(lock ? @"Lock" : @"Unlock",
+        lock ? @"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock."
+             : @"Apps and iOS can change, replace and delete this file again.", UIAlertControllerStyleAlert);
+    [alert addAction:wq_alert_action(@"Cancel", UIAlertActionStyleCancel, nil)];
+    __weak typeof(self) weakSelf = self;
+    [alert addAction:wq_alert_action(lock ? @"Lock" : @"Unlock", UIAlertActionStyleDefault, ^(UIAlertAction *__unused a) {
+        [weakSelf setLocked:lock];
+    })];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+
+- (void)setLocked:(BOOL)lock
+{
+    NSString *path = _path;
+    NSDictionary *identity = _identity;
+    __weak typeof(self) weakSelf = self;
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        NSString *error = nil;
+        BOOL ok = wq_set_locked_expecting(path, lock, identity, &error);
+        dispatch_async(dispatch_get_main_queue(), ^{
+            typeof(self) strongSelf = weakSelf;
+            if (!strongSelf) return;
+            if (!ok) { wq_alert(strongSelf, @"Not changed", error); return; }
+            strongSelf->_locked = lock;
+            [strongSelf setValue:lock ? WQLocalized(@"Yes") : WQLocalized(@"No") forRow:WQLocalized(@"Locked")];
+        });
+    });
 }
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
 {
     [tableView deselectRowAtIndexPath:indexPath animated:YES];
     if ([self canEditRow:indexPath.row]) {
+        if ([self isLockRow:indexPath.row]) { [self askToLock]; return; }
         __weak typeof(self) weakSelf = self;
         WQPermissionsViewController *editor = [[WQPermissionsViewController alloc]
             initWithPath:_path mode:_mode folder:_folder identity:_identity changed:^(mode_t mode) {

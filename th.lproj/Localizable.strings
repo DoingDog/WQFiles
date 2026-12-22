@@ -940,6 +940,14 @@
 "Modified" = "แก้ไขเมื่อ";
 "Owner" = "เจ้าของ";
 "Permissions" = "สิทธิ์";
+"Locked" = "ล็อกอยู่";
+"Lock" = "ล็อก";
+"Unlock" = "ปลดล็อก";
+"Yes" = "ใช่";
+"No" = "ไม่ใช่";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "ไฟล์ที่ล็อกไว้จะแก้ไข แทนที่ เปลี่ยนชื่อ หรือลบไม่ได้จนกว่าคุณจะปลดล็อก แอปหรือบริการของ iOS ที่ใช้ไฟล์นี้อาจทำงานไม่ถูกต้อง และ iOS อาจนำการล็อกออก";
+"Apps and iOS can change, replace and delete this file again." = "แอปและ iOS จะแก้ไข แทนที่ และลบไฟล์นี้ได้อีกครั้ง";
+"“%@” is locked. Unlock it in Get Info first." = "“%@” ถูกล็อกอยู่ ปลดล็อกใน “รับข้อมูล” ก่อน";
 "Inode" = "Inode";
 "Points to" = "ชี้ไปที่";
 "at least %@ (some items couldn't be read)" = "อย่างน้อย %@ (อ่านบางรายการไม่ได้)";

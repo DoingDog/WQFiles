@@ -940,6 +940,14 @@
 "Modified" = "Binago";
 "Owner" = "May-ari";
 "Permissions" = "Mga Pahintulot";
+"Locked" = "Naka-lock";
+"Lock" = "I-lock";
+"Unlock" = "I-unlock";
+"Yes" = "Oo";
+"No" = "Hindi";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "Hindi mababago, mapapalitan, mapapangalanang muli o mabubura ang naka-lock na file hangga't hindi mo ito ina-unlock. Maaaring hindi na gumana nang tama ang app o serbisyo ng iOS na gumagamit nito, at maaaring alisin ng iOS ang lock.";
+"Apps and iOS can change, replace and delete this file again." = "Maaari na muling baguhin, palitan at burahin ng mga app at ng iOS ang file na ito.";
+"“%@” is locked. Unlock it in Get Info first." = "Naka-lock ang “%@”. I-unlock muna ito sa “Kumuha ng Impormasyon”.";
 "Inode" = "Inode";
 "Points to" = "Tumuturo sa";
 "at least %@ (some items couldn't be read)" = "hindi bababa sa %@ (hindi mabasa ang ilang item)";

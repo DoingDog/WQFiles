@@ -940,6 +940,14 @@
 "Modified" = "Zmodyfikowano";
 "Owner" = "Właściciel";
 "Permissions" = "Uprawnienia";
+"Locked" = "Zablokowany";
+"Lock" = "Zablokuj";
+"Unlock" = "Odblokuj";
+"Yes" = "Tak";
+"No" = "Nie";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "Zablokowanego pliku nie można zmienić, zastąpić, przemianować ani usunąć, dopóki go nie odblokujesz. Aplikacja lub usługa iOS, która go używa, może przestać działać prawidłowo, a iOS może usunąć blokadę.";
+"Apps and iOS can change, replace and delete this file again." = "Aplikacje i iOS mogą znowu zmieniać, zastępować i usuwać ten plik.";
+"“%@” is locked. Unlock it in Get Info first." = "„%@” jest zablokowany. Najpierw odblokuj go w „Pokaż informacje”.";
 "Inode" = "Inode";
 "Points to" = "Wskazuje na";
 "at least %@ (some items couldn't be read)" = "co najmniej %@ (niektórych elementów nie udało się odczytać)";

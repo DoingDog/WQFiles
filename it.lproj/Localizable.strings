@@ -936,6 +936,14 @@
 "Modified" = "Modificato";
 "Owner" = "Proprietario";
 "Permissions" = "Permessi";
+"Locked" = "Bloccato";
+"Lock" = "Blocca";
+"Unlock" = "Sblocca";
+"Yes" = "Sì";
+"No" = "No";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "Un file bloccato non può essere modificato, sostituito, rinominato o eliminato finché non lo sblocchi. L'app o il servizio di iOS che lo usa potrebbe non funzionare più correttamente e iOS potrebbe rimuovere il blocco.";
+"Apps and iOS can change, replace and delete this file again." = "Le app e iOS possono di nuovo modificare, sostituire ed eliminare questo file.";
+"“%@” is locked. Unlock it in Get Info first." = "“%@” è bloccato. Prima sbloccalo in “Ottieni informazioni”.";
 "Inode" = "Inode";
 "Points to" = "Punta a";
 "at least %@ (some items couldn't be read)" = "almeno %@ (alcuni elementi non possono essere letti)";

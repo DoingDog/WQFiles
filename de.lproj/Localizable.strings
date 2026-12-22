@@ -936,6 +936,14 @@
 "Modified" = "Geändert";
 "Owner" = "Eigentümer";
 "Permissions" = "Berechtigungen";
+"Locked" = "Geschützt";
+"Lock" = "Schützen";
+"Unlock" = "Schutz aufheben";
+"Yes" = "Ja";
+"No" = "Nein";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "Eine geschützte Datei kann nicht geändert, ersetzt, umbenannt oder gelöscht werden, bis du den Schutz aufhebst. Die App oder der iOS-Dienst, der sie verwendet, funktioniert möglicherweise nicht mehr richtig, und iOS kann den Schutz entfernen.";
+"Apps and iOS can change, replace and delete this file again." = "Apps und iOS können diese Datei wieder ändern, ersetzen und löschen.";
+"“%@” is locked. Unlock it in Get Info first." = "„%@“ ist geschützt. Hebe den Schutz zuerst unter „Informationen“ auf.";
 "Inode" = "Inode";
 "Points to" = "Verweist auf";
 "at least %@ (some items couldn't be read)" = "mindestens %@ (einige Objekte konnten nicht gelesen werden)";

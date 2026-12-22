@@ -940,6 +940,14 @@
 "Modified" = "Izmenjeno";
 "Owner" = "Vlasnik";
 "Permissions" = "Dozvole";
+"Locked" = "Zaključano";
+"Lock" = "Zaključaj";
+"Unlock" = "Otključaj";
+"Yes" = "Da";
+"No" = "Ne";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "Zaključana datoteka ne može da se menja, zameni, preimenuje ni izbriše dok je ne otključate. Aplikacija ili iOS usluga koja je koristi možda više neće raditi ispravno, a iOS može da ukloni zaključavanje.";
+"Apps and iOS can change, replace and delete this file again." = "Aplikacije i iOS ponovo mogu da menjaju, zamene i izbrišu ovu datoteku.";
+"“%@” is locked. Unlock it in Get Info first." = "„%@“ je zaključano. Prvo otključajte u „Prikaži informacije“.";
 "Inode" = "Inode";
 "Points to" = "Pokazuje na";
 "at least %@ (some items couldn't be read)" = "najmanje %@ (neke stavke nije moguće pročitati)";

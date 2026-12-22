@@ -940,6 +940,14 @@
 "Modified" = "Ngày sửa đổi";
 "Owner" = "Chủ sở hữu";
 "Permissions" = "Quyền hạn";
+"Locked" = "Đã khóa";
+"Lock" = "Khóa";
+"Unlock" = "Mở khóa";
+"Yes" = "Có";
+"No" = "Không";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "Không thể thay đổi, thay thế, đổi tên hoặc xóa tệp đã khóa cho đến khi bạn mở khóa. Ứng dụng hoặc dịch vụ iOS dùng tệp này có thể không còn hoạt động đúng, và iOS có thể gỡ khóa.";
+"Apps and iOS can change, replace and delete this file again." = "Ứng dụng và iOS lại có thể thay đổi, thay thế và xóa tệp này.";
+"“%@” is locked. Unlock it in Get Info first." = "“%@” đã bị khóa. Trước tiên hãy mở khóa trong “Lấy Thông tin”.";
 "Inode" = "Inode";
 "Points to" = "Trỏ tới";
 "at least %@ (some items couldn't be read)" = "ít nhất %@ (một số mục không thể đọc được)";

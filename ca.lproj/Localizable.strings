@@ -940,6 +940,14 @@
 "Modified" = "Modificat";
 "Owner" = "Propietari";
 "Permissions" = "Permisos";
+"Locked" = "Bloquejat";
+"Lock" = "Bloqueja";
+"Unlock" = "Desbloqueja";
+"Yes" = "Sí";
+"No" = "No";
+"A locked file can't be changed, replaced, renamed or deleted until you unlock it. The app or iOS service that uses it may stop working correctly, and iOS may remove the lock." = "Un fitxer bloquejat no es pot modificar, substituir, reanomenar ni eliminar fins que el desbloquegis. L'app o el servei d'iOS que l'utilitza pot deixar de funcionar correctament, i iOS pot treure el bloqueig.";
+"Apps and iOS can change, replace and delete this file again." = "Les apps i iOS poden tornar a modificar, substituir i eliminar aquest fitxer.";
+"“%@” is locked. Unlock it in Get Info first." = "“%@” està bloquejat. Primer desbloqueja'l a “Obtén informació”.";
 "Inode" = "Inode";
 "Points to" = "Apunta a";
 "at least %@ (some items couldn't be read)" = "com a mínim %@ (no s'han pogut llegir alguns elements)";
