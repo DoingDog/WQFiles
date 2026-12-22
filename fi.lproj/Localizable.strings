@@ -1458,6 +1458,15 @@
 "Upload failed: the connection was lost. Keep WQ Files open and on screen until the upload finishes." = "Palvelimelle lataaminen epäonnistui: yhteys katkesi. Pidä WQ Files auki ja näytöllä, kunnes lataus on valmis.";
 "Sharing stopped because WQ Files went to the background. An upload that was still running did not finish." = "Jakaminen pysähtyi, koska WQ Files siirtyi taustalle. Kesken ollut lataus ei valmistunut.";
 "Compact List" = "Tiivis luettelo";
+"Folder already exists" = "Kansio on jo olemassa";
+"%@ already exists here. Merging replaces files with the same name (each is backed up first) and keeps all other files. Close the app that uses them first." = "%@ on jo täällä. Yhdistäminen korvaa samannimiset tiedostot (jokaisesta tehdään ensin varmuuskopio) ja säilyttää kaikki muut tiedostot. Sulje ensin niitä käyttävä sovellus.";
+"Merge and Replace" = "Yhdistä ja korvaa";
+"Files replaced: %lu. The previous versions are in Backups." = "Korvattuja tiedostoja: %lu. Edelliset versiot ovat Varmuuskopioissa.";
+"Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "Ei tuotu: %@ ei ole täällä samanlainen kohde kuin tuonnissa (tiedosto, kansio tai linkki).";
+"The import stopped, and everything was put back as it was." = "Tuonti keskeytyi, ja kaikki palautettiin ennalleen.";
+"The import stopped, and some items could not be put back. The previous versions are in Backups." = "Tuonti keskeytyi, eikä kaikkia kohteita voitu palauttaa. Edelliset versiot ovat Varmuuskopioissa.";
+"Nothing was changed." = "Mitään ei muutettu.";
+"Disk Usage" = "Tilankäyttö";
 "The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "Tallennettu Sandbox Token ei enää toimi (näin käy laitteen käynnistyksen jälkeen). Kopioi uus Facetistä (About → Sandbox Token → Activate & Copy Token) ja liitä se kohtaan Asetukset → Vianmääritys → Sandbox Token (katso lokia).";
 "The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token ei kata sovellusten kansioita. Kopioi koko token uudelleen Facetistä (About → Sandbox Token → Activate & Copy Token) ja liitä se kohtaan Asetukset → Vianmääritys → Sandbox Token.";
 "the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "Tallennettu Sandbox Token ei enää toimi; Kopioi uus Facetistä (About > Sandbox Token > Activate & Copy Token)";

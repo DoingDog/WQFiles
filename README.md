@@ -375,11 +375,18 @@ between them.
 - **Basics**: create folders, import files (several at once) or whole
   folders, rename, delete (long-press, or swipe a row left; deleting always
   asks first). Long-press a folder to share it as a ZIP.
+- **Import Folder** where a folder of that name exists asks: **Merge and
+  Replace** adds the new files and replaces those with the same name (backed
+  up first, all in one backup), **Keep Both** imports it as "Name 2". Files
+  only on the device stay. If anything can't be imported, everything is put
+  back as it was. Close the app that uses the files first.
 - **Sort** by name, date modified, date created or size from the ••• menu.
   Long lists sorted by name get an A–Z sidebar.
-- **List or Icons** (••• menu): the list shows each file's size, kind ("JPEG
-  image") and date; Icons shows a grid. **Thumbnails** (on by default) shows
-  pictures and videos by their content in both, and in search results.
+- **List, Compact List or Icons** (••• menu): the list shows each file's size,
+  kind ("JPEG image") and date; Compact List has one line per item with the
+  size (or the date, when sorted by it), so about twice as many fit; Icons
+  shows a grid. **Thumbnails** (on by default) shows
+  pictures and videos by their content in all of them, and in search results.
   Pictures over 40 MB keep their icon.
 - **Select** (top right) several items to move, compress or delete them
   together.
@@ -391,8 +398,9 @@ between them.
   copy it, or tap **Permissions** to change them).
 - **••• menu**: **Search Inside Folders…** (names in all subfolders; tap
   **Select** in the results to move or delete several at once),
-  **Largest Files** (the 100 biggest below the folder) and **Add to
-  Favorites**. Favorites are listed on the start screen, at the top on new
+  **Largest Files** (the 100 biggest below the folder), **Disk Usage** (a
+  pie chart of what takes up the space; tap a slice or row to go deeper, small
+  items are grouped as Other) and **Add to Favorites**. Favorites are listed on the start screen, at the top on new
   installations; the Favorites header's ••• menu moves them under Tools
   (classic design: under Tools).
 - **ZIP**: **Compress** creates a ZIP next to the items. **Extract**

@@ -5,6 +5,7 @@
 
 #import <Foundation/Foundation.h>
 #import "WQCore.h"
+#import "WQUsageSupport.h"
 
 static int failures;
 
@@ -31,6 +32,28 @@ static void TestHexParsing(void)
     WQCheck(WQParseHex(@"aa z", NO) == nil);
     WQCheck(WQParseHex(@"0g", NO) == nil);
     WQCheck(WQParseHex(@"", YES).length == 0);
+}
+
+static void TestUsageSlices(void)
+{
+    // Disk Usage (#133). Sizes come largest first.
+    const unsigned long long few[] = { 50, 30, 20 };
+    WQCheck(WQUsageSliceCount(few, 3) == 3);
+    const unsigned long long small[] = { 900, 95, 3, 2 };       // two below 2 %: Other
+    WQCheck(WQUsageSliceCount(small, 4) == 2);
+    const unsigned long long one[] = { 900, 98, 2, 0, 0 };      // a single small one is shown itself
+    WQCheck(WQUsageSliceCount(one, 5) == 3);
+    unsigned long long many[200];
+    for (int i = 0; i < 200; i++) many[i] = 10;                 // all below 2 %
+    WQCheck(WQUsageSliceCount(many, 200) == 7);
+    WQCheck(WQUsageSliceCount(many, 8) == 8);
+    WQCheck(WQUsageSliceCount(many, 9) == 7);
+    const unsigned long long none[] = { 0, 0 };
+    WQCheck(WQUsageSliceCount(none, 2) == 0 && WQUsageSliceCount(none, 0) == 0);
+    const unsigned long long ring[] = { 50, 25, 0, 25 };
+    WQCheck(WQUsageSliceAt(ring, 4, 0.0) == 0 && WQUsageSliceAt(ring, 4, 0.49) == 0);
+    WQCheck(WQUsageSliceAt(ring, 4, 0.6) == 1 && WQUsageSliceAt(ring, 4, 0.8) == 3 && WQUsageSliceAt(ring, 4, 1.0) == 3);
+    WQCheck(WQUsageSliceAt(none, 2, 0.5) == NSNotFound && WQUsageSliceAt(ring, 4, -0.1) == NSNotFound);
 }
 
 static void TestExactHexParsing(void)
@@ -136,6 +159,7 @@ int main(void)
     @autoreleasepool {
         TestHexParsing();
         TestExactHexParsing();
+        TestUsageSlices();
         TestPatchRanges();
         TestEditRevisions();
         TestRestorePlanning();

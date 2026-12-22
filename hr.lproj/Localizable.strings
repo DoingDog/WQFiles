@@ -1458,6 +1458,15 @@
 "Upload failed: the connection was lost. Keep WQ Files open and on screen until the upload finishes." = "Prijenos nije uspio: veza je prekinuta. Držite WQ Files otvorenim i na zaslonu dok se prijenos ne završi.";
 "Sharing stopped because WQ Files went to the background. An upload that was still running did not finish." = "Dijeljenje je zaustavljeno jer je WQ Files prešao u pozadinu. Prijenos koji je još trajao nije dovršen.";
 "Compact List" = "Kompaktni popis";
+"Folder already exists" = "Mapa već postoji";
+"%@ already exists here. Merging replaces files with the same name (each is backed up first) and keeps all other files. Close the app that uses them first." = "%@ već postoji ovdje. Spajanje zamjenjuje datoteke istog naziva (za svaku se prije izrađuje sigurnosna kopija) i zadržava sve ostale datoteke. Najprije zatvorite aplikaciju koja ih koristi.";
+"Merge and Replace" = "Spoji i zamijeni";
+"Files replaced: %lu. The previous versions are in Backups." = "Zamijenjene datoteke: %lu. Prethodne verzije nalaze se u Sigurnosnim kopijama.";
+"Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "Nije uvezeno: %@ ovdje nije ista vrsta stavke kao u uvozu (datoteka, mapa ili poveznica).";
+"The import stopped, and everything was put back as it was." = "Uvoz je zaustavljen i sve je vraćeno kako je bilo.";
+"The import stopped, and some items could not be put back. The previous versions are in Backups." = "Uvoz je zaustavljen i neke se stavke nisu mogle vratiti. Prethodne verzije nalaze se u Sigurnosnim kopijama.";
+"Nothing was changed." = "Ništa nije promijenjeno.";
+"Disk Usage" = "Zauzeće prostora";
 "The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "Spremljeni Sandbox Token više ne radi (to se događa nakon ponovnog pokretanja uređaja). Kopirajte novi iz Faceta (About → Sandbox Token → Activate & Copy Token) i zalijepite ga u Postavke → Rješavanje problema → Sandbox Token (pogledajte Zapisnik).";
 "The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token ne pokriva mape aplikacija. Ponovno kopirajte cijeli token iz Faceta (About → Sandbox Token → Activate & Copy Token) i zalijepite ga u Postavke → Rješavanje problema → Sandbox Token.";
 "the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "Spremljeni Sandbox Token više ne radi; Kopirajte novi iz Faceta (About > Sandbox Token > Activate & Copy Token)";

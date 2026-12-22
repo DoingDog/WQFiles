@@ -1458,6 +1458,15 @@
 "Upload failed: the connection was lost. Keep WQ Files open and on screen until the upload finishes." = "Falha no envio: a conexão foi perdida. Mantenha o WQ Files aberto e na tela até o envio terminar.";
 "Sharing stopped because WQ Files went to the background. An upload that was still running did not finish." = "O compartilhamento parou porque o WQ Files foi para o segundo plano. Um envio que ainda estava em andamento não terminou.";
 "Compact List" = "Lista compacta";
+"Folder already exists" = "A pasta já existe";
+"%@ already exists here. Merging replaces files with the same name (each is backed up first) and keeps all other files. Close the app that uses them first." = "%@ já existe aqui. Mesclar substitui os arquivos com o mesmo nome (é feito backup de cada um antes) e mantém todos os outros. Feche primeiro o app que os usa.";
+"Merge and Replace" = "Mesclar e Substituir";
+"Files replaced: %lu. The previous versions are in Backups." = "Arquivos substituídos: %lu. As versões anteriores estão em Backups.";
+"Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "Não importado: %@ não é aqui o mesmo tipo de item que na importação (arquivo, pasta ou link).";
+"The import stopped, and everything was put back as it was." = "A importação parou e tudo foi restaurado como estava.";
+"The import stopped, and some items could not be put back. The previous versions are in Backups." = "A importação parou e alguns itens não puderam ser restaurados. As versões anteriores estão em Backups.";
+"Nothing was changed." = "Nada foi alterado.";
+"Disk Usage" = "Uso do Espaço";
 "The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "O Sandbox Token salvo não funciona mais (isso acontece após reiniciar o aparelho). Copie um novo do Facet (About → Sandbox Token → Activate & Copy Token) e cole em Ajustes → Solução de problemas → Sandbox Token (veja o Log).";
 "The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "O Sandbox Token não abrange as pastas dos apps. Copie novamente o token completo do Facet (About → Sandbox Token → Activate & Copy Token) e cole em Ajustes → Solução de problemas → Sandbox Token.";
 "the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "O Sandbox Token salvo não funciona mais; Copie um novo do Facet (About > Sandbox Token > Activate & Copy Token)";
