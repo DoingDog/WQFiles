@@ -164,6 +164,12 @@ NSArray<NSString *> *wq_hotdog_token_restore(void);
 // Forget the saved lines, release the handles: nothing is covered afterwards.
 void wq_hotdog_token_clear(void);
 
+#ifdef WQ_HOTDOG_TESTING
+// Host tests that link WQHotdog.m on its own (not #import): the covered roots
+// in memory, without consuming anything. nil or an empty array covers none.
+void wq_test_hotdog_set_token_roots(NSArray<NSString *> *_Nullable roots);
+#endif
+
 // Whether the Siri Shortcuts service (siriactionsd), which hotd0g goes
 // through, answers right now. An app can't list processes on iOS, so "is it
 // running" is asked the only way there is: one harmless request (resolving a

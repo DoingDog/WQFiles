@@ -195,6 +195,7 @@ static void testResumeWhileWorkerStops(void)
 // scan, which would ask the user to scan every file for hours.
 static void testHotdogDirectEnumerationReplacesScan(void)
 {
+    wq_test_hotdog_set_token_roots(nil);
     NSString *appRoot = @"/private/var/mobile/Containers/Data/Application";
     NSArray<NSString *> *wanted = @[[appRoot stringByAppendingPathComponent:@"A"],
                                     [appRoot stringByAppendingPathComponent:@"B"]];
@@ -237,6 +238,7 @@ static void testHotdogDirectEnumerationReplacesScan(void)
 // (no app-database list, no full scan); Automatic never asks it to.
 static void testPreferHotdogListsDirectlyWhereWorseQueryWorks(void)
 {
+    wq_test_hotdog_set_token_roots(nil);
     NSString *appRoot = @"/private/var/mobile/Containers/Data/Application";
     NSArray<NSString *> *wanted = @[[appRoot stringByAppendingPathComponent:@"A"],
                                     [appRoot stringByAppendingPathComponent:@"B"]];
@@ -263,6 +265,56 @@ static void testPreferHotdogListsDirectlyWhereWorseQueryWorks(void)
     wq_test_set_hotdog_enumerator(nil);
 }
 
+// 用户粘贴的 sandbox token 在每种 Access Route 下都最先使用：被覆盖的容器父目录直接
+// 列举，iOS 26/27 的 Automatic 和 worse_query only 下也一样，不走 worse_query 的列表
+// （共享扫描、LaunchServices 数据库）。列举不出来时按失败处理，不开始扫描。
+static void testTokenCoveredParentListsDirectly(void)
+{
+    NSString *appRoot = @"/private/var/mobile/Containers/Data/Application";
+    NSArray<NSString *> *wanted = @[[appRoot stringByAppendingPathComponent:@"A"],
+                                    [appRoot stringByAppendingPathComponent:@"B"]];
+    __block NSString *asked = nil;
+    __block NSUInteger progressCalls = 0;
+    wq_test_set_worse_query_available(YES);
+    wq_test_set_hotdog_enumerator(^NSArray<NSString *> *(NSString *base) {
+        asked = [base copy];
+        return [base isEqualToString:appRoot] ? wanted : nil;
+    });
+    wq_test_hotdog_set_token_roots(@[appRoot]);
+    WQAccessRoute routes[] = {WQAccessRouteAuto, WQAccessRoutePreferHotdog, WQAccessRouteWorseQueryOnly};
+    for (NSUInteger r = 0; r < sizeof routes / sizeof routes[0]; r++) {
+        wq_set_access_route(routes[r]);
+        asked = nil;
+        NSArray<NSString *> *got = wq_enumerate(appRoot, 0, nil, ^(int64_t done, int64_t total, NSUInteger count) {
+            progressCalls++;
+            check(done == 1 && total == 1 && count == wanted.count, @"the direct token listing reports itself as complete");
+        });
+        check([asked isEqualToString:appRoot] && [got isEqualToArray:wanted],
+              "a token-covered parent is listed directly under every route, worse_query available or not");
+    }
+    // A covered parent that can't be listed fails instead of scanning.
+    wq_set_access_route(WQAccessRouteAuto);
+    wq_test_set_hotdog_enumerator(^NSArray<NSString *> *(NSString *base) {
+        asked = [base copy];
+        return nil;
+    });
+    asked = nil;
+    check(wq_enumerate(appRoot, 0, nil, nil) == nil && [asked isEqualToString:appRoot],
+          "a covered parent that can't be listed fails instead of starting a scan");
+    // A bounded scan (maxInode > 0) is never replaced by the token.
+    asked = nil;
+    (void)wq_enumerate([appRoot stringByAppendingPathComponent:@"none"], 1, nil, nil);
+    check(asked == nil, @"a bounded scan (maxInode > 0) is never replaced by the token");
+    // Without the token, Automatic does not list through hotd0g where
+    // worse_query works (the Prefer hotd0g test asserts the same).
+    wq_test_hotdog_set_token_roots(nil);
+    asked = nil;
+    check(wq_enumerate(appRoot, 0, nil, nil) == nil && asked == nil,
+          @"an uncovered parent under Automatic is not listed through hotd0g");
+    check(progressCalls == 3, @"progress reported once per direct listing");
+    wq_test_set_hotdog_enumerator(nil);
+}
+
 static void testSharedDemand(void)
 {
     WQScanDemand *demand = [WQScanDemand new];
@@ -282,6 +334,7 @@ int main(void)
     @autoreleasepool {
         testHotdogDirectEnumerationReplacesScan();
         testPreferHotdogListsDirectlyWhereWorseQueryWorks();
+        testTokenCoveredParentListsDirectly();
         testSharedDemand();
         kRoot = wq_shared_scan_roots()[0];
         memset(&kFsid, 0, sizeof(kFsid));

@@ -2,6 +2,8 @@
 // waits behind a slow request, one folder is requested once however many
 // callers ask, a route change during a request keeps its grant out of the
 // cache, and the cache stays within its limit under concurrent grants.
+// 用户粘贴的 sandbox token 覆盖的路径排在缓存和路由之前：不发授权请求，三种 Access Route
+// 下都一样，切换路由只清掉缓存里的标记；标记被淘汰时不会传给 release。
 #define WQ_ACCESS_TESTING 1
 #import "../WQAccess.m"
 #include <stdatomic.h>
@@ -87,6 +89,78 @@ int main(void)
         BOOL consistent = gGrantOrder.count == gGrants.count && [NSSet setWithArray:gGrantOrder].count == gGrantOrder.count;
         [gGrantLock unlock];
         check(consistent, @"cache order and contents agree, without duplicates");
+
+        // 6. A path a pasted sandbox token covers is granted without a request,
+        //    under every Access Route; a route change drops the marker like any
+        //    other grant and the release hook never sees it.
+        NSString *appRoot = @"/private/var/mobile/Containers/Data/Application";
+        NSString *uncovered = @"/private/var/mobile/Containers/Data/PluginKitPlugin/none";
+        __block _Atomic int acquireCalls = 0;
+        wq_test_acquire_hook = ^int64_t(NSString *key) {
+            (void)key;
+            atomic_fetch_add(&acquireCalls, 1);
+            return atomic_fetch_add(&nextHandle, 1);
+        };
+        wq_grants_clear();
+        atomic_store(&released, 0);
+        wq_test_hotdog_set_token_roots(@[appRoot]);
+        WQAccessRoute routes[] = {WQAccessRouteAuto, WQAccessRoutePreferHotdog, WQAccessRouteWorseQueryOnly};
+        for (NSUInteger r = 0; r < sizeof routes / sizeof routes[0]; r++) {
+            // Cleared first: the route may already be the one asked for (the
+            // first round), and the point here is the grant, not the clear.
+            wq_grants_clear();
+            wq_set_access_route(routes[r]);
+            check(cached() == 0, @"the cache starts empty for each route");
+            atomic_store(&acquireCalls, 0);
+            check(wq_grant(folder(@"covered")) && atomic_load(&acquireCalls) == 0 && cached() == 1,
+                  @"a token-covered folder is granted without a request, under every route");
+            atomic_store(&acquireCalls, 0);
+            check(wq_grant(folder(@"covered")) && atomic_load(&acquireCalls) == 0,
+                  @"a covered folder stays granted without a request");
+            atomic_store(&acquireCalls, 0);
+            check(wq_grant(uncovered) && atomic_load(&acquireCalls) == 1,
+                  @"a folder outside the token roots is still requested");
+        }
+        // The cache now holds the marker and one real handle: the next route
+        // change releases the handle and skips the marker; the token itself
+        // survives (wq_hotdog_reset leaves it alone), so the covered folder is
+        // granted again without a request.
+        atomic_store(&released, 0);
+        wq_set_access_route(WQAccessRouteAuto);
+        check(atomic_load(&released) == 1 && cached() == 0,
+              @"a route change releases the real handle and skips the marker");
+        atomic_store(&acquireCalls, 0);
+        check(wq_grant(folder(@"covered")) && atomic_load(&acquireCalls) == 0, @"the token survives a route change");
+        [gGrantLock lock];
+        BOOL markerOnly = [gGrants[folder(@"covered")] longLongValue] == kWQGrantByToken && gGrants.count == 1;
+        [gGrantLock unlock];
+        check(markerOnly, @"the covered folder is cached with the token marker");
+        atomic_store(&acquireCalls, 0);
+        check(wq_grant(uncovered) && atomic_load(&acquireCalls) == 1 && atomic_load(&released) == 0,
+              @"an uncovered folder is requested once more; nothing released while the cache only grows");
+        wq_set_access_route(WQAccessRoutePreferHotdog);
+        check(atomic_load(&released) == 1 && cached() == 0,
+              @"a route change releases the real handle and skips the marker, again");
+        wq_set_access_route(WQAccessRouteAuto);
+
+        // 7. Evicting the marker: only real handles reach the release hook.
+        //    The token now covers one folder only, so every other grant is a
+        //    real handle from the hook.
+        wq_grants_clear();
+        atomic_store(&released, 0);
+        check(cached() == 0, @"cache cleared for the eviction test");
+        wq_test_hotdog_set_token_roots(@[folder(@"token-only")]);
+        check(wq_grant(folder(@"token-only")) && cached() == 1, @"marker stored");
+        for (NSUInteger i = 0; i < kMaxGrants; i++) wq_grant(folder([NSString stringWithFormat:@"evict-%lu", (unsigned long)i]));
+        check(atomic_load(&released) == 0 && cached() == kMaxGrants, @"evicting the marker releases no handle");
+        [gGrantLock lock];
+        BOOL markerGone = gGrants[folder(@"token-only")] == nil && ![gGrantOrder containsObject:folder(@"token-only")];
+        [gGrantLock unlock];
+        check(markerGone, @"the marker left the cache");
+        check(wq_grant(folder(@"evict-extra")) && atomic_load(&released) == 1, @"the next eviction releases one real handle");
+        wq_test_hotdog_set_token_roots(nil);
+        atomic_store(&acquireCalls, 0);
+        check(wq_grant(folder(@"covered")) && atomic_load(&acquireCalls) == 1, @"no token, the folder is requested again");
 
         wq_test_acquire_hook = nil;
         wq_test_release_hook = nil;

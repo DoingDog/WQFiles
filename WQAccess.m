@@ -555,6 +555,10 @@ static NSMutableArray<NSString *> *gGrantOrder;   // oldest first
 // bounded working set and release the oldest; released paths are simply
 // granted again when they are next used.
 static const NSUInteger kMaxGrants = 192;
+// gGrants 的值不是 kernel handle 的唯一例外：路径被用户粘贴的 sandbox token（见
+// WQHotdog.h）覆盖时，wq_grant_acquire 返回这个标记。token 覆盖的是整个根，没有逐路径的
+// handle；token 自己的三个 handle 在 WQHotdog.m 里，不进这个缓存，也不占 kMaxGrants。
+static const int64_t kWQGrantByToken = INT64_MAX;
 
 #ifdef WQ_ACCESS_TESTING
 static void (^wq_test_release_hook)(int64_t handle);
@@ -563,6 +567,9 @@ static int64_t (^wq_test_acquire_hook)(NSString *key);
 
 static void wq_release_handle(int64_t handle)
 {
+    // 标记不是 handle：在测试 hook 之前就返回，sandbox_extension_release 和代替它的
+    // wq_test_release_hook 都不会见到它。
+    if (handle == kWQGrantByToken) return;
 #ifdef WQ_ACCESS_TESTING
     void (^releaseHook)(int64_t) = wq_test_release_hook;   // held while it runs
     if (releaseHook) { releaseHook(handle); return; }
@@ -652,6 +659,8 @@ void wq_set_access_route(WQAccessRoute route)
     // a comparison of the two routes was wrong until the app was restarted.
     // A request running now finishes under the old route: the generation
     // keeps its grant out of the cache.
+    // 用户粘贴的 sandbox token 不是 route：这里清掉的只是缓存里的标记（kWQGrantByToken），
+    // WQHotdog.m 里的 token 状态由 wq_hotdog_reset 保留，被覆盖的路径下次使用时直接再授权。
     wq_grants_clear();
     wq_enumerate_invalidate();
     wq_hotdog_reset();
@@ -730,17 +739,20 @@ BOOL wq_worse_query_supported_os(void)
 // is an ordinary readable folder, so no inode scan is needed.
 static NSArray<NSString *> *wq_direct_container_children(NSString *base)
 {
-#ifdef WQ_ACCESS_TESTING
-    if (wq_test_hotdog_enumerator) return wq_test_hotdog_enumerator(base);
-#endif
     // The route preference only applies where worse_query can actually work.
     // On iOS 17/18 (and patched 27.3+) "worse_query only" would otherwise
     // leave the app with no access at all.
-    if (wq_worse_query_available() && wq_access_route() == WQAccessRouteWorseQueryOnly) {
+    // 用户粘贴的 sandbox token 在每种 Access Route 下都最先使用（包括 worse_query only）：
+    // 它不经过 hotd0g 的 XPC，所以被它覆盖的父目录在这里直接列举。
+    if (wq_worse_query_available() && wq_access_route() == WQAccessRouteWorseQueryOnly && !wq_hotdog_token_covers(base)) {
         wq_log(@"enumerate %@: Access Route is 'worse_query only'; not trying hotd0g", base);
         return nil;
     }
     if (!wq_hotdog_supports(base)) return nil;
+#ifdef WQ_ACCESS_TESTING
+    // 放在两个前置判断之后：代替的是 wq_hotdog_list_dir 本身，路由和不支持的路径照常生效。
+    if (wq_test_hotdog_enumerator) return wq_test_hotdog_enumerator(base);
+#endif
     NSArray<NSString *> *direct = wq_hotdog_list_dir(base);
     if (!direct) wq_log(@"enumerate %@: hotd0g could not list it (%@)", base, wq_hotdog_status());
     return direct;
@@ -810,8 +822,14 @@ static BOOL wq_grant_store(NSString *key, int64_t handle, uint64_t generation)
 
 // Requests access to `key`: a handle, or a negative code. Called with
 // gGrantAcquireLock held, never gGrantLock.
+// 用户粘贴的 sandbox token 排在任何路由判断之前，三种 Access Route 下都一样：被覆盖的
+// 路径直接得到标记 kWQGrantByToken，不发 worse_query 查询，也不发 hotd0g 的 XPC 请求。
+// 这里不检查路径是否存在、能否打开：token 覆盖的是整个根，根内尚未创建的路径（ENOENT）
+// 和 Unix 权限不允许的路径（EACCES，root 拥有的系统容器）与是否被覆盖无关，调用方自己的
+// open/lstat 仍报告真实的 errno，wq_grant 只说明访问权已经取得。
 static int64_t wq_grant_acquire(NSString *key)
 {
+    if (wq_hotdog_token_covers(key)) return kWQGrantByToken;
 #ifdef WQ_ACCESS_TESTING
     int64_t (^acquireHook)(NSString *) = wq_test_acquire_hook;   // held while it runs
     if (acquireHook) return acquireHook(key);
@@ -4450,6 +4468,23 @@ NSArray<NSString *> *wq_enumerate(NSString *dir, int64_t maxInode, WQScanCancell
 {
     if (cancellation.isCancelled) return nil;
     NSString *base = wq_norm(dir);  // /private/var/... form
+    // 用户粘贴的 sandbox token 在每种 Access Route 下都最先使用（Automatic、Prefer hotd0g、
+    // worse_query only）：被覆盖的父目录是普通的可读文件夹，直接列举，不走 worse_query 的
+    // 列表（共享扫描、LaunchServices 数据库），也不做 inode 扫描。与下面 worse_query 不可用
+    // 的分支一样，列举不出来的被覆盖父目录按失败处理，不会开始可能长达数小时的扫描。
+    // 有界的扫描（maxInode > 0）从不被替换。
+    if (maxInode <= 0 && wq_hotdog_token_covers(base)) {
+        NSArray<NSString *> *direct = wq_direct_container_children(base);
+        if (!direct) direct = wq_list(base, NULL);
+        if (direct) {
+            wq_log(@"enumerate %@: listed %lu items through the sandbox token; no scan needed", dir, (unsigned long)direct.count);
+            if (progress) progress(1, 1, direct.count);
+            return direct;
+        }
+        wq_log(@"enumerate %@: the sandbox token covers it but it can't be listed (%@; route %@); not scanning",
+               dir, wq_hotdog_status(), wq_access_route_label(wq_access_route()));
+        return nil;
+    }
     if (maxInode <= 0 && !wq_worse_query_available()) {
         // iOS 18/17 and patched iOS 27.3+: hotd0g lists the container parents
         // directly. A full id scan would take hours and then every folder it

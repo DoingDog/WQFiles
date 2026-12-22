@@ -305,10 +305,11 @@ static void wq_hd_release_token(int64_t handle)
 #ifdef WQ_HOTDOG_TESTING
 // 测试用假的 consume 替换，并统计 release 调用（与 WQAccess.m 的 WQ_ACCESS_TESTING
 // 接缝写法相同）；wq_hd_test_forget_token_roots 模拟新进程：忘掉覆盖的根和它们的
-// handle，保存的 token 行保留。正式构建不编译这一段。
+// handle，保存的 token 行保留。正式构建不编译这一段。unused：只有 WQHotdogTests
+// （#import 本文件）调用它，单独链接本文件的测试构建不会。
 static int64_t (^wq_hd_test_consume)(NSString *token);
 static void (^wq_hd_test_release)(int64_t handle);
-static void wq_hd_test_forget_token_roots(void)
+static void __attribute__((unused)) wq_hd_test_forget_token_roots(void)
 {
     NSRecursiveLock *lock = wq_hd_lock();
     [lock lock];
@@ -1327,6 +1328,20 @@ void wq_hotdog_token_clear(void)
     [lock unlock];
     for (NSNumber *handle in handles.allValues) wq_hd_release_token(handle.longLongValue);
 }
+
+#ifdef WQ_HOTDOG_TESTING
+// 单独链接本文件的宿主测试（WQGrantCacheTests、WQAccessScanTests）用：直接设置内存中
+// 被覆盖的根，不 consume 任何东西，所以没有 handle。nil 或空数组表示没有覆盖任何路径。
+// 正式构建不编译。
+void wq_test_hotdog_set_token_roots(NSArray<NSString *> *_Nullable roots)
+{
+    NSRecursiveLock *lock = wq_hd_lock();
+    [lock lock];
+    gHDTokenRoots = roots.count ? [NSSet setWithArray:roots] : nil;
+    gHDTokenHandles = nil;
+    [lock unlock];
+}
+#endif
 
 #pragma mark - connection
 

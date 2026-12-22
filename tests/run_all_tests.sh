@@ -103,8 +103,8 @@ compile_run WQAccessMutationTests WQLocalization.m tests/WQAccessMutationTests.m
 compile_run WQAccessTreeTests WQLocalization.m tests/WQAccessTreeTests.m WQCore.m WQHotdog.m
 compile_run WQAccessMeasureTests WQLocalization.m tests/WQAccessMeasureTests.m WQCore.m WQHotdog.m
 compile_run WQAccessCopyTests WQLocalization.m tests/WQAccessCopyTests.m WQCore.m WQHotdog.m
-compile_run WQGrantCacheTests WQLocalization.m tests/WQGrantCacheTests.m WQCore.m WQHotdog.m
-compile_run WQAccessScanTests WQLocalization.m tests/WQAccessScanTests.m WQCore.m WQHotdog.m
+compile_run WQGrantCacheTests -DWQ_HOTDOG_TESTING WQLocalization.m tests/WQGrantCacheTests.m WQCore.m WQHotdog.m
+compile_run WQAccessScanTests -DWQ_HOTDOG_TESTING WQLocalization.m tests/WQAccessScanTests.m WQCore.m WQHotdog.m
 compile_run WQScanRecoveryTests -DWQ_ACCESS_TESTING WQScanTask.m WQLocalization.m tests/WQScanRecoveryTests.m WQCore.m WQHotdog.m
 compile_run WQScanInodeCheckpointTests WQLocalization.m tests/WQScanInodeCheckpointTests.m WQCore.m WQHotdog.m
 compile_run WQAppsCopyTests WQLocalization.m tests/WQAppsCopyTests.m WQCore.m WQHotdog.m
