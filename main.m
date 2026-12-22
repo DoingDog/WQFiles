@@ -10177,8 +10177,9 @@ static NSString *const kWQTroubleshootingResetFooter =
 static NSString *const kWQSandboxTokenNote =
     @"Sandbox Token: paste the token copied from Facet (About → Sandbox Token → Activate & Copy Token) to use hotd0g without a folder. It covers App Data, Media and Library, and must be copied again after the device restarts.";
 
-// Three keys: the Reset paragraph and the sandbox token sentence are each
-// translated in every table, apart from the hotd0g paragraph.
+// The three keys below (the hotd0g paragraph, the sandbox token sentence shared
+// with the Access Route chooser's message, and the Reset paragraph) are each
+// translated in every table.
 static NSString *wq_troubleshooting_footer(void)
 {
     return [NSString stringWithFormat:@"%@\n\n%@\n\n%@",
@@ -10393,7 +10394,8 @@ static void wq_configure_sandbox_token_row(UITableViewCell *cell)
 // in meanwhile; only that one is closed afterwards (as the carrier test does),
 // never whatever else `host` shows. Then the lists that go through the token
 // are dropped so they fill again, `done` reloads the rows, and the result is
-// shown: the covered roots, or that nothing in the text consumed.
+// shown: the covered roots when a line of the text was accepted, or that
+// nothing in it was.
 static void wq_import_sandbox_token(UIViewController *host, void (^done)(void))
 {
     NSString *raw = UIPasteboard.generalPasteboard.hasStrings ? UIPasteboard.generalPasteboard.string : nil;
@@ -10409,7 +10411,10 @@ static void wq_import_sandbox_token(UIViewController *host, void (^done)(void))
                                                     UIAlertControllerStyleAlert);
     [host presentViewController:waiting animated:YES completion:nil];
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
-        NSArray<NSString *> *roots = wq_hotdog_token_import(raw);
+        // The result goes by `accepted`, not by the roots: a text whose lines
+        // are all refused leaves the roots covered before as they are.
+        BOOL accepted = NO;
+        NSArray<NSString *> *roots = wq_hotdog_token_import(raw, &accepted);
         // The grant cache keeps the marker (WQAccess.h) for every path the
         // old text covered. When the new text covers fewer roots, those
         // paths would stay "granted" and the next open would fail with
@@ -10423,7 +10428,7 @@ static void wq_import_sandbox_token(UIViewController *host, void (^done)(void))
                 UIViewController *h = weakHost ?: wq_top_view_controller();
                 if (!h) return;
                 // The token text never reaches a message: only what it covers.
-                NSString *result = roots.count
+                NSString *result = accepted
                     ? WQLocalizedFormat(@"Sandbox token active: %@", [roots componentsJoinedByString:@", "])
                     : WQLocalized(@"Invalid or expired sandbox token. Copy it again from Facet.");
                 wq_alert(h, @"Sandbox Token", WQVerbatim(result));
