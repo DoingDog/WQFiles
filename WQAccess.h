@@ -366,6 +366,11 @@ BOOL wq_system_areas_reachable(void);
 // one only hotd0g is used, which never reaches /private/var/containers (#103).
 // Reads the entitlement only, so it is cheap on the main thread.
 BOOL wq_system_areas_offered(void);
+// Stage 0 diagnostic, only called by builds compiled with -DWQ_SPLORK_PROBE:
+// tests the legacy includePath query for App Bundles, System Data and
+// SystemGroups, logs the result, and reads/lists only. It never writes to
+// those targets. No-op below iOS 26 or without an App Group.
+void wq_probe_extended_scopes(NSArray<NSString *> *_Nullable extraTargets);
 NSArray<NSString *> *_Nullable wq_enumerate(NSString *dir, int64_t maxInode,
                                             WQScanCancellation *_Nullable cancellation,
                                             void (^_Nullable progress)(int64_t done, int64_t total, NSUInteger found));

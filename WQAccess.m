@@ -136,7 +136,14 @@ typedef struct __SecTask *SecTaskRef;
 extern SecTaskRef SecTaskCreateFromSelf(CFAllocatorRef allocator);
 extern CFTypeRef SecTaskCopyValueForEntitlement(SecTaskRef task, CFStringRef entitlement, CFErrorRef *error);
 
-static int64_t wq_query_token_ex(NSString *group, BOOL altFlags, BOOL consumeIt, NSString **covered);
+// worse_query's query flags. The legacy extended probe adds includePath too
+// (the class-7 Caches symlink then resolves to the target, as Splork/Gester
+// describe).
+static const uint64_t kWQTokenFlagsStandard = 0x0000008000000000ULL;
+static const uint64_t kWQTokenFlagsAlt = 0x0000000800000000ULL;
+static const uint64_t kWQTokenFlagsIncludePath = 0x0000008100000000ULL;
+
+static int64_t wq_query_token_ex(NSString *group, uint64_t flags, BOOL consumeIt, NSString **covered);
 
 // The App Group folder a token is issued for, read from an unused token
 // (its last field is ".../AppGroup/<UUID>/Library/Caches"). Under
@@ -146,7 +153,7 @@ static NSString *wq_token_group_root(NSString *group)
 {
     for (int alt = 0; alt < 2; alt++) {
         NSString *covered = nil;
-        (void)wq_query_token_ex(group, alt == 1, NO, &covered);
+        (void)wq_query_token_ex(group, alt ? kWQTokenFlagsAlt : kWQTokenFlagsStandard, NO, &covered);
         NSString *root = WQGroupRootFromTokenPath(covered);
         if (root) return root;
     }
@@ -304,14 +311,9 @@ typedef const char *(*co_get_id_fn)(void *);
 
 static void wq_release_handle(int64_t handle);
 
-static int64_t wq_query_token(NSString *group, BOOL altFlags)
-{
-    return wq_query_token_ex(group, altFlags, YES, NULL);
-}
-
 // `consumeIt` NO: only ask, for *covered (the path the token is issued for,
 // its last field) without using the token.
-static int64_t wq_query_token_ex(NSString *group, BOOL altFlags, BOOL consumeIt, NSString **covered)
+static int64_t wq_query_token_ex(NSString *group, uint64_t flags, BOOL consumeIt, NSString **covered)
 {
     if (covered) *covered = nil;
     static void *mgr;
@@ -347,7 +349,7 @@ static int64_t wq_query_token_ex(NSString *group, BOOL altFlags, BOOL consumeIt,
         xpc_object_t ident = xpc_string_create(group.UTF8String);
         setGroups(query, ident);
         setPart(query, 3);   // Library/Caches
-        setFlags(query, altFlags ? 0x0000000800000000ULL : 0x0000008000000000ULL);
+        setFlags(query, flags);
         void *result = single(query);
         // Once, for the Log: the container the token is issued for. It must
         // be the folder whose Library/Caches was swapped (LiveContainer, #65).
@@ -365,7 +367,9 @@ static int64_t wq_query_token_ex(NSString *group, BOOL altFlags, BOOL consumeIt,
             described++;
             NSString *text = @(token) ?: @"";
             NSRange cut = [text rangeOfString:@";"];
-            wq_log(@"grant: token (%@ flags) covers: %@", altFlags ? @"other" : @"standard",
+            NSString *which = flags == kWQTokenFlagsStandard ? @"standard" :
+                              flags == kWQTokenFlagsAlt ? @"other" : @"includePath";
+            wq_log(@"grant: token (%@ flags 0x%llx) covers: %@", which, (unsigned long long)flags,
                    cut.location == NSNotFound ? @"(unreadable)" : [text substringFromIndex:NSMaxRange(cut)]);
         }
         if (token && covered) {
@@ -458,8 +462,9 @@ static void wq_log_recovery_failure(NSString *libraryPath, int error, NSString *
     wq_log(@"token cache recovery failed: %@; preserved contents retained. Every folder outside WQ Files is refused until this is repaired: Settings → Reset Access Cache.", line);
 }
 
-static int64_t wq_query(NSString *target, BOOL altFlags)
+static int64_t wq_query_flags_covered(NSString *target, uint64_t flags, NSString **covered)
 {
+    if (covered) *covered = nil;
     // worse_query does not exist before iOS 26. Never touch its App Group
     // cache swap there: on iOS 17/18 hotd0g is the only route.
     if (NSProcessInfo.processInfo.operatingSystemVersion.majorVersion < 26) return -1;
@@ -488,7 +493,7 @@ static int64_t wq_query(NSString *target, BOOL altFlags)
         // Keep the exact Caches swap point required by worse_query, but preserve
         // its original inode and nested contents. Next acquisition recovers an
         // interrupted swap from the durable marker, before doing another query.
-        if (WQCacheSwapBegin(library, target)) handle = wq_query_token(group, altFlags);
+        if (WQCacheSwapBegin(library, target)) handle = wq_query_token_ex(group, flags, YES, covered);
         else {
             // Library/Caches isn't in a state a query can start from, e.g. a
             // link another worse_query app sharing the App Group left behind
@@ -517,6 +522,11 @@ static int64_t wq_query(NSString *target, BOOL altFlags)
         close(library);
     }
     return handle;
+}
+
+static int64_t wq_query(NSString *target, BOOL altFlags)
+{
+    return wq_query_flags_covered(target, altFlags ? kWQTokenFlagsAlt : kWQTokenFlagsStandard, NULL);
 }
 
 BOOL wq_reset_access_cache(NSString **errorText)
@@ -938,6 +948,127 @@ static BOOL wq_grant_unchecked(NSString *path)
         if (stored) return YES;
     }
     return NO;
+}
+
+#pragma mark - Stage 0 extended-scope probe
+
+static int wq_probe_count_entries(NSString *path, int *outError)
+{
+    DIR *dir = opendir(path.fileSystemRepresentation);
+    if (!dir) { if (outError) *outError = errno ?: EIO; return -1; }
+    int count = 0;
+    struct dirent *entry;
+    while ((entry = readdir(dir))) {
+        if (!strcmp(entry->d_name, ".") || !strcmp(entry->d_name, "..")) continue;
+        count++;
+    }
+    int error = errno;
+    closedir(dir);
+    if (outError) *outError = error;
+    return count;
+}
+
+// One probe target: ask with the given flags, then open/list only. No target
+// content is read or written; the temporary App Group Caches swap is the one
+// the existing worse_query path already performs.
+static void wq_probe_one(NSString *target, uint64_t flags, NSString *kind)
+{
+    struct stat st;
+    BOOL exists = lstat(target.fileSystemRepresentation, &st) == 0;
+    int statError = exists ? 0 : errno;
+    NSString *covered = nil;
+    [gGrantAcquireLock lock];
+    int64_t handle = wq_query_flags_covered(target, flags, &covered);
+    [gGrantAcquireLock unlock];
+
+    int openError = 0;
+    int fd = open(target.fileSystemRepresentation, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
+    if (fd >= 0) close(fd); else openError = errno ?: EIO;
+
+    int listError = 0;
+    int entries = -1;
+    if (handle >= 0) entries = wq_probe_count_entries(target, &listError);
+    NSString *listSuffix = handle < 0 ? @" (no token)"
+        : entries >= 0 ? @"" : [NSString stringWithFormat:@" (%@)", wq_errno(listError)];
+    wq_log(@"extended probe: [%@] %@ flags=0x%llx exists=%d%@ handle=%lld covered=%@ open=%d%@ entries=%d%@",
+           kind, target, (unsigned long long)flags, exists,
+           exists ? @"" : [NSString stringWithFormat:@" (%@)", wq_errno(statError)],
+           (long long)handle, covered.length ? covered : @"-", fd >= 0,
+           fd >= 0 ? @"" : [NSString stringWithFormat:@" (%@)", wq_errno(openError)],
+           entries, listSuffix);
+    if (handle >= 0) wq_release_handle(handle);
+}
+
+// Stage 0 diagnostic. Compile with -DWQ_SPLORK_PROBE and launch; Health calls
+// this once. It tests the iOS 26-27.2 legacy includePath mode only, so on
+// 27.3+ the legacy probes are expected to fail (the Splork root-swap race is
+// not part of Stage 0).
+void wq_probe_extended_scopes(NSArray<NSString *> *extraTargets)
+{
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        NSOperatingSystemVersion os = NSProcessInfo.processInfo.operatingSystemVersion;
+        wq_log(@"extended probe: start iOS %ld.%ld.%ld; legacy class-7/part-3 includePath=0x%llx, read-only",
+               (long)os.majorVersion, (long)os.minorVersion, (long)os.patchVersion,
+               (unsigned long long)kWQTokenFlagsIncludePath);
+        if (os.majorVersion < 26) {
+            wq_log(@"extended probe: skipped (the probe covers iOS 26 and later)");
+            return;
+        }
+        NSString *group = wq_app_group();
+        if (!group.length) {
+            wq_log(@"extended probe: skipped (no App Group)");
+            return;
+        }
+        wq_log(@"extended probe: App Group %@", group);
+        if (os.majorVersion == 27 && os.minorVersion >= 3)
+            wq_log(@"extended probe: iOS 27.3+ canonicalizes the legacy Caches symlink; this only records the legacy result");
+        wq_grants_init();
+
+        // Controls: the same query with the existing standard flags, then
+        // with includePath. If includePath breaks these, the probe flags are
+        // not the issue; a failure only on the system targets is the result.
+        NSString *appData = @"/private/var/mobile/Containers/Data/Application";
+        NSString *appGroups = @"/private/var/mobile/Containers/Shared/AppGroup";
+        wq_probe_one(appData, kWQTokenFlagsStandard, @"control standard");
+        wq_probe_one(appData, kWQTokenFlagsIncludePath, @"control includePath");
+        wq_probe_one(appGroups, kWQTokenFlagsStandard, @"control standard");
+        wq_probe_one(appGroups, kWQTokenFlagsIncludePath, @"control includePath");
+
+        // The targets Stage 1 would add. The bundle parent is the useful
+        // one; a real bundle below it tells us whether a child path works
+        // when the parent does not.
+        wq_probe_one(@"/private/var/containers/Bundle/Application", kWQTokenFlagsIncludePath, @"app bundles");
+        for (NSString *target in extraTargets) {
+            if (![target isKindOfClass:NSString.class]) continue;
+            NSString *normalized = wq_norm(target);
+            if ([normalized hasPrefix:@"/private/var/containers/Bundle/Application/"])
+                wq_probe_one(normalized, kWQTokenFlagsIncludePath, @"bundle child");
+        }
+
+        wq_probe_one(@"/private/var/containers/Data/System", kWQTokenFlagsIncludePath, @"system data");
+        wq_probe_one(@"/private/var/containers/Shared/SystemGroup", kWQTokenFlagsIncludePath, @"system groups");
+
+        NSArray<NSString *> *groupRoot = @[
+            @"systemgroup.com.apple.lsd.iconscache",
+            @"systemgroup.com.apple.osanalytics",
+            @"systemgroup.com.apple.configurationprofiles",
+            @"systemgroup.com.apple.mobilegestaltcache",
+            @"systemgroup.com.apple.ManagedSettings",
+            @"systemgroup.com.apple.lsd.identifiers",
+        ];
+        for (NSString *name in groupRoot) {
+            NSString *target = [@"/private/var/containers/Shared/SystemGroup" stringByAppendingPathComponent:name];
+            wq_probe_one(target, kWQTokenFlagsIncludePath, @"system group child");
+        }
+        wq_probe_one(@"/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.mobilegestaltcache/Library/Caches",
+                    kWQTokenFlagsIncludePath, @"mobilegestalt caches");
+        wq_probe_one(@"/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.lsd.iconscache/Library/Caches",
+                    kWQTokenFlagsIncludePath, @"lsd icon caches");
+        wq_probe_one(@"/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.osanalytics/Library/Logs/CrashReporter",
+                    kWQTokenFlagsIncludePath, @"crash logs");
+        wq_log(@"extended probe: done");
+    });
 }
 
 static BOOL wq_is_denied(int err) { return err == EPERM || err == EACCES; }
