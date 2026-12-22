@@ -1458,3 +1458,11 @@
 "Upload failed: the connection was lost. Keep WQ Files open and on screen until the upload finishes." = "Upphleðsla mistókst: tengingin rofnaði. Hafðu WQ Files opið og á skjánum þar til upphleðslunni lýkur.";
 "Sharing stopped because WQ Files went to the background. An upload that was still running did not finish." = "Deiling stöðvaðist vegna þess að WQ Files fór í bakgrunn. Upphleðsla sem var enn í gangi kláraðist ekki.";
 "Compact List" = "Þéttur listi";
+"Folder already exists" = "Mappan er þegar til";
+"%@ already exists here. Merging replaces files with the same name (each is backed up first) and keeps all other files. Close the app that uses them first." = "%@ er þegar til hér. Sameining skiptir út skrám með sama heiti (afrit er tekið af hverri fyrst) og heldur öllum öðrum skrám. Lokaðu fyrst forritinu sem notar þær.";
+"Merge and Replace" = "Sameina og skipta út";
+"Files replaced: %lu. The previous versions are in Backups." = "Skrár sem skipt var út: %lu. Fyrri útgáfur eru í Afritum.";
+"Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "Ekki flutt inn: %@ er ekki sams konar atriði hér og í innflutningnum (skrá, mappa eða tengill).";
+"The import stopped, and everything was put back as it was." = "Innflutningurinn stöðvaðist og öllu var komið í fyrra horf.";
+"The import stopped, and some items could not be put back. The previous versions are in Backups." = "Innflutningurinn stöðvaðist og ekki tókst að koma sumum atriðum í fyrra horf. Fyrri útgáfur eru í Afritum.";
+"Nothing was changed." = "Ekkert var breytt.";

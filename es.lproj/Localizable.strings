@@ -1458,3 +1458,11 @@
 "Upload failed: the connection was lost. Keep WQ Files open and on screen until the upload finishes." = "Error al subir: se perdió la conexión. Mantén WQ Files abierto y en pantalla hasta que termine la subida.";
 "Sharing stopped because WQ Files went to the background. An upload that was still running did not finish." = "Se dejó de compartir porque WQ Files pasó a segundo plano. Una subida que seguía en curso no terminó.";
 "Compact List" = "Lista compacta";
+"Folder already exists" = "La carpeta ya existe";
+"%@ already exists here. Merging replaces files with the same name (each is backed up first) and keeps all other files. Close the app that uses them first." = "%@ ya existe aquí. Al combinar se reemplazan los archivos con el mismo nombre (antes se hace una copia de seguridad de cada uno) y se conservan todos los demás. Cierra primero la app que los usa.";
+"Merge and Replace" = "Combinar y reemplazar";
+"Files replaced: %lu. The previous versions are in Backups." = "Archivos reemplazados: %lu. Las versiones anteriores están en “Copias de seguridad”.";
+"Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "No se ha importado: %@ no es aquí el mismo tipo de elemento que en la importación (archivo, carpeta o enlace).";
+"The import stopped, and everything was put back as it was." = "La importación se ha detenido y todo se ha dejado como estaba.";
+"The import stopped, and some items could not be put back. The previous versions are in Backups." = "La importación se ha detenido y algunos elementos no se han podido restablecer. Las versiones anteriores están en “Copias de seguridad”.";
+"Nothing was changed." = "No se ha cambiado nada.";

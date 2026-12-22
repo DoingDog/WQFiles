@@ -395,6 +395,17 @@ BOOL wq_copy_contents(NSString *srcDir, NSString *dstDir, NSString *_Nullable *_
 BOOL wq_copy_tree_new(NSString *srcDir, NSString *dstDir, BOOL (^_Nullable cancelled)(void),
                       NSString *_Nullable *_Nullable errorText);
 
+// Merges the folder srcDir into the existing folder dstDir (issue #132): new
+// items are added, files of the same name are replaced (all backed up into one
+// unit first), everything else stays. A SQLite database is replaced as a set:
+// a -wal or -journal here that the import doesn't bring is backed up with it
+// and emptied, so its rows are never applied to the imported file.
+// The whole import is checked before the first write (a file where the import
+// has a folder, a database in use, no write access, too little space), and a
+// failure after that puts everything back. *replaced counts replaced files.
+BOOL wq_merge_tree(NSString *srcDir, NSString *dstDir, NSUInteger *_Nullable replaced,
+                   NSString *_Nullable *_Nullable errorText);
+
 // MCM container identifier (bundle or group id) of a container folder.
 NSString *_Nullable wq_container_label(NSString *dir);
 // Extra source for wq_container_label, tried after the identifier attribute and

@@ -1458,3 +1458,11 @@
 "Upload failed: the connection was lost. Keep WQ Files open and on screen until the upload finishes." = "Uploaden mislukt: de verbinding is verbroken. Houd WQ Files open en op het scherm tot het uploaden klaar is.";
 "Sharing stopped because WQ Files went to the background. An upload that was still running did not finish." = "Het delen is gestopt omdat WQ Files naar de achtergrond ging. Een upload die nog bezig was, is niet voltooid.";
 "Compact List" = "Compacte lijst";
+"Folder already exists" = "Map bestaat al";
+"%@ already exists here. Merging replaces files with the same name (each is backed up first) and keeps all other files. Close the app that uses them first." = "%@ bestaat hier al. Samenvoegen vervangt bestanden met dezelfde naam (van elk wordt eerst een back-up gemaakt) en behoudt alle andere bestanden. Sluit eerst de app die ze gebruikt.";
+"Merge and Replace" = "Voeg samen en vervang";
+"Files replaced: %lu. The previous versions are in Backups." = "Vervangen bestanden: %lu. De vorige versies staan in Back-ups.";
+"Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "Niet geïmporteerd: %@ is hier niet hetzelfde soort onderdeel als in de import (bestand, map of koppeling).";
+"The import stopped, and everything was put back as it was." = "De import is gestopt en alles is teruggezet zoals het was.";
+"The import stopped, and some items could not be put back. The previous versions are in Backups." = "De import is gestopt en sommige onderdelen konden niet worden teruggezet. De vorige versies staan in Back-ups.";
+"Nothing was changed." = "Er is niets gewijzigd.";

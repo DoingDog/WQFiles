@@ -1458,3 +1458,11 @@
 "Upload failed: the connection was lost. Keep WQ Files open and on screen until the upload finishes." = "Muat naik gagal: sambungan terputus. Biarkan WQ Files terbuka dan pada skrin sehingga muat naik selesai.";
 "Sharing stopped because WQ Files went to the background. An upload that was still running did not finish." = "Perkongsian dihentikan kerana WQ Files berjalan di latar belakang. Muat naik yang masih berjalan tidak selesai.";
 "Compact List" = "Senarai padat";
+"Folder already exists" = "Folder sudah wujud";
+"%@ already exists here. Merging replaces files with the same name (each is backed up first) and keeps all other files. Close the app that uses them first." = "%@ sudah wujud di sini. Penggabungan menggantikan fail dengan nama yang sama (setiap satu disandarkan dahulu) dan mengekalkan semua fail lain. Tutup dahulu aplikasi yang menggunakannya.";
+"Merge and Replace" = "Gabung dan Ganti";
+"Files replaced: %lu. The previous versions are in Backups." = "Fail yang digantikan: %lu. Versi sebelumnya berada dalam Sandaran.";
+"Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "Tidak diimport: %@ di sini bukan jenis item yang sama seperti dalam import (fail, folder atau pautan).";
+"The import stopped, and everything was put back as it was." = "Import terhenti, dan semuanya dikembalikan seperti asal.";
+"The import stopped, and some items could not be put back. The previous versions are in Backups." = "Import terhenti, dan sesetengah item tidak dapat dikembalikan. Versi sebelumnya berada dalam Sandaran.";
+"Nothing was changed." = "Tiada apa-apa diubah.";

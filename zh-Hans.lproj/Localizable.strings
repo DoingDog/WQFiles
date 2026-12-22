@@ -1458,3 +1458,11 @@
 "Upload failed: the connection was lost. Keep WQ Files open and on screen until the upload finishes." = "上传失败：连接已断开。请让 WQ Files 保持打开并显示在屏幕上，直到上传完成。";
 "Sharing stopped because WQ Files went to the background. An upload that was still running did not finish." = "WQ Files 进入后台，共享已停止。仍在进行的上传未能完成。";
 "Compact List" = "紧凑列表";
+"Folder already exists" = "文件夹已存在";
+"%@ already exists here. Merging replaces files with the same name (each is backed up first) and keeps all other files. Close the app that uses them first." = "%@ 在此处已存在。合并会替换同名文件（每个文件都会先备份），并保留所有其他文件。请先关闭正在使用这些文件的 App。";
+"Merge and Replace" = "合并并替换";
+"Files replaced: %lu. The previous versions are in Backups." = "已替换的文件：%lu。之前的版本保留在“备份”中。";
+"Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "未导入：%@ 在此处与导入内容中的项目类型不同（文件、文件夹或链接）。";
+"The import stopped, and everything was put back as it was." = "导入已停止，所有内容都已恢复原状。";
+"The import stopped, and some items could not be put back. The previous versions are in Backups." = "导入已停止，部分项目无法恢复原状。之前的版本保留在“备份”中。";
+"Nothing was changed." = "未更改任何内容。";

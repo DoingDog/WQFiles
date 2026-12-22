@@ -1458,3 +1458,11 @@
 "Upload failed: the connection was lost. Keep WQ Files open and on screen until the upload finishes." = "பதிவேற்றம் தோல்வியடைந்தது: இணைப்பு துண்டிக்கப்பட்டது. பதிவேற்றம் முடியும் வரை WQ Files-ஐத் திறந்து திரையில் வைத்திருங்கள்.";
 "Sharing stopped because WQ Files went to the background. An upload that was still running did not finish." = "WQ Files பின்னணிக்குச் சென்றதால் பகிர்வு நிறுத்தப்பட்டது. நடந்துகொண்டிருந்த ஒரு பதிவேற்றம் முடியவில்லை.";
 "Compact List" = "சுருக்கமான பட்டியல்";
+"Folder already exists" = "கோப்புறை ஏற்கனவே உள்ளது";
+"%@ already exists here. Merging replaces files with the same name (each is backed up first) and keeps all other files. Close the app that uses them first." = "%@ ஏற்கனவே இங்கே உள்ளது. ஒன்றிணைப்பது அதே பெயருள்ள கோப்புகளை மாற்றும் (முதலில் ஒவ்வொன்றுக்கும் காப்புப்பிரதி எடுக்கப்படும்), மற்ற எல்லாக் கோப்புகளையும் வைத்திருக்கும். அவற்றைப் பயன்படுத்தும் செயலியை முதலில் மூடவும்.";
+"Merge and Replace" = "ஒன்றிணைத்து மாற்று";
+"Files replaced: %lu. The previous versions are in Backups." = "மாற்றப்பட்ட கோப்புகள்: %lu. முந்தைய பதிப்புகள் Backups-இல் உள்ளன.";
+"Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "இறக்குமதி செய்யப்படவில்லை: %@ இங்கும் இறக்குமதியிலும் ஒரே வகை உருப்படி அல்ல (கோப்பு, கோப்புறை அல்லது இணைப்பு).";
+"The import stopped, and everything was put back as it was." = "இறக்குமதி நின்றது, அனைத்தும் முன்பிருந்தபடி மீட்டமைக்கப்பட்டன.";
+"The import stopped, and some items could not be put back. The previous versions are in Backups." = "இறக்குமதி நின்றது, சில உருப்படிகளை மீட்டமைக்க முடியவில்லை. முந்தைய பதிப்புகள் Backups-இல் உள்ளன.";
+"Nothing was changed." = "எதுவும் மாற்றப்படவில்லை.";

@@ -6028,15 +6028,51 @@ static NSSet<NSString *> *wq_backed_up_bundle_ids(void)
     }];
 }
 
+// A folder of the same name here: merge into it or keep both (issue #132).
+// Importing "Documents" beside an app's own Documents helps nobody.
 - (void)importFolders:(NSArray<NSURL *> *)urls
+{
+    NSString *dir = _path;
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        NSMutableArray<NSString *> *here = [NSMutableArray new];
+        for (NSURL *url in urls) {
+            struct stat st;
+            // Only a real folder is merged into, never a link to one.
+            if (wq_stat([dir stringByAppendingPathComponent:url.lastPathComponent], &st) && S_ISDIR(st.st_mode))
+                [here addObject:url.lastPathComponent];
+        }
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (!here.count) { [self importFolders:urls merging:nil]; return; }
+            UIAlertController *ask = wq_alert_controller(@"Folder already exists",
+                WQVerbatim(WQLocalizedFormat(@"%@ already exists here. Merging replaces files with the same name (each is backed up first) and keeps all other files. Close the app that uses them first.",
+                                  [here componentsJoinedByString:@", "])), UIAlertControllerStyleAlert);
+            [ask addAction:wq_alert_action(@"Cancel", UIAlertActionStyleCancel, nil)];
+            [ask addAction:wq_alert_action(@"Keep Both", UIAlertActionStyleDefault, ^(UIAlertAction *__unused a) {
+                [self importFolders:urls merging:nil];
+            })];
+            [ask addAction:wq_alert_action(@"Merge and Replace", UIAlertActionStyleDestructive, ^(UIAlertAction *__unused a) {
+                [self importFolders:urls merging:[NSSet setWithArray:here]];
+            })];
+            [self presentViewController:ask animated:YES completion:nil];
+        });
+    });
+}
+
+// `merge`: names of folders here to merge into; the others get a free name.
+- (void)importFolders:(NSArray<NSURL *> *)urls merging:(NSSet<NSString *> *)merge
 {
     NSString *dir = _path;
     [self runBusy:WQLocalized(@"Importing") failure:WQLocalizedNullable(@"Import failed") work:^BOOL(NSString **error, NSString **note) {
         NSMutableSet<NSString *> *claimed = [NSMutableSet new];
         NSMutableArray<NSString *> *renamed = [NSMutableArray new];
+        NSUInteger replacedFiles = 0;
         for (NSURL *url in urls) {
             BOOL scoped = [url startAccessingSecurityScopedResource];
-            NSString *name = wq_free_name_in(dir, url.lastPathComponent, claimed);
+            // Two picked folders can share a name: only the first is merged.
+            BOOL merging = [merge containsObject:url.lastPathComponent] && ![claimed containsObject:url.lastPathComponent.lowercaseString];
+            NSString *name = merging ? url.lastPathComponent : wq_free_name_in(dir, url.lastPathComponent, claimed);
+            if (merging) [claimed addObject:name.lowercaseString];
+            __block NSUInteger replaced = 0;
             __block BOOL ok = NO;
             __block NSString *e = nil;
             if (name) {
@@ -6046,7 +6082,8 @@ static NSSet<NSString *> *wq_backed_up_bundle_ids(void)
                 [[NSFileCoordinator new] coordinateReadingItemAtURL:url options:0 error:&coordError byAccessor:^(NSURL *readable) {
                     NSString *copyError = nil;
                     // All or nothing, never replacing an item that appeared meanwhile.
-                    ok = wq_copy_tree_new(readable.path, dest, nil, &copyError);
+                    if (merging) ok = wq_merge_tree(readable.path, dest, &replaced, &copyError);
+                    else ok = wq_copy_tree_new(readable.path, dest, nil, &copyError);
                     e = copyError;
                 }];
                 if (coordError) e = e ?: coordError.localizedDescription;
@@ -6054,13 +6091,17 @@ static NSSet<NSString *> *wq_backed_up_bundle_ids(void)
                 e = WQLocalized(@"No free name in this folder");
             }
             if (scoped) [url stopAccessingSecurityScopedResource];
-            wq_log(@"import folder: %@ -> %@/%@: %@", url.path, dir, name, ok ? @"OK" : e);
+            wq_log(@"import folder: %@ -> %@/%@%@: %@", url.path, dir, name, merging ? @" (merged)" : @"", ok ? @"OK" : e);
+            replacedFiles += replaced;
             if (!ok) { *error = [NSString stringWithFormat:@"%@: %@", url.lastPathComponent, e ?: WQLocalized(@"failed")]; return NO; }
             if (![name isEqualToString:url.lastPathComponent]) [renamed addObject:name];
         }
+        NSMutableArray<NSString *> *notes = [NSMutableArray new];
+        if (replacedFiles) [notes addObject:WQLocalizedFormat(@"Files replaced: %lu. The previous versions are in Backups.", (unsigned long)replacedFiles)];
         if (renamed.count)
-            *note = WQLocalizedFormat(@"A folder with the same name already existed, so the import is named %@.",
-                     [renamed componentsJoinedByString:@", "]);
+            [notes addObject:WQLocalizedFormat(@"A folder with the same name already existed, so the import is named %@.",
+                     [renamed componentsJoinedByString:@", "])];
+        if (notes.count) *note = [notes componentsJoinedByString:@"\n\n"];
         return YES;
     }];
 }

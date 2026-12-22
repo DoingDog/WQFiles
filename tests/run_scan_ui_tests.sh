@@ -60,6 +60,12 @@ xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" minimal-home
 wait_marker minimal-home-shown
 xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/minimal-home.png"
 xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
+# Import Folder over an existing folder asks and merges (#132).
+xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" merge-folder
+wait_marker merge-asked
+xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/merge-folder.png"
+wait_marker merge-done
+xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
 # WebP opens as a picture and GIFs play (#129).
 xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" pictures
 wait_marker pictures-shown
@@ -85,4 +91,4 @@ xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
 xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" wifi-upload
 wait_marker wifi-upload-done
 xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
-printf 'UIKit navigation, reconstruction, background/foreground, relaunch, windows, Wi-Fi upload, text search, compact list, Apps list and picture checks: PASS\nArtifacts: %s\n' "$OUT"
+printf 'UIKit navigation, reconstruction, background/foreground, relaunch, windows, Wi-Fi upload, text search, compact list, Apps list, picture and folder merge checks: PASS\nArtifacts: %s\n' "$OUT"

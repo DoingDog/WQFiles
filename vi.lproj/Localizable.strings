@@ -1458,3 +1458,11 @@
 "Upload failed: the connection was lost. Keep WQ Files open and on screen until the upload finishes." = "Tải lên thất bại: mất kết nối. Hãy giữ WQ Files mở và hiển thị trên màn hình cho đến khi tải lên xong.";
 "Sharing stopped because WQ Files went to the background. An upload that was still running did not finish." = "Đã dừng chia sẻ vì WQ Files chuyển sang chạy nền. Một lượt tải lên đang chạy đã không hoàn tất.";
 "Compact List" = "Danh sách thu gọn";
+"Folder already exists" = "Thư mục đã tồn tại";
+"%@ already exists here. Merging replaces files with the same name (each is backed up first) and keeps all other files. Close the app that uses them first." = "%@ đã tồn tại ở đây. Việc gộp sẽ thay thế các tệp trùng tên (mỗi tệp được sao lưu trước) và giữ lại tất cả các tệp khác. Hãy đóng ứng dụng đang dùng chúng trước.";
+"Merge and Replace" = "Gộp và Thay thế";
+"Files replaced: %lu. The previous versions are in Backups." = "Số tệp đã thay thế: %lu. Các phiên bản trước nằm trong Bản sao lưu.";
+"Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "Chưa nhập: %@ ở đây không cùng loại với mục trong dữ liệu nhập (tệp, thư mục hoặc liên kết).";
+"The import stopped, and everything was put back as it was." = "Quá trình nhập đã dừng và mọi thứ được đưa về như cũ.";
+"The import stopped, and some items could not be put back. The previous versions are in Backups." = "Quá trình nhập đã dừng và một số mục không thể đưa về như cũ. Các phiên bản trước nằm trong Bản sao lưu.";
+"Nothing was changed." = "Không có gì bị thay đổi.";

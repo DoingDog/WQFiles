@@ -1454,3 +1454,11 @@
 "Upload failed: the connection was lost. Keep WQ Files open and on screen until the upload finishes." = "Įkėlimas nepavyko: ryšys nutrūko. Laikykite WQ Files atidarytą ir ekrane, kol įkėlimas baigsis.";
 "Sharing stopped because WQ Files went to the background. An upload that was still running did not finish." = "Dalijimasis sustabdytas, nes WQ Files perėjo į foną. Dar vykęs įkėlimas nebuvo baigtas.";
 "Compact List" = "Kompaktiškas sąrašas";
+"Folder already exists" = "Aplankas jau yra";
+"%@ already exists here. Merging replaces files with the same name (each is backed up first) and keeps all other files. Close the app that uses them first." = "%@ čia jau yra. Suliejant pakeičiami failai tuo pačiu pavadinimu (prieš tai sukuriama kiekvieno atsarginė kopija), o visi kiti failai paliekami. Pirmiausia uždarykite juos naudojančią programą.";
+"Merge and Replace" = "Sulieti ir pakeisti";
+"Files replaced: %lu. The previous versions are in Backups." = "Pakeista failų: %lu. Ankstesnės versijos yra Atsarginėse kopijose.";
+"Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "Neimportuota: %@ čia nėra tos pačios rūšies elementas kaip importe (failas, aplankas ar nuoroda).";
+"The import stopped, and everything was put back as it was." = "Importavimas sustojo, ir viskas grąžinta į ankstesnę būseną.";
+"The import stopped, and some items could not be put back. The previous versions are in Backups." = "Importavimas sustojo, ir kai kurių elementų nepavyko grąžinti. Ankstesnės versijos yra Atsarginėse kopijose.";
+"Nothing was changed." = "Nieko nebuvo pakeista.";

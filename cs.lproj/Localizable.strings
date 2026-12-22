@@ -1458,3 +1458,11 @@
 "Upload failed: the connection was lost. Keep WQ Files open and on screen until the upload finishes." = "Nahrávání se nezdařilo: spojení se přerušilo. Nechte WQ Files otevřený na obrazovce, dokud nahrávání neskončí.";
 "Sharing stopped because WQ Files went to the background. An upload that was still running did not finish." = "Sdílení bylo zastaveno, protože WQ Files přešel na pozadí. Nahrávání, které ještě probíhalo, nebylo dokončeno.";
 "Compact List" = "Kompaktní seznam";
+"Folder already exists" = "Složka již existuje";
+"%@ already exists here. Merging replaces files with the same name (each is backed up first) and keeps all other files. Close the app that uses them first." = "%@ zde již existuje. Sloučení nahradí soubory se stejným názvem (každý se nejdřív zazálohuje) a všechny ostatní soubory ponechá. Nejprve zavřete aplikaci, která je používá.";
+"Merge and Replace" = "Sloučit a nahradit";
+"Files replaced: %lu. The previous versions are in Backups." = "Nahrazené soubory: %lu. Předchozí verze jsou v Zálohách.";
+"Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "Neimportováno: %@ zde není stejný druh položky jako v importu (soubor, složka nebo odkaz).";
+"The import stopped, and everything was put back as it was." = "Import se zastavil a vše bylo vráceno do původního stavu.";
+"The import stopped, and some items could not be put back. The previous versions are in Backups." = "Import se zastavil a některé položky se nepodařilo vrátit. Předchozí verze jsou v Zálohách.";
+"Nothing was changed." = "Nic se nezměnilo.";

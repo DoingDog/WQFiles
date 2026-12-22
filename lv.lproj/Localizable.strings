@@ -1458,3 +1458,11 @@
 "Upload failed: the connection was lost. Keep WQ Files open and on screen until the upload finishes." = "Augšupielāde neizdevās: savienojums pārtrūka. Turiet WQ Files atvērtu un ekrānā, līdz augšupielāde beidzas.";
 "Sharing stopped because WQ Files went to the background. An upload that was still running did not finish." = "Kopīgošana tika apturēta, jo WQ Files pārgāja fonā. Augšupielāde, kas vēl notika, netika pabeigta.";
 "Compact List" = "Kompakts saraksts";
+"Folder already exists" = "Mape jau pastāv";
+"%@ already exists here. Merging replaces files with the same name (each is backed up first) and keeps all other files. Close the app that uses them first." = "%@ šeit jau pastāv. Apvienošana aizstāj failus ar tādu pašu nosaukumu (katram vispirms tiek izveidots dublējums) un saglabā visus pārējos failus. Vispirms aizveriet lietotni, kas tos izmanto.";
+"Merge and Replace" = "Apvienot un aizstāt";
+"Files replaced: %lu. The previous versions are in Backups." = "Aizstātie faili: %lu. Iepriekšējās versijas atrodas dublējumos.";
+"Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "Nav importēts: %@ šeit nav tāda paša veida vienums kā importā (fails, mape vai saite).";
+"The import stopped, and everything was put back as it was." = "Importēšana tika pārtraukta, un viss tika atjaunots, kā bija.";
+"The import stopped, and some items could not be put back. The previous versions are in Backups." = "Importēšana tika pārtraukta, un dažus vienumus neizdevās atjaunot. Iepriekšējās versijas atrodas dublējumos.";
+"Nothing was changed." = "Nekas netika mainīts.";

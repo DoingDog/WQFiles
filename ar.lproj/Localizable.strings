@@ -1454,3 +1454,11 @@
 "Upload failed: the connection was lost. Keep WQ Files open and on screen until the upload finishes." = "فشل الرفع: انقطع الاتصال. أبقِ WQ Files مفتوحًا وظاهرًا على الشاشة حتى ينتهي الرفع.";
 "Sharing stopped because WQ Files went to the background. An upload that was still running did not finish." = "توقفت المشاركة لأن WQ Files انتقل إلى الخلفية. لم يكتمل رفع كان لا يزال جاريًا.";
 "Compact List" = "قائمة مضغوطة";
+"Folder already exists" = "المجلد موجود بالفعل";
+"%@ already exists here. Merging replaces files with the same name (each is backed up first) and keeps all other files. Close the app that uses them first." = "%@ موجود هنا بالفعل. يستبدل الدمج الملفات التي تحمل الاسم نفسه (يُنسخ كل منها احتياطياً أولاً) ويُبقي جميع الملفات الأخرى. أغلق التطبيق الذي يستخدمها أولاً.";
+"Merge and Replace" = "دمج واستبدال";
+"Files replaced: %lu. The previous versions are in Backups." = "الملفات المستبدلة: %lu. الإصدارات السابقة موجودة في «النسخ الاحتياطية».";
+"Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "لم يُستورد: %@ ليس من النوع نفسه هنا وفي المستورد (ملف أو مجلد أو رابط).";
+"The import stopped, and everything was put back as it was." = "توقف الاستيراد، وأُعيد كل شيء كما كان.";
+"The import stopped, and some items could not be put back. The previous versions are in Backups." = "توقف الاستيراد، وتعذّرت إعادة بعض العناصر. الإصدارات السابقة موجودة في «النسخ الاحتياطية».";
+"Nothing was changed." = "لم يتغيّر شيء.";

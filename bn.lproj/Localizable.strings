@@ -1458,3 +1458,11 @@
 "Upload failed: the connection was lost. Keep WQ Files open and on screen until the upload finishes." = "আপলোড ব্যর্থ হয়েছে: সংযোগ বিচ্ছিন্ন হয়েছে। আপলোড শেষ না হওয়া পর্যন্ত WQ Files খোলা ও স্ক্রিনে রাখুন।";
 "Sharing stopped because WQ Files went to the background. An upload that was still running did not finish." = "WQ Files ব্যাকগ্রাউন্ডে যাওয়ায় শেয়ারিং বন্ধ হয়েছে। চলমান একটি আপলোড শেষ হয়নি।";
 "Compact List" = "সংক্ষিপ্ত তালিকা";
+"Folder already exists" = "ফোল্ডারটি ইতিমধ্যে রয়েছে";
+"%@ already exists here. Merging replaces files with the same name (each is backed up first) and keeps all other files. Close the app that uses them first." = "%@ এখানে ইতিমধ্যে রয়েছে। একত্র করলে একই নামের ফাইলগুলো প্রতিস্থাপিত হয় (আগে প্রতিটির ব্যাকআপ নেওয়া হয়) এবং অন্য সব ফাইল থেকে যায়। যে অ্যাপ এগুলো ব্যবহার করে, আগে সেটি বন্ধ করুন।";
+"Merge and Replace" = "একত্র ও প্রতিস্থাপন করুন";
+"Files replaced: %lu. The previous versions are in Backups." = "প্রতিস্থাপিত ফাইল: %lu। আগের সংস্করণগুলো ব্যাকআপে আছে।";
+"Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "আমদানি করা হয়নি: %@ এখানে ও আমদানিতে একই ধরনের আইটেম নয় (ফাইল, ফোল্ডার বা লিংক)।";
+"The import stopped, and everything was put back as it was." = "আমদানি থেমে গেছে এবং সবকিছু আগের মতো ফিরিয়ে দেওয়া হয়েছে।";
+"The import stopped, and some items could not be put back. The previous versions are in Backups." = "আমদানি থেমে গেছে এবং কিছু আইটেম ফিরিয়ে দেওয়া যায়নি। আগের সংস্করণগুলো ব্যাকআপে আছে।";
+"Nothing was changed." = "কিছুই পরিবর্তন করা হয়নি।";

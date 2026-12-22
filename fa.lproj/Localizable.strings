@@ -1458,3 +1458,11 @@
 "Upload failed: the connection was lost. Keep WQ Files open and on screen until the upload finishes." = "بارگذاری ناموفق بود: اتصال قطع شد. WQ Files را تا پایان بارگذاری باز و روی صفحه نگه دارید.";
 "Sharing stopped because WQ Files went to the background. An upload that was still running did not finish." = "اشتراک‌گذاری متوقف شد زیرا WQ Files به پس‌زمینه رفت. بارگذاری‌ای که هنوز در جریان بود تمام نشد.";
 "Compact List" = "فهرست فشرده";
+"Folder already exists" = "پوشه از قبل وجود دارد";
+"%@ already exists here. Merging replaces files with the same name (each is backed up first) and keeps all other files. Close the app that uses them first." = "%@ از قبل اینجا وجود دارد. ادغام، فایل‌های هم‌نام را جایگزین می‌کند (ابتدا از هر کدام نسخهٔ پشتیبان تهیه می‌شود) و همهٔ فایل‌های دیگر را نگه می‌دارد. ابتدا برنامه‌ای را که از آن‌ها استفاده می‌کند ببندید.";
+"Merge and Replace" = "ادغام و جایگزینی";
+"Files replaced: %lu. The previous versions are in Backups." = "فایل‌های جایگزین‌شده: %lu. نسخه‌های قبلی در «نسخه‌های پشتیبان» هستند.";
+"Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "وارد نشد: %@ در اینجا از همان نوع موجود در ورودی نیست (فایل، پوشه یا پیوند).";
+"The import stopped, and everything was put back as it was." = "وارد کردن متوقف شد و همه چیز به حالت قبل برگردانده شد.";
+"The import stopped, and some items could not be put back. The previous versions are in Backups." = "وارد کردن متوقف شد و برخی موارد برگردانده نشدند. نسخه‌های قبلی در «نسخه‌های پشتیبان» هستند.";
+"Nothing was changed." = "چیزی تغییر نکرد.";

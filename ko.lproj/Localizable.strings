@@ -1458,3 +1458,11 @@
 "Upload failed: the connection was lost. Keep WQ Files open and on screen until the upload finishes." = "업로드 실패: 연결이 끊어졌습니다. 업로드가 끝날 때까지 WQ Files를 열어 화면에 둔 채로 두세요.";
 "Sharing stopped because WQ Files went to the background. An upload that was still running did not finish." = "WQ Files가 백그라운드로 전환되어 공유가 중단되었습니다. 진행 중이던 업로드는 완료되지 않았습니다.";
 "Compact List" = "간결한 목록";
+"Folder already exists" = "폴더가 이미 존재함";
+"%@ already exists here. Merging replaces files with the same name (each is backed up first) and keeps all other files. Close the app that uses them first." = "%@이(가) 이미 여기에 있습니다. 병합하면 이름이 같은 파일은 대치되고(각각 먼저 백업됨) 다른 파일은 모두 유지됩니다. 먼저 해당 파일을 사용하는 앱을 종료하십시오.";
+"Merge and Replace" = "병합 및 대치";
+"Files replaced: %lu. The previous versions are in Backups." = "대치된 파일: %lu개. 이전 버전은 ‘Backups’에 있습니다.";
+"Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "가져오지 않음: %@의 항목 종류가 이곳과 가져올 항목에서 서로 다릅니다(파일, 폴더 또는 링크).";
+"The import stopped, and everything was put back as it was." = "가져오기가 중단되었으며 모든 항목이 원래대로 복원되었습니다.";
+"The import stopped, and some items could not be put back. The previous versions are in Backups." = "가져오기가 중단되었으며 일부 항목을 되돌릴 수 없었습니다. 이전 버전은 ‘Backups’에 있습니다.";
+"Nothing was changed." = "아무것도 변경되지 않았습니다.";

@@ -162,6 +162,47 @@ static void runWifiUploadTest(void)
         dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{ runWifiUploadTest(); });
         return;
     }
+    if ([arguments containsObject:@"merge-folder"]) {
+        // Import Folder where the folder exists: asks, and merges (#132).
+        NSString *documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+        NSString *dir = [documents stringByAppendingPathComponent:@"Merge"], *picked = [NSTemporaryDirectory() stringByAppendingPathComponent:@"picked/Saves"];
+        NSString *here = [dir stringByAppendingPathComponent:@"Saves"];
+        NSFileManager *fm = NSFileManager.defaultManager;
+        [fm removeItemAtPath:dir error:nil]; [fm removeItemAtPath:picked error:nil];
+        for (NSString *path in @[picked, here]) [fm createDirectoryAtPath:path withIntermediateDirectories:YES attributes:nil error:nil];
+        [@"new" writeToFile:[picked stringByAppendingPathComponent:@"slot1"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        [@"old" writeToFile:[here stringByAppendingPathComponent:@"slot1"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        [@"mine" writeToFile:[here stringByAppendingPathComponent:@"slot2"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        WQDirViewController *folder = [[WQDirViewController alloc] initWithPath:dir title:@"Merge"];
+        self.window.rootViewController = [[UINavigationController alloc] initWithRootViewController:folder];
+        [self.window makeKeyAndVisible];
+        NSString *(^text)(NSString *) = ^(NSString *path) { return [NSString stringWithContentsOfFile:path encoding:NSUTF8StringEncoding error:nil]; };
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            ((void (*)(id, SEL, NSArray *))objc_msgSend)(folder, NSSelectorFromString(@"importFolders:"), @[[NSURL fileURLWithPath:picked]]);
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                UIAlertController *ask = (UIAlertController *)folder.presentedViewController;
+                require([ask isKindOfClass:UIAlertController.class] && ask.actions.count == 3, @"existing-folder-asks");
+                require([text([here stringByAppendingPathComponent:@"slot1"]) isEqualToString:@"old"], @"nothing-changes-before-the-answer");
+                UIAlertAction *merge = nil;
+                for (UIAlertAction *action in ask.actions) if ([action.title isEqualToString:WQLocalized(@"Merge and Replace")]) merge = action;
+                require(merge != nil, @"offers-merge");
+                mark(@"merge-asked");
+                dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(4.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                    void (^handler)(UIAlertAction *) = [merge valueForKey:@"handler"];
+                    [folder dismissViewControllerAnimated:NO completion:^{ handler(merge); }];
+                    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+                        require([text([here stringByAppendingPathComponent:@"slot1"]) isEqualToString:@"new"], @"merge-replaces");
+                        require([text([here stringByAppendingPathComponent:@"slot2"]) isEqualToString:@"mine"], @"merge-keeps-others");
+                        require(![fm fileExistsAtPath:[dir stringByAppendingPathComponent:@"Saves 2"]], @"merge-makes-no-second-folder");
+                        UIAlertController *note = (UIAlertController *)folder.presentedViewController;
+                        require([note isKindOfClass:UIAlertController.class] && [note.message containsString:@"1"], @"merge-reports-replaced-files");
+                        mark(@"merge-done");
+                    });
+                });
+            });
+        });
+        return;
+    }
     if ([arguments containsObject:@"pictures"]) {
         // Tapping a WebP opens it as a picture, not in the hex viewer, and an
         // animated GIF plays (#129).

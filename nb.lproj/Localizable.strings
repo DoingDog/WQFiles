@@ -1458,3 +1458,11 @@
 "Upload failed: the connection was lost. Keep WQ Files open and on screen until the upload finishes." = "Opplasting mislyktes: forbindelsen ble brutt. Hold WQ Files åpen og på skjermen til opplastingen er ferdig.";
 "Sharing stopped because WQ Files went to the background. An upload that was still running did not finish." = "Delingen ble stoppet fordi WQ Files gikk i bakgrunnen. En opplasting som fortsatt pågikk, ble ikke ferdig.";
 "Compact List" = "Kompakt liste";
+"Folder already exists" = "Mappen finnes allerede";
+"%@ already exists here. Merging replaces files with the same name (each is backed up first) and keeps all other files. Close the app that uses them first." = "%@ finnes allerede her. Sammenslåing erstatter filer med samme navn (hver sikkerhetskopieres først) og beholder alle andre filer. Lukk først appen som bruker dem.";
+"Merge and Replace" = "Slå sammen og erstatt";
+"Files replaced: %lu. The previous versions are in Backups." = "Erstattede filer: %lu. De forrige versjonene finnes i Sikkerhetskopier.";
+"Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "Ikke importert: %@ er ikke samme type objekt her som i importen (fil, mappe eller lenke).";
+"The import stopped, and everything was put back as it was." = "Importen stoppet, og alt ble satt tilbake slik det var.";
+"The import stopped, and some items could not be put back. The previous versions are in Backups." = "Importen stoppet, og noen objekter kunne ikke settes tilbake. De forrige versjonene finnes i Sikkerhetskopier.";
+"Nothing was changed." = "Ingenting ble endret.";

@@ -1458,3 +1458,11 @@
 "Upload failed: the connection was lost. Keep WQ Files open and on screen until the upload finishes." = "Η μεταφόρτωση απέτυχε: η σύνδεση χάθηκε. Κρατήστε το WQ Files ανοιχτό και στην οθόνη μέχρι να ολοκληρωθεί η μεταφόρτωση.";
 "Sharing stopped because WQ Files went to the background. An upload that was still running did not finish." = "Η κοινή χρήση σταμάτησε επειδή το WQ Files πέρασε στο παρασκήνιο. Μια μεταφόρτωση που βρισκόταν σε εξέλιξη δεν ολοκληρώθηκε.";
 "Compact List" = "Συμπαγής λίστα";
+"Folder already exists" = "Ο φάκελος υπάρχει ήδη";
+"%@ already exists here. Merging replaces files with the same name (each is backed up first) and keeps all other files. Close the app that uses them first." = "Το %@ υπάρχει ήδη εδώ. Η συγχώνευση αντικαθιστά τα αρχεία με το ίδιο όνομα (πρώτα δημιουργείται αντίγραφο ασφαλείας για το καθένα) και διατηρεί όλα τα άλλα αρχεία. Κλείστε πρώτα την εφαρμογή που τα χρησιμοποιεί.";
+"Merge and Replace" = "Συγχώνευση και αντικατάσταση";
+"Files replaced: %lu. The previous versions are in Backups." = "Αρχεία που αντικαταστάθηκαν: %lu. Οι προηγούμενες εκδόσεις βρίσκονται στα Αντίγραφα ασφαλείας.";
+"Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "Δεν εισήχθη: το %@ δεν είναι εδώ το ίδιο είδος στοιχείου με την εισαγωγή (αρχείο, φάκελος ή σύνδεσμος).";
+"The import stopped, and everything was put back as it was." = "Η εισαγωγή σταμάτησε και όλα επανήλθαν όπως ήταν.";
+"The import stopped, and some items could not be put back. The previous versions are in Backups." = "Η εισαγωγή σταμάτησε και ορισμένα στοιχεία δεν ήταν δυνατό να επανέλθουν. Οι προηγούμενες εκδόσεις βρίσκονται στα Αντίγραφα ασφαλείας.";
+"Nothing was changed." = "Δεν άλλαξε τίποτα.";

@@ -1458,3 +1458,11 @@
 "Upload failed: the connection was lost. Keep WQ Files open and on screen until the upload finishes." = "Încărcarea a eșuat: conexiunea s-a întrerupt. Ține WQ Files deschis și pe ecran până se termină încărcarea.";
 "Sharing stopped because WQ Files went to the background. An upload that was still running did not finish." = "Partajarea s-a oprit deoarece WQ Files a trecut în fundal. O încărcare aflată încă în desfășurare nu s-a terminat.";
 "Compact List" = "Listă compactă";
+"Folder already exists" = "Dosarul există deja";
+"%@ already exists here. Merging replaces files with the same name (each is backed up first) and keeps all other files. Close the app that uses them first." = "%@ există deja aici. Îmbinarea înlocuiește fișierele cu același nume (mai întâi se creează o copie de rezervă pentru fiecare) și păstrează toate celelalte fișiere. Închide mai întâi aplicația care le folosește.";
+"Merge and Replace" = "Îmbină și înlocuiește";
+"Files replaced: %lu. The previous versions are in Backups." = "Fișiere înlocuite: %lu. Versiunile anterioare se află în Copii de rezervă.";
+"Not imported: %@ is not the same kind of item here as in the import (file, folder or link)." = "Nu s-a importat: %@ nu este aici același tip de element ca în import (fișier, dosar sau link).";
+"The import stopped, and everything was put back as it was." = "Importul s-a oprit și totul a fost readus la starea anterioară.";
+"The import stopped, and some items could not be put back. The previous versions are in Backups." = "Importul s-a oprit și unele elemente nu au putut fi readuse la starea anterioară. Versiunile anterioare se află în Copii de rezervă.";
+"Nothing was changed." = "Nu s-a modificat nimic.";

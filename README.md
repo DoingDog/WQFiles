@@ -318,6 +318,11 @@ between them.
 - **Basics**: create folders, import files (several at once) or whole
   folders, rename, delete (long-press, or swipe a row left; deleting always
   asks first). Long-press a folder to share it as a ZIP.
+- **Import Folder** where a folder of that name exists asks: **Merge and
+  Replace** adds the new files and replaces those with the same name (backed
+  up first, all in one backup), **Keep Both** imports it as "Name 2". Files
+  only on the device stay. If anything can't be imported, everything is put
+  back as it was. Close the app that uses the files first.
 - **Sort** by name, date modified, date created or size from the ••• menu.
   Long lists sorted by name get an A–Z sidebar.
 - **List or Icons** (••• menu): the list shows each file's size, kind ("JPEG
