@@ -10171,12 +10171,18 @@ static NSString *const kWQTroubleshootingHotdogFooter =
     @"hotd0g Local Setup: on iOS 18 and iOS 27 hotd0g needs a FileProvider bookmark; iOS 15/16/17 need none. With iCloud Drive off, choose a folder under On My iPhone once; the selected folder is not read. Where worse_query already works, this is optional — only for hotd0g's faster direct listing. On iOS 18 and patched iOS 27.3, WQ Files lists app folders through hotd0g instead of scanning all files.";
 static NSString *const kWQTroubleshootingResetFooter =
     @"Reset Access Cache: use it when folders stay empty or the startup check says sandbox access failed. It repairs WQ Files' own cache folder in its App Group; nothing is deleted.";
+// The sandbox token (WQHotdog.h) has a sentence of its own, shared with the
+// Access Route chooser's message: the two long texts above and below stay as
+// they are translated in every table.
+static NSString *const kWQSandboxTokenNote =
+    @"Sandbox Token: paste the token copied from Facet (About → Sandbox Token → Activate & Copy Token) to use hotd0g without a folder. It covers App Data, Media and Library, and must be copied again after the device restarts.";
 
-// Two keys: the Reset paragraph is already translated in every table.
+// Three keys: the Reset paragraph and the sandbox token sentence are each
+// translated in every table, apart from the hotd0g paragraph.
 static NSString *wq_troubleshooting_footer(void)
 {
-    return [NSString stringWithFormat:@"%@\n\n%@",
-            WQLocalized(kWQTroubleshootingHotdogFooter), WQLocalized(kWQTroubleshootingResetFooter)];
+    return [NSString stringWithFormat:@"%@\n\n%@\n\n%@",
+            WQLocalized(kWQTroubleshootingHotdogFooter), WQLocalized(kWQSandboxTokenNote), WQLocalized(kWQTroubleshootingResetFooter)];
 }
 
 // The sandbox-escape route names, for the Troubleshooting row and its chooser.
@@ -10230,9 +10236,12 @@ static void wq_test_hotdog_carrier(UIViewController *host, void (^finish)(BOOL o
 // `done` refreshes the row's shown value.
 static void wq_choose_access_route(UIViewController *host, UIView *source, void (^done)(void))
 {
-    UIAlertController *sheet = wq_alert_controller(@"Access Route",
-        @"Which sandbox-escape primitive reaches files. Automatic uses worse_query and falls back to hotd0g; Prefer hotd0g tries hotd0g first; worse_query only never uses it. On iOS 15/16/17/18 worse_query does not exist, so hotd0g is always used (on iOS 18 it needs a FileProvider carrier; iOS 15/16/17 need none). Where worse_query works, Prefer hotd0g keeps using worse_query if hotd0g has no carrier, so it never asks for a folder.",
-        UIAlertControllerStyleActionSheet);
+    // The sandbox token sentence is a key of its own, appended to the long
+    // message: that one is already translated in every table as it is.
+    NSString *message = [NSString stringWithFormat:@"%@\n\n%@",
+        WQLocalized(@"Which sandbox-escape primitive reaches files. Automatic uses worse_query and falls back to hotd0g; Prefer hotd0g tries hotd0g first; worse_query only never uses it. On iOS 15/16/17/18 worse_query does not exist, so hotd0g is always used (on iOS 18 it needs a FileProvider carrier; iOS 15/16/17 need none). Where worse_query works, Prefer hotd0g keeps using worse_query if hotd0g has no carrier, so it never asks for a folder."),
+        WQLocalized(kWQSandboxTokenNote)];
+    UIAlertController *sheet = wq_alert_controller(@"Access Route", WQVerbatim(message), UIAlertControllerStyleActionSheet);
     WQAccessRoute current = wq_effective_access_route();
     BOOL canUseWorseQuery = wq_worse_query_available();
     const WQAccessRoute routes[] = { WQAccessRouteAuto, WQAccessRoutePreferHotdog, WQAccessRouteWorseQueryOnly };
@@ -10328,7 +10337,12 @@ static void wq_configure_hotdog_carrier_row(UITableViewCell *cell)
     // No signature check here: hotd0g connected with development and
     // distribution signatures, with and without com.apple.developer.siri
     // (iPadOS 27.0.1), so only a real connection attempt can tell.
-    if (wq_hotdog_plain_bookmark_available()) {
+    if (wq_hotdog_token_active()) {
+        // An active sandbox token (WQHotdog.h) takes the place of the folder:
+        // hotd0g is usable without the carrier bookmark. Memory only, so this
+        // is safe on the main thread.
+        v.secondaryText = WQLocalized(@"Sandbox token active");
+    } else if (wq_hotdog_plain_bookmark_available()) {
         // iOS 15-17 resolve a plain bookmark without a carrier (README and
         // device tests); asking for a folder there is wrong. Checking this
         // before the carrier state also avoids bookmark I/O on the main thread.
@@ -10346,6 +10360,124 @@ static void wq_configure_hotdog_carrier_row(UITableViewCell *cell)
     cell.contentConfiguration = v;
     cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
     cell.selectionStyle = UITableViewCellSelectionStyleDefault;
+}
+
+// The Sandbox Token row (Settings → Troubleshooting, both designs): a token
+// pasted from Facet (WQHotdog.h) is an alternative to the carrier folder.
+// The three reads here are memory only (and NSUserDefaults for the saved
+// lines), so the row is configured on the main thread. The covered roots are
+// shown by their last path component (Application, Media, Library); the full
+// paths are in the sheet the row opens.
+static void wq_configure_sandbox_token_row(UITableViewCell *cell)
+{
+    UIListContentConfiguration *v = [UIListContentConfiguration valueCellConfiguration];
+    v.text = WQLocalized(@"Sandbox Token");
+    v.image = [UIImage systemImageNamed:@"key.horizontal"];
+    NSArray<NSString *> *roots = wq_hotdog_token_roots();
+    if (roots.count) {
+        NSMutableArray<NSString *> *names = [NSMutableArray new];
+        for (NSString *root in roots) [names addObject:root.lastPathComponent ?: root];
+        v.secondaryText = WQLocalizedFormat(@"Active: %@", [names componentsJoinedByString:@", "]);
+    } else {
+        // Saved lines that no longer consume stay saved (WQHotdog.h), so the
+        // user sees the token as expired rather than missing.
+        v.secondaryText = WQLocalized(wq_hotdog_token_saved() ? @"Expired: paste it again" : @"Not set");
+    }
+    cell.contentConfiguration = v;
+    cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
+    cell.selectionStyle = UITableViewCellSelectionStyleDefault;
+}
+
+// Paste from Clipboard: the text is consumed off the main thread
+// (sandbox_extension_consume is a syscall per line). A waiting alert stands
+// in meanwhile; only that one is closed afterwards (as the carrier test does),
+// never whatever else `host` shows. Then the lists that go through the token
+// are dropped so they fill again, `done` reloads the rows, and the result is
+// shown: the covered roots, or that nothing in the text consumed.
+static void wq_import_sandbox_token(UIViewController *host, void (^done)(void))
+{
+    NSString *raw = UIPasteboard.generalPasteboard.hasStrings ? UIPasteboard.generalPasteboard.string : nil;
+    if (!raw.stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet.length) {
+        wq_alert(host, @"Sandbox Token", @"Clipboard is empty.");
+        return;
+    }
+    __weak UIViewController *weakHost = host;
+    UIAlertController *waiting = wq_alert_controller(@"Sandbox Token", @"Activating the sandbox token…",
+                                                    UIAlertControllerStyleAlert);
+    [host presentViewController:waiting animated:YES completion:nil];
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        NSArray<NSString *> *roots = wq_hotdog_token_import(raw);
+        dispatch_async(dispatch_get_main_queue(), ^{
+            void (^finish)(void) = ^{
+                wq_enumerate_invalidate();
+                wq_display_names_reset_miss();
+                if (done) done();
+                UIViewController *h = weakHost ?: wq_top_view_controller();
+                if (!h) return;
+                // The token text never reaches a message: only what it covers.
+                NSString *result = roots.count
+                    ? WQLocalizedFormat(@"Sandbox token active: %@", [roots componentsJoinedByString:@", "])
+                    : WQLocalized(@"Invalid or expired sandbox token. Copy it again from Facet.");
+                wq_alert(h, @"Sandbox Token", WQVerbatim(result));
+            };
+            wq_dismiss_hud(waiting, finish);
+        });
+    });
+}
+
+// Clear Sandbox Token, after its confirmation. The handles are released off
+// the main thread; the grant cache's marker entries for the covered paths
+// (WQAccess.h) go with them, so those paths are requested again next time.
+static void wq_clear_sandbox_token(UIViewController *host, void (^done)(void))
+{
+    __weak UIViewController *weakHost = host;
+    UIAlertController *alert = wq_alert_controller(@"Clear Sandbox Token?",
+        @"WQ Files then needs the folder bookmark from hotd0g Local Setup again, or the Siri Shortcuts route, to reach other apps' files.",
+        UIAlertControllerStyleAlert);
+    [alert addAction:wq_alert_action(@"Cancel", UIAlertActionStyleCancel, nil)];
+    [alert addAction:wq_alert_action(@"Clear Sandbox Token", UIAlertActionStyleDestructive,
+                                      ^(UIAlertAction *__unused a) {
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+            wq_hotdog_token_clear();
+            wq_forget_grants();
+            dispatch_async(dispatch_get_main_queue(), ^{
+                wq_enumerate_invalidate();
+                wq_display_names_reset_miss();
+                if (done) done();
+                UIViewController *h = weakHost ?: wq_top_view_controller();
+                if (h) wq_alert(h, @"Sandbox Token", @"Sandbox token cleared.");
+            });
+        });
+    })];
+    [host presentViewController:alert animated:YES completion:nil];
+}
+
+// Tapping the Sandbox Token row (both designs, and the startup check's
+// button): the message says what the token covers (full paths, one per line)
+// or what to paste. Paste from Clipboard always; Clear Sandbox Token only
+// while lines are saved. `source` anchors the sheet to the row on iPad;
+// `done` reloads the rows (or reruns the check) after a change.
+static void wq_sandbox_token_sheet(UIViewController *host, UIView *source, void (^done)(void))
+{
+    NSArray<NSString *> *roots = wq_hotdog_token_roots();
+    NSString *message = roots.count
+        ? WQLocalizedFormat(@"Sandbox token active: %@", [roots componentsJoinedByString:@"\n"])
+        : WQLocalized(@"Paste the token copied from Facet (About → Sandbox Token → Activate & Copy Token). It covers App Data, Media and Library, and must be pasted again after the device restarts.");
+    UIAlertController *sheet = wq_alert_controller(@"Sandbox Token", WQVerbatim(message),
+                                                    UIAlertControllerStyleActionSheet);
+    [sheet addAction:wq_alert_action(@"Paste from Clipboard", UIAlertActionStyleDefault, ^(UIAlertAction *__unused a) {
+        wq_import_sandbox_token(host, done);
+    })];
+    if (wq_hotdog_token_saved()) {
+        [sheet addAction:wq_alert_action(@"Clear Sandbox Token", UIAlertActionStyleDestructive,
+                                          ^(UIAlertAction *__unused a) {
+            wq_clear_sandbox_token(host, done);
+        })];
+    }
+    [sheet addAction:wq_alert_action(@"Cancel", UIAlertActionStyleCancel, nil)];
+    sheet.popoverPresentationController.sourceView = source ?: host.view;
+    sheet.popoverPresentationController.sourceRect = (source ?: host.view).bounds;
+    [host presentViewController:sheet animated:YES completion:nil];
 }
 
 // Connect, resolve a grant and list the app folders, off the main thread.
@@ -10481,10 +10613,10 @@ static void wq_setup_hotdog_carrier(UIViewController *host, UIView *source, void
 
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section
 {
-    // section 2: Access Route, hotd0g Local Setup, Reset Access Cache (last, and
-    // only where worse_query can run: it repairs worse_query's App Group cache)
+    // section 2: Access Route, hotd0g Local Setup, Sandbox Token, Reset Access Cache
+    // (last, and only where worse_query can run: it repairs worse_query's App Group cache)
     // section 0, row 11: Restore Windows
-    return section == 0 ? 12 : section == 1 ? 7 : (wq_worse_query_supported_os() ? 3 : 2);
+    return section == 0 ? 12 : section == 1 ? 7 : (wq_worse_query_supported_os() ? 4 : 3);
 }
 
 - (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section
@@ -10603,6 +10735,10 @@ static void wq_setup_hotdog_carrier(UIViewController *host, UIView *source, void
         wq_configure_hotdog_carrier_row(cell);
         return cell;
     }
+    if (indexPath.section == 2 && indexPath.row == 2) {
+        wq_configure_sandbox_token_row(cell);
+        return cell;
+    }
     if (indexPath.section == 2) {
         c.text = WQLocalizedNullable(@"Reset Access Cache");
         c.image = [UIImage systemImageNamed:@"arrow.counterclockwise.circle"];
@@ -10644,6 +10780,11 @@ static void wq_setup_hotdog_carrier(UIViewController *host, UIView *source, void
         } else if (indexPath.row == 1) {
             wq_setup_hotdog_carrier(self, [tableView cellForRowAtIndexPath:indexPath],
                                     ^{ [weakSelf.tableView reloadRowsAtIndexPaths:@[indexPath] withRowAnimation:UITableViewRowAnimationNone]; });
+        } else if (indexPath.row == 2) {
+            // Both the token row and the Local Setup row above it show the
+            // token's state, so the whole table reloads.
+            wq_sandbox_token_sheet(self, [tableView cellForRowAtIndexPath:indexPath],
+                                   ^{ [weakSelf.tableView reloadData]; });
         } else {
             wq_confirm_reset_access_cache(self, nil);
         }
@@ -12050,7 +12191,7 @@ UITabBarController *wq_windows_testing_tabs(BOOL atLaunch)
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section
 {
     // System Groups is the extra last row, on iOS 27 only.
-    if (section == 3) return wq_worse_query_supported_os() ? 3 : 2;   // Access Route, hotd0g Local Setup, Reset Access Cache (worse_query only)
+    if (section == 3) return wq_worse_query_supported_os() ? 4 : 3;   // Access Route, Local Setup, Sandbox Token, Reset Access Cache (worse_query only)
     if (section == 2) return 12;   // row 7: Sharing Password, row 8: Show Folder Sizes, row 9: App Store Icons, rows 10 and 11: Shortcuts read and change
     return section == 0 ? (NSInteger)_locations.count + (wq_system_areas_offered() ? 1 : 0) : 11;   // row 10: Release Notes
 }
@@ -12091,6 +12232,10 @@ UITabBarController *wq_windows_testing_tabs(BOOL atLaunch)
     }
     if (indexPath.section == 3 && indexPath.row == 1) {
         wq_configure_hotdog_carrier_row(cell);
+        return cell;
+    }
+    if (indexPath.section == 3 && indexPath.row == 2) {
+        wq_configure_sandbox_token_row(cell);
         return cell;
     }
     if (indexPath.section == 3) {
@@ -12213,6 +12358,11 @@ UITabBarController *wq_windows_testing_tabs(BOOL atLaunch)
         } else if (indexPath.row == 1) {
             wq_setup_hotdog_carrier(self, [tableView cellForRowAtIndexPath:indexPath],
                                     ^{ [weakSelf.tableView reloadRowsAtIndexPaths:@[indexPath] withRowAnimation:UITableViewRowAnimationNone]; });
+        } else if (indexPath.row == 2) {
+            // Both the token row and the Local Setup row above it show the
+            // token's state, so the whole table reloads.
+            wq_sandbox_token_sheet(self, [tableView cellForRowAtIndexPath:indexPath],
+                                   ^{ [weakSelf.tableView reloadData]; });
         } else {
             wq_confirm_reset_access_cache(self, nil);
         }
@@ -12305,11 +12455,14 @@ UITabBarController *wq_windows_testing_tabs(BOOL atLaunch)
 
 // Where hotd0g is the only route and failed for want of a carrier, the fix
 // is one folder pick: ask for it here instead of leaving the user to find
-// hotd0g Local Setup (#107). Once per launch; Cancel leaves the button.
+// hotd0g Local Setup (#107). Once per launch; Cancel leaves the button. An
+// active sandbox token (WQHotdog.h) takes the place of the folder, so then
+// there is nothing to set up.
 - (void)offerHotdogSetupIfNeeded
 {
     static BOOL offered;
     if (offered || _running || self.presentedViewController || !self.view.window) return;
+    if (wq_hotdog_token_active()) return;
     if (wq_worse_query_available() || wq_hotdog_has_carrier() || wq_hotdog_plain_bookmark_available()) return;
     if (wq_hotdog_identity_problem() || wq_hotdog_service_refused()) return;
     BOOL foldersFailed = NO;
@@ -12349,7 +12502,9 @@ UITabBarController *wq_windows_testing_tabs(BOOL atLaunch)
 
 // The buttons under the checks: 0 Try Again, 1 Log, 3 Signing Help (when
 // the App Group is missing), 4 Reset Access Cache (when no folder opens),
-// 5 hotd0g Local Setup (where worse_query does not exist), 2 Continue Anyway.
+// 5 hotd0g Local Setup (where worse_query does not exist), 6 Sandbox Token
+// (where hotd0g is the only route, and whenever a saved token does not cover
+// the app folders: expired, or copied without that root), 2 Continue Anyway.
 - (NSArray<NSNumber *> *)actions
 {
     BOOL noGroup = _checks.count && _checks[0].state == WQHealthFailed;
@@ -12362,6 +12517,9 @@ UITabBarController *wq_windows_testing_tabs(BOOL atLaunch)
     if (needsHotdog) [actions addObject:@5];
     // Resetting the access cache can't help where worse_query does not run.
     else if (noAccess && !wq_worse_query_patched()) [actions addObject:@4];
+    if (needsHotdog || (wq_hotdog_token_saved() &&
+                        !wq_hotdog_token_covers(@"/private/var/mobile/Containers/Data/Application")))
+        [actions addObject:@6];
     [actions addObjectsFromArray:@[@1, @2]];
     return actions;
 }
@@ -12417,7 +12575,7 @@ UITabBarController *wq_windows_testing_tabs(BOOL atLaunch)
         c.image = [UIImage systemImageNamed:symbols[(NSUInteger)check.state]];
         c.imageProperties.tintColor = colors[(NSUInteger)check.state];
     } else {
-        NSArray *titles = @[@"Try Again", @"Log", @"Continue Anyway", @"Signing Help", @"Reset Access Cache", @"hotd0g Local Setup"];
+        NSArray *titles = @[@"Try Again", @"Log", @"Continue Anyway", @"Signing Help", @"Reset Access Cache", @"hotd0g Local Setup", @"Sandbox Token"];
         NSUInteger action = self.actions[(NSUInteger)indexPath.row].unsignedIntegerValue;
         c = [UIListContentConfiguration cellConfiguration];
         c.text = WQLocalized(titles[action]);
@@ -12449,6 +12607,11 @@ UITabBarController *wq_windows_testing_tabs(BOOL atLaunch)
         case 5: {
             __weak typeof(self) weakSelf = self;
             wq_setup_hotdog_carrier(self, nil, ^{ [weakSelf retry]; });
+            break;
+        }
+        case 6: {
+            __weak typeof(self) weakSelf = self;
+            wq_sandbox_token_sheet(self, nil, ^{ [weakSelf retry]; });
             break;
         }
         default: {

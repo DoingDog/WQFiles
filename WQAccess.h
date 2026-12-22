@@ -35,6 +35,11 @@ typedef NS_ENUM(NSInteger, WQAccessRoute) {
 };
 WQAccessRoute wq_access_route(void);
 void wq_set_access_route(WQAccessRoute route);
+// Drops every cached grant without changing the route or the hotd0g state:
+// for a change that invalidates them all the same way, such as clearing the
+// sandbox token (WQHotdog.h), whose covered paths are cached as a marker.
+// Releases the kernel handles; each path is granted again when next used.
+void wq_forget_grants(void);
 
 // Whether worse_query can work on this device at all: NO before iOS 26,
 // without an App Group, or after Apple patched it (iOS 27.3 beta 2+). Where

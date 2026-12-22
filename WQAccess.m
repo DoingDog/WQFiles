@@ -666,6 +666,11 @@ void wq_set_access_route(WQAccessRoute route)
     wq_hotdog_reset();
 }
 
+void wq_forget_grants(void)
+{
+    wq_grants_clear();
+}
+
 // A consumed hotd0g token, kept only when it really opens the target.
 static int64_t wq_hotdog_grant_handle(NSString *key)
 {
