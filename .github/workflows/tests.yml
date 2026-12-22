@@ -1,0 +1,50 @@
+name: tests
+
+on:
+  push:
+    branches: [feat/sandbox-token]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios-build:
+    name: iOS arm64 syntax and link
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax check (-Wall -Wextra -Werror)
+        run: |
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          MIN_OS=$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' Info.plist)
+          SOURCES=(WQCore.m WQAccess.m WQScanTask.m WQLocalization.m WQLaunchServices.m WQUI.m WQSharing.m WQApps.m WQCache.m WQPlistEditor.m WQHexViewer.m WQSQLiteViewer.m WQSQLiteSave.m WQHealth.m WQTrash.m WQArchive.m WQSyntax.m WQMediaStream.m WQWebServer.m WQTheme.m WQInspector.m WQShortcuts.m WQCrash.m WQHotdog.m WQWindows.m main.m)
+          FLAGS=(-fobjc-arc -fmodules -arch arm64 "-miphoneos-version-min=$MIN_OS" -isysroot "$SDK" -Wall -Wextra -Werror -O2)
+          xcrun --sdk iphoneos clang -fsyntax-only "${FLAGS[@]}" "${SOURCES[@]}"
+          xcrun --sdk iphoneos clang "${FLAGS[@]}" -framework UIKit -framework Foundation -framework Security -framework UniformTypeIdentifiers -framework JavaScriptCore -lsqlite3 -lz "${SOURCES[@]}" -o WQFiles-link-check
+          echo "iOS syntax and link checks: PASS"
+
+  host-tests:
+    name: Host regression suites
+    runs-on: macos-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and run every host suite (tests/run_all_tests.sh)
+        run: bash tests/run_all_tests.sh
+
+  python-tests:
+    name: Python tests
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: unittest discover
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
