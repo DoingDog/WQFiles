@@ -290,7 +290,7 @@ static void testTokenCoveredParentListsDirectly(void)
             check(done == 1 && total == 1 && count == wanted.count, @"the direct token listing reports itself as complete");
         });
         check([asked isEqualToString:appRoot] && [got isEqualToArray:wanted],
-              "a token-covered parent is listed directly under every route, worse_query available or not");
+              @"a token-covered parent is listed directly under every route, worse_query available or not");
     }
     // A covered parent that can't be listed fails instead of scanning.
     wq_set_access_route(WQAccessRouteAuto);
@@ -300,7 +300,7 @@ static void testTokenCoveredParentListsDirectly(void)
     });
     asked = nil;
     check(wq_enumerate(appRoot, 0, nil, nil) == nil && [asked isEqualToString:appRoot],
-          "a covered parent that can't be listed fails instead of starting a scan");
+          @"a covered parent that can't be listed fails instead of starting a scan");
     // A bounded scan (maxInode > 0) is never replaced by the token.
     asked = nil;
     (void)wq_enumerate([appRoot stringByAppendingPathComponent:@"none"], 1, nil, nil);
