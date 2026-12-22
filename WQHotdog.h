@@ -147,16 +147,23 @@ BOOL wq_hotdog_token_active(void);
 // At least one token line is saved, whether or not it still consumes.
 BOOL wq_hotdog_token_saved(void);
 
-// The user's Paste action: `raw` is the clipboard text. After it, the covered
-// roots are the roots of the accepted lines (valid, read-write, under the
-// three roots): a line whose root is covered already keeps its handle, any
-// other is consumed and covers its root when that succeeds. The handles of
-// roots the text doesn't mention are released. The saved lines become the
-// accepted ones; the saved line of a root whose consume failed now stays
-// too, so it is tried again on the next launch.
+// The user's Paste action: `raw` is the clipboard text. A line is accepted
+// when it is valid, read-write and under the three roots. After it, a root
+// is covered when it holds an extension: a line whose root is covered
+// already keeps its handle, any other accepted line is consumed and covers
+// its root when that succeeds (a refused consume leaves the root uncovered,
+// to be tried again by the next paste or launch). The handles of roots the
+// text doesn't mention are released. The saved lines become the accepted
+// lines that hold an extension afterwards (the saved lines of a root that
+// was covered before are replaced by the text's line); the saved line of a
+// root that was refused now and held no handle stays too, so it is tried
+// again on the next launch.
 // When the text has no accepted line, nothing changes. Returns the roots
-// covered afterwards, sorted. Off the main thread.
-NSArray<NSString *> *wq_hotdog_token_import(NSString *raw);
+// covered afterwards, sorted (for a text without an accepted line: the
+// roots covered before). *accepted, when not NULL, gets whether the text had
+// at least one accepted line, whether or not its consume succeeded. Off the
+// main thread.
+NSArray<NSString *> *wq_hotdog_token_import(NSString *raw, BOOL *_Nullable accepted);
 
 // Once per launch: consumes the saved lines again; roots whose consume
 // succeeds are covered (added to those covered already), lines that fail stay

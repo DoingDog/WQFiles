@@ -369,8 +369,9 @@ static void TestTokenPathParsing(void)
     WQCheck([wq_hd_token_path(ReadWriteLine(@"/var/mobile/Media")) isEqualToString:kTokenMediaRoot]);
     WQCheck(wq_hd_token_path(@"a;b;c") == nil);
     WQCheck(wq_hd_token_path(@"") == nil);
-    // 路径本身含有 ";" 时仍是最后一段；它两侧的空格和末尾的斜杠被去掉。
-    WQCheck([wq_hd_token_path(@"a;b;/private/var/a;b") isEqualToString:@"/private/var/a;b"]);
+    // 路径本身含有 ";" 的行不被接受：只剩最后一个 ";" 之后的部分，不再是绝对路径。token
+    // 格式没有转义，Facet 签发的三个根都不含 ";"。
+    WQCheck(wq_hd_token_path(@"a;b;/private/var/a;b") == nil);
     WQCheck([wq_hd_token_path(@"a;b; /private/var/mobile/Media/ ") isEqualToString:kTokenMediaRoot]);
 }
 
@@ -413,13 +414,17 @@ static void TestTokenCoverage(void)
     WQCheck(!wq_hotdog_token_active());
     WQCheck(wq_hotdog_token_roots().count == 0);
 
-    // 通过真实的 import 覆盖 Application 和 Library（Media 被拒绝）。
+    // 通过真实的 import 覆盖 Application 和 Library（Media 被拒绝）。consume 被拒绝的行
+    // 也算被接受的行，所以 accepted 为 YES。
     TokenTestSetUp([NSSet setWithObject:kTokenMediaRoot]);
     NSString *three = [@[ReadWriteLine(kTokenAppRoot), ReadWriteLine(kTokenMediaRoot), ReadWriteLine(kTokenLibraryRoot)]
                        componentsJoinedByString:@"\n"];
-    NSArray<NSString *> *roots = wq_hotdog_token_import(three);
+    BOOL accepted = NO;
+    NSArray<NSString *> *roots = wq_hotdog_token_import(three, &accepted);
     WQCheck(([roots isEqualToArray:@[kTokenAppRoot, kTokenLibraryRoot]]));
+    WQCheck(accepted);
     WQCheck(tokenConsumed == 3);
+    WQCheck(tokenReleased == 0);
     WQCheck(SavedTokenLines().count == 2);
     WQCheck(wq_hotdog_token_saved());
     WQCheck(wq_hotdog_token_active());
@@ -433,31 +438,39 @@ static void TestTokenCoverage(void)
     WQCheck(!wq_hotdog_token_covers(kTokenMediaRoot));
     WQCheck(!wq_hotdog_token_covers(@"/private/var/mobile"));
 
-    // 再次粘贴同一段文本：仍被覆盖的根保留 handle，只有 Media 会再试一次，
-    // 没有任何 release。
+    // 再次粘贴同一段文本：仍被覆盖的根保留 handle，只有没有被覆盖的 Media 会再试一次
+    // （这次仍被拒绝），没有任何 release。
     tokenConsumed = 0;
-    WQCheck(([wq_hotdog_token_import(three) isEqualToArray:@[kTokenAppRoot, kTokenLibraryRoot]]));
+    tokenReleased = 0;
+    accepted = NO;
+    WQCheck(([wq_hotdog_token_import(three, &accepted) isEqualToArray:@[kTokenAppRoot, kTokenLibraryRoot]]));
+    WQCheck(accepted);
     WQCheck(tokenConsumed == 1);
     WQCheck(tokenReleased == 0);
     WQCheck(SavedTokenLines().count == 2);
+    WQCheck(!wq_hotdog_token_covers(kTokenMediaRoot));
 
     // 同一次开机内换了文本（Facet 重新激活）而根相同：Library 不 consume，文本里没有的
-    // Application 释放 handle，保存的行换成文本里的这一行。
+    // Application 释放 handle，保存的行换成文本里的这一行，Library 原来的行不再保留。
     tokenConsumed = 0;
     tokenReleased = 0;
+    accepted = NO;
     NSString *newLibraryLine = TokenLine(@"com.apple.app-sandbox.read-write;02", kTokenLibraryRoot);
-    WQCheck([wq_hotdog_token_import(newLibraryLine) isEqualToArray:@[kTokenLibraryRoot]]);
+    WQCheck(([wq_hotdog_token_import(newLibraryLine, &accepted) isEqualToArray:@[kTokenLibraryRoot]]));
+    WQCheck(accepted);
     WQCheck(tokenConsumed == 0);
     WQCheck(tokenReleased == 1);
     WQCheck([SavedTokenLines() isEqualToArray:@[newLibraryLine]]);
     WQCheck(wq_hotdog_token_covers(kTokenLibraryRoot));
     WQCheck(!wq_hotdog_token_covers(kTokenAppRoot));
 
-    // 每一行都无效的文本不改动原有状态。
+    // 每一行都无效的文本不改动原有状态：accepted 为 NO。
     tokenConsumed = 0;
     tokenReleased = 0;
-    WQCheck([wq_hotdog_token_import(@"not a token\ncom.apple.app-sandbox.read-write;01;/private/var/mobile")
-             isEqualToArray:@[kTokenLibraryRoot]]);
+    accepted = YES;
+    WQCheck(([wq_hotdog_token_import(@"not a token\ncom.apple.app-sandbox.read-write;01;/private/var/mobile", &accepted)
+              isEqualToArray:@[kTokenLibraryRoot]]));
+    WQCheck(!accepted);
     WQCheck(tokenConsumed == 0);
     WQCheck(tokenReleased == 0);
     WQCheck([SavedTokenLines() isEqualToArray:@[newLibraryLine]]);
@@ -467,9 +480,12 @@ static void TestTokenCoverage(void)
     tokenRefused = [NSSet set];
     tokenConsumed = 0;
     tokenReleased = 0;
+    accepted = NO;
     NSString *mediaAndLibrary = [@[ReadWriteLine(kTokenMediaRoot), ReadWriteLine(kTokenLibraryRoot)]
                                  componentsJoinedByString:@"\n"];
-    WQCheck(([wq_hotdog_token_import(mediaAndLibrary) isEqualToArray:@[kTokenLibraryRoot, kTokenMediaRoot]]));
+    WQCheck(([wq_hotdog_token_import(mediaAndLibrary, &accepted)
+              isEqualToArray:@[kTokenLibraryRoot, kTokenMediaRoot]]));
+    WQCheck(accepted);
     WQCheck(tokenConsumed == 1);
     WQCheck(tokenReleased == 0);
     WQCheck(([SavedTokenLines() isEqualToArray:@[ReadWriteLine(kTokenMediaRoot), ReadWriteLine(kTokenLibraryRoot)]]));
@@ -477,13 +493,15 @@ static void TestTokenCoverage(void)
     WQCheck(wq_hotdog_token_covers(@"/private/var/mobile/Library/Caches"));
     WQCheck(!wq_hotdog_token_covers(kTokenAppRoot));
 
-    // 被接受的行 consume 被拒绝：这个根不被覆盖，也没有 release；已保存的行保留，下次
+    // 被接受的行 consume 被拒绝：这个根不被覆盖，也没有 release；它的已保存行保留，下次
     // 启动再试。新进程：Library 和 Media 都未被覆盖，保存的两行还在。
     wq_hd_test_forget_token_roots();
     tokenRefused = [NSSet setWithObject:kTokenLibraryRoot];
     tokenConsumed = 0;
     tokenReleased = 0;
-    WQCheck([wq_hotdog_token_import(mediaAndLibrary) isEqualToArray:@[kTokenMediaRoot]]);
+    accepted = NO;
+    WQCheck(([wq_hotdog_token_import(mediaAndLibrary, &accepted) isEqualToArray:@[kTokenMediaRoot]]));
+    WQCheck(accepted);
     WQCheck(tokenConsumed == 2);
     WQCheck(tokenReleased == 0);
     WQCheck(([SavedTokenLines() isEqualToArray:@[ReadWriteLine(kTokenMediaRoot), ReadWriteLine(kTokenLibraryRoot)]]));
@@ -493,7 +511,7 @@ static void TestTokenCoverage(void)
     tokenRefused = [NSSet set];
     tokenConsumed = 0;
     tokenReleased = 0;
-    WQCheck(([wq_hotdog_token_import(mediaAndLibrary) isEqualToArray:@[kTokenLibraryRoot, kTokenMediaRoot]]));
+    WQCheck(([wq_hotdog_token_import(mediaAndLibrary, NULL) isEqualToArray:@[kTokenLibraryRoot, kTokenMediaRoot]]));
     WQCheck(tokenConsumed == 1 && tokenReleased == 0);
 
     // 新进程：覆盖的根消失，保存的行还在。restore 重新 consume；失败的行照样保存。
@@ -536,6 +554,78 @@ static void TestTokenCoverage(void)
     TokenTestTearDown();
 }
 
+// consume 被拒绝的根不算被覆盖：之后持有扩展的根才被覆盖（本次 consume 成功，或原来已有
+// handle），所以再次粘贴时会重试它，它下面的路径也不会被当作已授权（review）。
+static void TestTokenRefusedImport(void)
+{
+    wq_hotdog_token_clear();
+    NSString *appLine = ReadWriteLine(kTokenAppRoot);
+    NSString *mediaLine = ReadWriteLine(kTokenMediaRoot);
+    NSString *libraryLine = ReadWriteLine(kTokenLibraryRoot);
+    NSString *three = [@[appLine, mediaLine, libraryLine] componentsJoinedByString:@"\n"];
+    BOOL accepted = NO;
+
+    // a. 空状态下粘贴三行，Media 被拒绝：返回 Application 和 Library，Media 不被覆盖；
+    // 它的行不保存（之前没有保存过任何行）；有被接受的行，所以 accepted 为 YES。
+    TokenTestSetUp([NSSet setWithObject:kTokenMediaRoot]);
+    WQCheck(([wq_hotdog_token_import(three, &accepted) isEqualToArray:@[kTokenAppRoot, kTokenLibraryRoot]]));
+    WQCheck(accepted);
+    WQCheck(tokenConsumed == 3 && tokenReleased == 0);
+    WQCheck(([SavedTokenLines() isEqualToArray:@[appLine, libraryLine]]));
+    WQCheck(wq_hotdog_token_covers(kTokenAppRoot) && wq_hotdog_token_covers(kTokenLibraryRoot));
+    WQCheck(!wq_hotdog_token_covers(kTokenMediaRoot));
+
+    // b. 同样的文本再粘贴一次：Media 没有被覆盖，所以再 consume 一次（这次仍被拒绝），
+    // 另外两个根保留 handle，保存的行不变。
+    tokenConsumed = 0;
+    tokenReleased = 0;
+    accepted = NO;
+    WQCheck(([wq_hotdog_token_import(three, &accepted) isEqualToArray:@[kTokenAppRoot, kTokenLibraryRoot]]));
+    WQCheck(accepted);
+    WQCheck(tokenConsumed == 1 && tokenReleased == 0);
+    WQCheck(([SavedTokenLines() isEqualToArray:@[appLine, libraryLine]]));
+    WQCheck(!wq_hotdog_token_covers(kTokenMediaRoot));
+    // Media 这次 consume 成功：三个根都被覆盖，没有任何 release，保存文本的三行。
+    tokenRefused = [NSSet set];
+    tokenConsumed = 0;
+    tokenReleased = 0;
+    accepted = NO;
+    WQCheck(([wq_hotdog_token_import(three, &accepted)
+              isEqualToArray:@[kTokenAppRoot, kTokenLibraryRoot, kTokenMediaRoot]]));
+    WQCheck(accepted);
+    WQCheck(tokenConsumed == 1 && tokenReleased == 0);
+    WQCheck(wq_hotdog_token_covers(kTokenMediaRoot));
+    WQCheck(([SavedTokenLines() isEqualToArray:@[appLine, mediaLine, libraryLine]]));
+
+    // c. 新进程：保存了两行，没有 handle。粘贴只有 Application 一行的文本，consume 被拒绝：
+    // 返回空，accepted 为 YES，文本没有提到的两行不再保存，Application 的行也不保存（它
+    // 之前没有保存过），没有任何 release。
+    [NSUserDefaults.standardUserDefaults setObject:@[mediaLine, libraryLine] forKey:kWQHotdogSandboxTokenPref];
+    wq_hd_test_forget_token_roots();
+    tokenRefused = [NSSet setWithObject:kTokenAppRoot];
+    tokenConsumed = 0;
+    tokenReleased = 0;
+    accepted = NO;
+    WQCheck(wq_hotdog_token_import(appLine, &accepted).count == 0);
+    WQCheck(accepted);
+    WQCheck(tokenConsumed == 1 && tokenReleased == 0);
+    WQCheck(!wq_hotdog_token_active());
+    WQCheck(!wq_hotdog_token_saved());
+    WQCheck(SavedTokenLines().count == 0);
+
+    // d. 没有任何被接受的行的文本：accepted 为 NO，保存的行和覆盖的根都不变。
+    WQCheck(([wq_hotdog_token_import(libraryLine, NULL) isEqualToArray:@[kTokenLibraryRoot]]));
+    tokenConsumed = 0;
+    tokenReleased = 0;
+    accepted = YES;
+    WQCheck(([wq_hotdog_token_import(@"not a token\n", &accepted) isEqualToArray:@[kTokenLibraryRoot]]));
+    WQCheck(!accepted);
+    WQCheck(tokenConsumed == 0 && tokenReleased == 0);
+    WQCheck(([SavedTokenLines() isEqualToArray:@[libraryLine]]));
+    WQCheck(wq_hotdog_token_covers(kTokenLibraryRoot));
+    TokenTestTearDown();
+}
+
 // import、restore、clear 由 wq_hd_token_operation_lock 串行化：consume 期间不持有
 // wq_hd_lock（主线程的读取照常回答），同时开始的 clear 等 import 写回之后才清，所以
 // import 返回的 handle 被 release 恰好一次，不会两边各自处理同一个 handle。
@@ -563,7 +653,7 @@ static void TestTokenOperationsSerialized(void)
     wq_hd_test_release = ^(int64_t handle) { (void)handle; atomic_fetch_add(&releasedHere, 1); };
 
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
-        wq_hotdog_token_import(ReadWriteLine(kTokenLibraryRoot));
+        wq_hotdog_token_import(ReadWriteLine(kTokenLibraryRoot), NULL);
     });
     WQCheck(dispatch_semaphore_wait(inConsume, dispatch_time(DISPATCH_TIME_NOW, 5 * NSEC_PER_SEC)) == 0);
     // import 正停在 consume 上；现在另一个线程 clear，它必须等 import 写回。
@@ -610,6 +700,7 @@ int main(void)
         Run("TestTokenClassDetection", ^{ TestTokenClassDetection(); });
         Run("TestTokenAcceptance", ^{ TestTokenAcceptance(); });
         Run("TestTokenCoverage", ^{ TestTokenCoverage(); });
+        Run("TestTokenRefusedImport", ^{ TestTokenRefusedImport(); });
         Run("TestTokenOperationsSerialized", ^{ TestTokenOperationsSerialized(); });
         if (failures) {
             fprintf(stderr, "WQHotdogTests: %d failure(s)\n", failures);

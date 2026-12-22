@@ -425,7 +425,8 @@ static NSArray<NSString *> *wq_hd_split_token_text(NSString *raw)
 
 // 一行 token 覆盖的路径：最后一个 ";" 之后的内容（签名字段之后依次是扩展类、flags、
 // inode 和路径），去掉首尾空白，再用与其他路径相同的方式规范化。不是绝对路径时返回
-// nil；路径本身含有 ";" 也没关系，因为路径是最后一段。
+// nil。路径本身含有 ";" 的行也不被接受：这样的路径只剩最后一个 ";" 之后的部分，不再是
+// 绝对路径，所以返回 nil。token 格式没有转义，Facet 的 helper 签发的三个根都不含 ";"。
 static NSString *wq_hd_token_path(NSString *token)
 {
     NSString *path = [token componentsSeparatedByString:@";"].lastObject;
@@ -1186,8 +1187,9 @@ void wq_hotdog_reset(void)
 // wq_hotdog_reset 清掉的内容分开保存：切换 Access Route 既不释放它，也不清除它。
 //
 // 状态（由 wq_hd_lock 保护）：被覆盖的根，以及每个根 consume 返回的 handle，这样一个根
-// 不再被覆盖时只释放它自己的 handle。保存的 token 行是 consume 成功的那些行；启动时
-// consume 失败的行照样保存，界面显示为失效（设备重启后用户需要重新复制 token）。
+// 不再被覆盖时只释放它自己的 handle。被覆盖的根都持有扩展，consume 被拒绝的根不算（见
+// wq_hotdog_token_import）。保存的 token 行是 consume 成功的那些行；启动时 consume 失败
+// 的行照样保存，界面显示为失效（设备重启后用户需要重新复制 token）。
 //
 // import、restore、clear 各自是一个多步序列：读当前状态，consume 若干行（syscall，
 // 不持有 wq_hd_lock），写回状态。三个序列都由 wq_hd_token_operation_lock 串行化：设置页
@@ -1211,7 +1213,7 @@ static NSArray<NSString *> *wq_hd_token_sorted_roots(NSSet<NSString *> *roots)
 }
 
 // 定义在各自的公开函数之后；调用时持有 wq_hd_token_operation_lock。
-static NSArray<NSString *> *wq_hd_token_import_locked(NSString *raw);
+static NSArray<NSString *> *wq_hd_token_import_locked(NSString *raw, BOOL *accepted);
 static NSArray<NSString *> *wq_hd_token_restore_locked(void);
 
 BOOL wq_hotdog_token_covers(NSString *path)
@@ -1247,22 +1249,24 @@ BOOL wq_hotdog_token_saved(void)
 }
 
 // 用户的 Paste 操作，在主线程之外调用。粘贴之后被覆盖的根由文本决定：一行被接受（有效、
-// read-write、路径在三个根之内）且它的根尚未被覆盖时 consume，成功则覆盖该根；根已被
-// 覆盖的行保留已有的 handle，不重复 consume。文本中没有的根释放其 handle。保存的行换成
-// 文本中被接受的行，再加上被接受但这次 consume 失败的根原有的已保存行（下次启动再试）。
-// 文本里没有被接受的行时什么都不改：原有的行和根保持原状。返回之后被覆盖的根，已排序。
-NSArray<NSString *> *wq_hotdog_token_import(NSString *raw)
+// read-write、路径在三个根之内）时，根已被覆盖的保留已有的 handle，其余的 consume，成功
+// 才覆盖该根；consume 被拒绝的根不被覆盖，下次粘贴或启动时再试。文本中没有的根释放其
+// handle。保存的行换成文本中被接受、之后持有扩展的那些行，再加上被拒绝且之前没有 handle
+// 的根原有的已保存行（下次启动再试）。文本里没有被接受的行时什么都不改：原有的行和根
+// 保持原状。accepted 不为 NULL 时写入文本是否含有被接受的行（不论 consume 是否成功）。
+// 返回之后被覆盖的根，已排序。
+NSArray<NSString *> *wq_hotdog_token_import(NSString *raw, BOOL *accepted)
 {
     NSLock *operation = wq_hd_token_operation_lock();
     [operation lock];
-    NSArray<NSString *> *roots = wq_hd_token_import_locked(raw);
+    NSArray<NSString *> *roots = wq_hd_token_import_locked(raw, accepted);
     [operation unlock];
     return roots;
 }
 
 // 调用时持有 wq_hd_token_operation_lock：当前状态在锁内读取，consume 期间不持有
 // wq_hd_lock，所以没有别的 import、restore 或 clear 能在这之间改写它。
-static NSArray<NSString *> *wq_hd_token_import_locked(NSString *raw)
+static NSArray<NSString *> *wq_hd_token_import_locked(NSString *raw, BOOL *accepted)
 {
     NSRecursiveLock *lock = wq_hd_lock();
     [lock lock];
@@ -1271,9 +1275,11 @@ static NSArray<NSString *> *wq_hd_token_import_locked(NSString *raw)
     NSArray<NSString *> *saved = wq_hd_token_saved_lines();
     [lock unlock];
 
-    // wanted：文本接受的根，消费之前就确定。keptLines：之后保存的行，按文本的顺序，
-    // 再加上文本没有给出可用行的根原有的已保存行。
+    // wanted：文本接受的根。coveredNow：之后持有扩展的根，本次 consume 成功的，加上
+    // 原来已有 handle 且仍被文本要的。keptLines：之后保存的行：文本中持有扩展的行（按
+    // 文本的顺序），再加上被拒绝且原先没有 handle 的根原有的已保存行。
     NSMutableSet<NSString *> *wanted = [NSMutableSet new];
+    NSMutableSet<NSString *> *coveredNow = [NSMutableSet new];
     NSMutableDictionary<NSString *, NSNumber *> *fresh = [NSMutableDictionary new];
     NSMutableArray<NSString *> *keptLines = [NSMutableArray array];
     NSUInteger consumed = 0, refused = 0;
@@ -1282,31 +1288,40 @@ static NSArray<NSString *> *wq_hd_token_import_locked(NSString *raw)
         if (!root || [wanted containsObject:root]) continue;
         [wanted addObject:root];
         // 根已被覆盖：保留它的 handle，这次不 consume；保存的行换成文本里的这一行。
-        if ([covered containsObject:root]) { [keptLines addObject:line]; continue; }
+        if ([covered containsObject:root]) {
+            [coveredNow addObject:root];
+            [keptLines addObject:line];
+            continue;
+        }
         int64_t handle = wq_hd_consume_token(line);
+        // 被拒绝：这个根之后不持有扩展，不被覆盖。
         if (handle < 0) { refused++; continue; }
         consumed++;
         fresh[root] = @(handle);
+        [coveredNow addObject:root];
         [keptLines addObject:line];
     }
+    if (accepted) *accepted = wanted.count > 0;
     // 文本里没有被接受的行（全部无效，或路径不在三个根之内）：这次粘贴不表达任何覆盖
     // 范围，原有的行和根保持原样。
     if (!wanted.count) return wq_hd_token_sorted_roots(covered);
 
-    // 根被文本接受、但它的行这次 consume 失败的，保留原有的已保存行（下次启动再试）。
-    // 根不在文本中的行不再保存。
+    // 根被文本接受、但它的行这次 consume 失败、原先也没有 handle 的，保留原有的已保存行
+    // （下次启动再试）。根被覆盖过的，保存的行已换成文本里的这一行。根不在文本中的行
+    // 不再保存。
     for (NSString *line in saved) {
         NSString *root = wq_hd_token_acceptable_root(line);
-        if (root && [wanted containsObject:root] && ![keptLines containsObject:line]) [keptLines addObject:line];
+        if (root && [wanted containsObject:root] && ![coveredNow containsObject:root] &&
+            ![keptLines containsObject:line]) [keptLines addObject:line];
     }
     NSMutableDictionary<NSString *, NSNumber *> *kept = [NSMutableDictionary new];
     NSMutableArray<NSNumber *> *stale = [NSMutableArray array];
-    for (NSString *root in wanted) kept[root] = fresh[root] ?: handles[root];
+    for (NSString *root in coveredNow) kept[root] = fresh[root] ?: handles[root];
     for (NSString *root in covered) {
-        if (![wanted containsObject:root] && handles[root]) [stale addObject:handles[root]];
+        if (![coveredNow containsObject:root] && handles[root]) [stale addObject:handles[root]];
     }
     [lock lock];
-    gHDTokenRoots = [wanted copy];
+    gHDTokenRoots = [coveredNow copy];
     gHDTokenHandles = kept;
     [NSUserDefaults.standardUserDefaults setObject:keptLines forKey:kWQHotdogSandboxTokenPref];
     NSArray<NSString *> *roots = wq_hd_token_sorted_roots(gHDTokenRoots);
