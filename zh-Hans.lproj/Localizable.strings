@@ -1458,3 +1458,5 @@
 "Upload failed: the connection was lost. Keep WQ Files open and on screen until the upload finishes." = "上传失败：连接已断开。请让 WQ Files 保持打开并显示在屏幕上，直到上传完成。";
 "Sharing stopped because WQ Files went to the background. An upload that was still running did not finish." = "WQ Files 进入后台，共享已停止。仍在进行的上传未能完成。";
 "Compact List" = "紧凑列表";
+"The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "保存的 Sandbox Token 已失效（设备重启后通常会这样）。请从 Facet 重新复制一个（About → Sandbox Token → Activate & Copy Token），粘贴到“设置 → 故障排除 → Sandbox Token”（见日志）。";
+"The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token 没有覆盖 App 的文件夹。请从 Facet 重新复制完整的 token（About → Sandbox Token → Activate & Copy Token），粘贴到“设置 → 故障排除 → Sandbox Token”。";

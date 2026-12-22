@@ -1458,3 +1458,5 @@
 "Upload failed: the connection was lost. Keep WQ Files open and on screen until the upload finishes." = "업로드 실패: 연결이 끊어졌습니다. 업로드가 끝날 때까지 WQ Files를 열어 화면에 둔 채로 두세요.";
 "Sharing stopped because WQ Files went to the background. An upload that was still running did not finish." = "WQ Files가 백그라운드로 전환되어 공유가 중단되었습니다. 진행 중이던 업로드는 완료되지 않았습니다.";
 "Compact List" = "간결한 목록";
+"The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "저장된 Sandbox Token이 더 이상 작동하지 않습니다(기기를 다시 시작하면 이렇게 됩니다). Facet에서 새 token을 복사하고(About → Sandbox Token → Activate & Copy Token) 설정 → 문제 해결 → Sandbox Token에 붙여넣으십시오(로그 확인).";
+"The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token이 App의 폴더를 포함하지 않습니다. Facet에서 전체 token을 다시 복사하고(About → Sandbox Token → Activate & Copy Token) 설정 → 문제 해결 → Sandbox Token에 붙여넣으십시오.";

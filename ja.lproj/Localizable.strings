@@ -1454,3 +1454,5 @@
 "Upload failed: the connection was lost. Keep WQ Files open and on screen until the upload finishes." = "アップロードに失敗しました: 接続が切れました。アップロードが終わるまで WQ Files を開いたまま画面に表示しておいてください。";
 "Sharing stopped because WQ Files went to the background. An upload that was still running did not finish." = "WQ Files がバックグラウンドに移動したため、共有を停止しました。実行中のアップロードは完了しませんでした。";
 "Compact List" = "コンパクトなリスト";
+"The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "保存された Sandbox Token は無効になりました（デバイスを再起動するとこうなります）。Facet で新しい token をコピーし（About → Sandbox Token → Activate & Copy Token）、設定 → トラブルシューティング → Sandbox Token にペーストしてください（ログを参照）。";
+"The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token は App のフォルダを対象にしていません。Facet で token 全体をもう一度コピーし（About → Sandbox Token → Activate & Copy Token）、設定 → トラブルシューティング → Sandbox Token にペーストしてください。";

@@ -88,6 +88,17 @@ NSArray<WQHealthCheck *> *wq_health_run(void (^stage)(NSString *))
     BOOL patched = WQWorseQueryPatchedBuild(build);
     if (patched) wq_log(@"health: build %@ is iOS 27.3 beta 2 or later, where Apple patched worse_query", build);
 
+    // 用户粘贴的 sandbox token（WQHotdog.h）在每次启动时重新 consume，必须先于下面任何
+    // enumerate/grant 完成，检查才能看到它。wq_hotdog_token_restore 要在主线程之外调用：
+    // wq_health_run 的三个调用方（main.m 的启动检查、Try Again 和设置里的检查）都把它放在
+    // 全局队列上，这里不需要再切换线程。
+    NSArray<NSString *> *tokenRoots = wq_hotdog_token_restore();
+    // 日志只写覆盖了几个路径和这些路径，从不写 token 文本本身。之后 siriactionsd 的探测结果
+    // 只是诊断信息：这一行让一份 Log 能分清「在用 sandbox token」和「在用 hotd0g 的 XPC」。
+    if (tokenRoots.count || wq_hotdog_token_saved())
+        wq_log(@"health: sandbox token covers %lu path(s): %@", (unsigned long)tokenRoots.count,
+               tokenRoots.count ? [tokenRoots componentsJoinedByString:@", "] : @"none");
+
     // 1. App Group: worse_query keeps its token cache there, so without it
     // no worse_query token can be asked for. hotd0g doesn't use it: where
     // worse_query doesn't exist (iOS 16-18, patched 27.3 beta 2+) a missing
@@ -98,9 +109,12 @@ NSArray<WQHealthCheck *> *wq_health_run(void (^stage)(NSString *))
     // group), so the group is only required when hotd0g can't connect.
     NSString *group = wq_app_group();
     BOOL worseQueryOS = wq_worse_query_supported_os();
-    BOOL hotdogInstead = !group && worseQueryOS && wq_access_route() != WQAccessRouteWorseQueryOnly &&
-        wq_hotdog_available();
-    if (hotdogInstead) wq_log(@"health: no App Group, so worse_query can't run; using hotd0g instead");
+    // sandbox token 生效时同样不需要 App Group，而且不经过 hotd0g 的 XPC，所以不看
+    // wq_hotdog_available()：它会向 Siri Shortcuts 服务做一次 XPC 探测，可能等待数秒，服务
+    // 不响应时失败。|| 从左到右求值，token 生效时不会调用它。
+    BOOL hotdogInstead = wq_hotdog_token_active() ||
+        (!group && worseQueryOS && wq_access_route() != WQAccessRouteWorseQueryOnly && wq_hotdog_available());
+    if (!group && hotdogInstead) wq_log(@"health: no App Group, so worse_query can't run; using hotd0g instead");
     BOOL groupNeeded = worseQueryOS && !hotdogInstead;
     BOOL canAccess = group || !groupNeeded;
     [checks addObject:wq_check(@"App Group", group ? WQHealthOK : groupNeeded ? WQHealthFailed : WQHealthSkipped,
@@ -131,6 +145,14 @@ NSArray<WQHealthCheck *> *wq_health_run(void (^stage)(NSString *))
     NSArray<NSString *> *sample = wq_health_sample(containers ?: @[], home, 8);
     WQHealthCheck *folders;
     if (!canAccess) folders = wq_check(@"Other apps' folders", WQHealthSkipped, WQLocalized(@"Needs the App Group."));
+    // 下面两条只与 sandbox token 有关，排在 XPC 的归因之前：token 失效或覆盖不全时，Siri
+    // Shortcuts 服务的状态与此无关。没有保存过 token 时，后面的分支与文案和原来一样。
+    // (a) 保存过 token，但启动时没有一行 consume 成功（设备重启后通常如此）。
+    else if (!containers && wq_hotdog_token_saved() && !wq_hotdog_token_active())
+        folders = wq_check(@"Other apps' folders", WQHealthFailed, WQLocalized(@"The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)."));
+    // (b) token 生效，但没有一行覆盖应用容器所在的根（Facet 逐个根签发，可能只签了一部分）。
+    else if (!containers && wq_hotdog_token_active() && !wq_hotdog_token_covers(@"/private/var/mobile/Containers/Data/Application"))
+        folders = wq_check(@"Other apps' folders", WQHealthFailed, WQLocalized(@"The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token."));
     else if (!containers && !wq_worse_query_available() && wq_hotdog_identity_problem())
         folders = wq_check(@"Other apps' folders", WQHealthFailed, wq_hotdog_identity_problem());
     else if (!containers && !wq_worse_query_available() && wq_hotdog_service_refused())
