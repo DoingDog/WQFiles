@@ -363,6 +363,9 @@ static void runWifiUploadTest(void)
         NSString *dir = [documents stringByAppendingPathComponent:@"Compact"];
         [NSFileManager.defaultManager removeItemAtPath:dir error:nil];
         [NSFileManager.defaultManager createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
+        [NSFileManager.defaultManager createDirectoryAtPath:[dir stringByAppendingPathComponent:@"a folder"] withIntermediateDirectories:YES attributes:nil error:nil];
+        [@"x" writeToFile:[dir stringByAppendingPathComponent:@"b-a-very-long-file-name-that-does-not-fit-on-one-line-of-an-iphone-screen.backup.txt"]
+               atomically:YES encoding:NSUTF8StringEncoding error:nil];
         for (int i = 0; i < 30; i++)
             [[NSString stringWithFormat:@"%d", i] writeToFile:[dir stringByAppendingPathComponent:[NSString stringWithFormat:@"file-%02d.txt", i]]
                                                     atomically:YES encoding:NSUTF8StringEncoding error:nil];
@@ -388,7 +391,11 @@ static void runWifiUploadTest(void)
                 NSLog(@"rows: list %.1f, compact %.1f, font %.1f, margins %.1f, cell %.1f, pref %ld", listHeight, compactHeight,
                       cfg.textProperties.font.pointSize, cfg.directionalLayoutMargins.top, cell.bounds.size.height,
                       (long)[NSUserDefaults.standardUserDefaults integerForKey:@"WQFolderView"]);
-                require(compactHeight > 0 && compactHeight < listHeight * 0.85, @"compact-rows-are-shorter");
+                require(compactHeight > 0 && compactHeight < listHeight * 0.6, @"compact-rows-are-much-shorter");
+                require(!cfg.secondaryText.length && cell.accessoryView, @"compact-row-is-one-line");
+                CGFloat longHeight = [table rectForRowAtIndexPath:[NSIndexPath indexPathForRow:1 inSection:0]].size.height;
+                require(fabs(longHeight - compactHeight) < 1, @"long-name-stays-on-one-line");
+                require([[table cellForRowAtIndexPath:[NSIndexPath indexPathForRow:3 inSection:0]].accessibilityValue length] > 0, @"file-shows-size");
                 mark(@"compact-list-shown");
             });
         });

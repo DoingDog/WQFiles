@@ -325,9 +325,11 @@ between them.
   back as it was. Close the app that uses the files first.
 - **Sort** by name, date modified, date created or size from the ••• menu.
   Long lists sorted by name get an A–Z sidebar.
-- **List or Icons** (••• menu): the list shows each file's size, kind ("JPEG
-  image") and date; Icons shows a grid. **Thumbnails** (on by default) shows
-  pictures and videos by their content in both, and in search results.
+- **List, Compact List or Icons** (••• menu): the list shows each file's size,
+  kind ("JPEG image") and date; Compact List has one line per item with the
+  size (or the date, when sorted by it), so about twice as many fit; Icons
+  shows a grid. **Thumbnails** (on by default) shows
+  pictures and videos by their content in all of them, and in search results.
   Pictures over 40 MB keep their icon.
 - **Select** (top right) several items to move, compress or delete them
   together.

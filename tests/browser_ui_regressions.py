@@ -447,7 +447,8 @@ print("Text viewer search checks: PASS")
 
 # Compact List and swipe right to rename (issue #127), without new buttons.
 require(main, "@[@\"Compact List\", @\"list.dash\", @2]", "the ⋯ menu offers Compact List")
-require(main, "if (wq_folder_compact()) wq_compact_row(c);", "folders use compact rows")
+require(main, "    if (wq_folder_compact()) {\n        wq_compact_row(c);", "folders use compact rows")
+require(main, "cell.accessoryView = wq_compact_accessory(compactText, symbol);", "a compact row has its size at the right end")
 require(main, "if (wq_folder_compact()) wq_compact_row(content);", "search results use compact rows")
 require(main, "config.performsFirstActionWithFullSwipe = NO;", "a full swipe right never renames")
 print("Compact list checks: PASS")

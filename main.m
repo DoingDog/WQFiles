@@ -1850,8 +1850,10 @@ static UIMenu *wq_folder_view_menu(void)
     return [UIMenu menuWithTitle:@"" image:nil identifier:nil options:UIMenuOptionsDisplayInline children:items];
 }
 
-// Compact List (#127): tighter rows, smaller text and icons, so about half
-// again as many items fit on the screen. Text still follows Dynamic Type.
+// Compact List (#127): tighter rows, smaller text and icons. Folders show one
+// line per item (wq_compact_accessory has the size), so about twice as many
+// fit; search results keep a second line for the path. Text still follows
+// Dynamic Type.
 static void wq_compact_row(UIListContentConfiguration *c)
 {
     NSDirectionalEdgeInsets margins = c.directionalLayoutMargins;
@@ -1862,6 +1864,31 @@ static void wq_compact_row(UIListContentConfiguration *c)
     c.secondaryTextProperties.font = [UIFont preferredFontForTextStyle:UIFontTextStyleCaption2];
     c.imageProperties.maximumSize = CGSizeMake(24, 24);
     c.imageProperties.reservedLayoutSize = CGSizeMake(24, 24);
+}
+
+// The right end of a one-line row: size (or date) and the chevron or
+// checkmark. The name gives way to it and is shortened in the middle.
+static UIView *wq_compact_accessory(NSString *text, NSString *symbol)
+{
+    UIStackView *stack = [UIStackView new];
+    stack.spacing = 6;
+    stack.alignment = UIStackViewAlignmentCenter;
+    if (text.length) {
+        UILabel *label = [UILabel new];
+        label.text = text;
+        label.font = [UIFont preferredFontForTextStyle:UIFontTextStyleFootnote];
+        label.textColor = UIColor.secondaryLabelColor;
+        [stack addArrangedSubview:label];
+    }
+    if (symbol) {
+        UIImageView *image = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:symbol
+            withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:13 weight:UIImageSymbolWeightSemibold]]];
+        if ([symbol isEqualToString:@"chevron.forward"]) image.tintColor = UIColor.tertiaryLabelColor;
+        [stack addArrangedSubview:image];
+    }
+    CGSize size = [stack systemLayoutSizeFittingSize:UILayoutFittingCompressedSize];
+    stack.frame = CGRectMake(0, 0, ceil(size.width), ceil(size.height));
+    return stack;
 }
 
 // What a file is, as iOS names its type ("PNG image"); nil for folders and
@@ -5737,7 +5764,12 @@ static NSSet<NSString *> *wq_backed_up_bundle_ids(void)
 
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath
 {
-    return [self grid] ? [self gridRowHeight] : UITableViewAutomaticDimension;
+    if ([self grid]) return [self gridRowHeight];
+    // Compact List: rows size themselves to 44 points at least, which one line
+    // doesn't need. Containers keep their second line (the bundle ID).
+    if (wq_folder_compact() && !_error && (NSUInteger)indexPath.row < _items.count && !_items[(NSUInteger)indexPath.row].label)
+        return ceil([[UIFontMetrics metricsForTextStyle:UIFontTextStyleSubheadline] scaledValueForValue:36]);
+    return UITableViewAutomaticDimension;
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath
@@ -5772,6 +5804,8 @@ static NSSet<NSString *> *wq_backed_up_bundle_ids(void)
         c.image = [UIImage systemImageNamed:@"exclamationmark.triangle"];
         cell.contentConfiguration = c;
         cell.accessoryType = UITableViewCellAccessoryNone;
+        cell.accessoryView = nil;
+        cell.accessibilityValue = nil;
         return cell;
     }
     WQItem *item = _items[(NSUInteger)indexPath.row];
@@ -5811,7 +5845,26 @@ static NSSet<NSString *> *wq_backed_up_bundle_ids(void)
                                                  : item.isDir ? @"folder.fill" : (item.isLink ? @"link" : @"doc")],
                       _mayHaveThumbnails && wq_thumbnails_on());
     if (appIcon && !thumbnail) c.imageProperties.maximumSize = CGSizeMake(36, 36);
-    if (wq_folder_compact()) wq_compact_row(c);
+    NSString *compactText = nil;
+    if (wq_folder_compact()) {
+        wq_compact_row(c);
+        // One line: the size, or the date when the list is sorted by it.
+        // Folders without a known size show their item count or nothing.
+        NSString *size = !item.isDir ? wq_size_text(item.size)
+            : emptyFolder ? WQLocalized(@"Empty")
+            : item.folderSize >= 0 && wq_show_folder_sizes() ? [(item.folderSizeLimited ? @"≥ " : @"") stringByAppendingString:wq_size_text((unsigned long long)item.folderSize)]
+            : item.childCount == 1 ? WQLocalizedFormat(@"%ld item", (long)item.childCount)
+            : item.childCount >= 0 ? WQLocalizedFormat(@"%ld items", (long)item.childCount) : nil;
+        BOOL byDate = byCreated || wq_sort_key() == WQSortModified;
+        compactText = item.unreadable ? WQLocalized(@"No access") : byDate ? date : item.isLink ? nil : size;
+        // Containers keep a second line: apps and their extensions can share
+        // a name, and only the bundle ID tells them apart.
+        NSString *identifier = item.bundleID.length ? item.bundleID : item.name;
+        c.secondaryText = item.label && ![item.label isEqualToString:identifier] ? identifier : nil;
+        c.secondaryTextProperties.numberOfLines = 1;
+        c.textProperties.numberOfLines = 1;
+        c.textProperties.lineBreakMode = NSLineBreakByTruncatingMiddle;
+    }
     if (item.unreadable) {
         c.textProperties.color = UIColor.tertiaryLabelColor;
         c.secondaryTextProperties.color = UIColor.tertiaryLabelColor;
@@ -5830,6 +5883,14 @@ static NSSet<NSString *> *wq_backed_up_bundle_ids(void)
     } else {
         cell.accessoryType = item.isDir ? UITableViewCellAccessoryDisclosureIndicator : UITableViewCellAccessoryNone;
         cell.selectionStyle = UITableViewCellSelectionStyleDefault;
+    }
+    cell.accessoryView = nil;
+    cell.accessibilityValue = nil;
+    if (wq_folder_compact()) {
+        NSString *symbol = cell.accessoryType == UITableViewCellAccessoryCheckmark ? @"checkmark"
+            : cell.accessoryType == UITableViewCellAccessoryDisclosureIndicator ? @"chevron.forward" : nil;
+        if (compactText.length || symbol) cell.accessoryView = wq_compact_accessory(compactText, symbol);
+        cell.accessibilityValue = compactText;
     }
     return cell;
 }
