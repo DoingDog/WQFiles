@@ -132,9 +132,13 @@ NSArray<WQHealthCheck *> *wq_health_run(void (^stage)(NSString *))
 
     // Where hotd0g's XPC route is in use, say in the Log whether its service
     // answers: "not running", "stuck" and "refusing" need different advice,
-    // and a Log someone sends in should tell them apart. With a sandbox token
-    // active the service is not used, so it is not probed: the probe can wait
-    // several seconds for a service nothing depends on.
+    // and a Log someone sends in should tell them apart. The probe runs when
+    // hotd0g's XPC route is in use (hotdogXPC), and also where worse_query
+    // doesn't exist on this iOS version: there hotd0g is the only other
+    // route, and with a sandbox token active its XPC route is still used for
+    // paths outside the token's roots. With a token active where worse_query
+    // exists, hotdogXPC is NO and the probe is skipped: it can wait several
+    // seconds for a service nothing depends on.
     if (hotdogXPC || !worseQueryOS) {
         NSTimeInterval took = 0;
         NSString *why = nil;

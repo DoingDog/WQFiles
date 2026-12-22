@@ -152,12 +152,12 @@ BOOL wq_hotdog_token_saved(void);
 // is covered when it holds an extension: a line whose root is covered
 // already keeps its handle, any other accepted line is consumed and covers
 // its root when that succeeds (a refused consume leaves the root uncovered,
-// to be tried again by the next paste or launch). The handles of roots the
-// text doesn't mention are released. The saved lines become the accepted
-// lines that hold an extension afterwards (the saved lines of a root that
-// was covered before are replaced by the text's line); the saved line of a
-// root that was refused now and held no handle stays too, so it is tried
-// again on the next launch.
+// to be tried again by the next paste). The handles of roots the text
+// doesn't mention are released. The saved lines become the accepted lines
+// that hold an extension afterwards; a root whose line was refused now and
+// that held no handle keeps its old saved line, if it had one, so it is
+// tried again on the next launch (a root that had no saved line keeps none,
+// so only the next paste retries it).
 // When the text has no accepted line, nothing changes. Returns the roots
 // covered afterwards, sorted (for a text without an accepted line: the
 // roots covered before). *accepted, when not NULL, gets whether the text had
@@ -168,9 +168,10 @@ NSArray<NSString *> *wq_hotdog_token_import(NSString *raw, BOOL *_Nullable accep
 // Once per launch: consumes the saved lines again; roots whose consume
 // succeeds are covered (added to those covered already), lines that fail stay
 // saved. A line whose root is covered already is skipped, so a second call
-// only consumes what is missing. When no line consumes, the hotd0g status says
-// that the saved token no longer works. Returns all covered roots, sorted.
-// Off the main thread.
+// only consumes what is missing. When a line fails and no root is covered
+// afterwards, the hotd0g status says that the saved token no longer works;
+// while some root is covered, the status is left alone. Returns all covered
+// roots, sorted. Off the main thread.
 NSArray<NSString *> *wq_hotdog_token_restore(void);
 
 // Forget the saved lines, release the handles: nothing is covered afterwards.

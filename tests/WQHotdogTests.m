@@ -369,8 +369,8 @@ static void TestTokenPathParsing(void)
     WQCheck([wq_hd_token_path(ReadWriteLine(@"/var/mobile/Media")) isEqualToString:kTokenMediaRoot]);
     WQCheck(wq_hd_token_path(@"a;b;c") == nil);
     WQCheck(wq_hd_token_path(@"") == nil);
-    // 路径本身含有 ";" 的行不被接受：只剩最后一个 ";" 之后的部分，不再是绝对路径。token
-    // 格式没有转义，Facet 签发的三个根都不含 ";"。
+    // 路径本身含有 ";" 的行：token 格式没有转义，取到的是最后一个 ";" 之后的那一段。这里
+    // 那一段是 "b"，不以 "/" 开头，所以返回 nil（Facet 签发的三个根都不含 ";"）。
     WQCheck(wq_hd_token_path(@"a;b;/private/var/a;b") == nil);
     WQCheck([wq_hd_token_path(@"a;b; /private/var/mobile/Media/ ") isEqualToString:kTokenMediaRoot]);
 }

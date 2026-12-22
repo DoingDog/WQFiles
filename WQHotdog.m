@@ -424,9 +424,10 @@ static NSArray<NSString *> *wq_hd_split_token_text(NSString *raw)
 }
 
 // 一行 token 覆盖的路径：最后一个 ";" 之后的内容（签名字段之后依次是扩展类、flags、
-// inode 和路径），去掉首尾空白，再用与其他路径相同的方式规范化。不是绝对路径时返回
-// nil。路径本身含有 ";" 的行也不被接受：这样的路径只剩最后一个 ";" 之后的部分，不再是
-// 绝对路径，所以返回 nil。token 格式没有转义，Facet 的 helper 签发的三个根都不含 ";"。
+// inode 和路径），去掉首尾空白，再用与其他路径相同的方式规范化。这段不以 "/" 开头时返回
+// nil。token 格式没有转义：路径本身含有 ";" 的行取到的是最后一个 ";" 之后的那一段，它不以
+// "/" 开头时返回 nil，以 "/" 开头时返回的是这一段而不是原来的路径。Facet 的 helper 签发的
+// 三个根都不含 ";"。
 static NSString *wq_hd_token_path(NSString *token)
 {
     NSString *path = [token componentsSeparatedByString:@";"].lastObject;
@@ -1250,11 +1251,11 @@ BOOL wq_hotdog_token_saved(void)
 
 // 用户的 Paste 操作，在主线程之外调用。粘贴之后被覆盖的根由文本决定：一行被接受（有效、
 // read-write、路径在三个根之内）时，根已被覆盖的保留已有的 handle，其余的 consume，成功
-// 才覆盖该根；consume 被拒绝的根不被覆盖，下次粘贴或启动时再试。文本中没有的根释放其
-// handle。保存的行换成文本中被接受、之后持有扩展的那些行，再加上被拒绝且之前没有 handle
-// 的根原有的已保存行（下次启动再试）。文本里没有被接受的行时什么都不改：原有的行和根
-// 保持原状。accepted 不为 NULL 时写入文本是否含有被接受的行（不论 consume 是否成功）。
-// 返回之后被覆盖的根，已排序。
+// 才覆盖该根；consume 被拒绝的根不被覆盖，下次粘贴时再试。文本中没有的根释放其 handle。
+// 保存的行换成文本中被接受、之后持有扩展的那些行；被拒绝的根只有原先保存过行时才保留那
+// 一行，下次启动时再试，原先没有保存过行的根之后不保存任何行，下次启动时没有东西可重试。
+// 文本里没有被接受的行时什么都不改：原有的行和根保持原状。accepted 不为 NULL 时写入文本
+// 是否含有被接受的行（不论 consume 是否成功）。返回之后被覆盖的根，已排序。
 NSArray<NSString *> *wq_hotdog_token_import(NSString *raw, BOOL *accepted)
 {
     NSLock *operation = wq_hd_token_operation_lock();
@@ -1306,9 +1307,9 @@ static NSArray<NSString *> *wq_hd_token_import_locked(NSString *raw, BOOL *accep
     // 范围，原有的行和根保持原样。
     if (!wanted.count) return wq_hd_token_sorted_roots(covered);
 
-    // 根被文本接受、但它的行这次 consume 失败、原先也没有 handle 的，保留原有的已保存行
-    // （下次启动再试）。根被覆盖过的，保存的行已换成文本里的这一行。根不在文本中的行
-    // 不再保存。
+    // 根被文本接受、但它的行这次 consume 失败、原先也没有 handle 的，只保留它原有的已保存行
+    // （下次启动再试）；它原先没有保存过行的话，之后一行都不保存，下次粘贴时才重试。根被覆盖
+    // 过的，保存的行已换成文本里的这一行。根不在文本中的行不再保存。
     for (NSString *line in saved) {
         NSString *root = wq_hd_token_acceptable_root(line);
         if (root && [wanted containsObject:root] && ![coveredNow containsObject:root] &&
@@ -1334,7 +1335,7 @@ static NSArray<NSString *> *wq_hd_token_import_locked(NSString *raw, BOOL *accep
 
 // 每次启动调用一次，在主线程之外：重新 consume 已保存的行（进程重启后内核不再记得上次
 // consume 的结果）。根已被覆盖的行跳过，所以第二次调用只 consume 还缺的行。失败的行照样
-// 保存；一行都没有 consume 成功时写进 status。
+// 保存；有行失败、而之后没有任何根被覆盖时写进 status（已有根被覆盖时 status 不动）。
 NSArray<NSString *> *wq_hotdog_token_restore(void)
 {
     NSLock *operation = wq_hd_token_operation_lock();
