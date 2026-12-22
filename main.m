@@ -10397,7 +10397,10 @@ static void wq_configure_sandbox_token_row(UITableViewCell *cell)
 static void wq_import_sandbox_token(UIViewController *host, void (^done)(void))
 {
     NSString *raw = UIPasteboard.generalPasteboard.hasStrings ? UIPasteboard.generalPasteboard.string : nil;
-    if (!raw.stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet.length) {
+    // wq_hotdog_token_import trims each line itself; only the emptiness of
+    // the whole text is checked here (as Go to Path trims the clipboard).
+    NSString *trimmed = [raw stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    if (!trimmed.length) {
         wq_alert(host, @"Sandbox Token", @"Clipboard is empty.");
         return;
     }
@@ -12511,15 +12514,19 @@ UITabBarController *wq_windows_testing_tabs(BOOL atLaunch)
     BOOL noAccess = NO;
     for (WQHealthCheck *c in _checks)
         if ([c.key isEqualToString:@"Sandbox access"] && c.state == WQHealthFailed) noAccess = YES;
-    if (noGroup) return @[@0, @1, @3, @2];
+    // A saved token that is expired, or that doesn't cover the app folders,
+    // is fixed by pasting a new one: offered on every path, the App Group's
+    // too (an expired token and a missing group can go together, and the
+    // signing help that screen offers doesn't say anything about the token).
+    BOOL tokenToFix = wq_hotdog_token_saved() &&
+                      !wq_hotdog_token_covers(@"/private/var/mobile/Containers/Data/Application");
+    if (noGroup) return tokenToFix ? @[@0, @1, @3, @6, @2] : @[@0, @1, @3, @2];
     BOOL needsHotdog = !wq_worse_query_available();
     NSMutableArray<NSNumber *> *actions = [@[@0] mutableCopy];
     if (needsHotdog) [actions addObject:@5];
     // Resetting the access cache can't help where worse_query does not run.
     else if (noAccess && !wq_worse_query_patched()) [actions addObject:@4];
-    if (needsHotdog || (wq_hotdog_token_saved() &&
-                        !wq_hotdog_token_covers(@"/private/var/mobile/Containers/Data/Application")))
-        [actions addObject:@6];
+    if (needsHotdog || tokenToFix) [actions addObject:@6];
     [actions addObjectsFromArray:@[@1, @2]];
     return actions;
 }
