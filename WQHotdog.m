@@ -1212,9 +1212,8 @@ static NSArray<NSString *> *wq_hd_token_sorted_roots(NSSet<NSString *> *roots)
     return [roots.allObjects sortedArrayUsingSelector:@selector(compare:)];
 }
 
-// 定义在各自的公开函数之后；调用时持有 wq_hd_token_operation_lock。
+// 定义在 wq_hotdog_token_import 之后；调用时持有 wq_hd_token_operation_lock。
 static NSArray<NSString *> *wq_hd_token_import_locked(NSString *raw, BOOL *accepted);
-static NSArray<NSString *> *wq_hd_token_restore_locked(void);
 
 BOOL wq_hotdog_token_covers(NSString *path)
 {
