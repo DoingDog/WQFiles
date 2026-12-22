@@ -10997,8 +10997,12 @@ static void wq_configure_sandbox_token_row(UITableViewCell *cell)
 // in meanwhile; only that one is closed afterwards (as the carrier test does),
 // never whatever else `host` shows. Then the lists that go through the token
 // are dropped so they fill again, `done` reloads the rows, and the result is
-// shown: the covered roots when a line of the text was accepted, or that
-// nothing in it was.
+// shown. At least one root covered afterwards: the alert lists the roots. No
+// accepted line: nothing changed, and the token is reported as invalid. At
+// least one accepted line, all refused by the consume (a token copied before
+// a restart, or one this app's signature can't consume): nothing is covered,
+// and the token is reported as invalid or expired, as the row reports it
+// ("Not set" or "Expired: paste it again").
 static void wq_import_sandbox_token(UIViewController *host, void (^done)(void))
 {
     NSString *raw = UIPasteboard.generalPasteboard.hasStrings ? UIPasteboard.generalPasteboard.string : nil;
@@ -11014,8 +11018,12 @@ static void wq_import_sandbox_token(UIViewController *host, void (^done)(void))
                                                     UIAlertControllerStyleAlert);
     [host presentViewController:waiting animated:YES completion:nil];
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
-        // The result goes by `accepted`, not by the roots: a text whose lines
-        // are all refused leaves the roots covered before as they are.
+        // The result goes by `accepted` and by the roots; either alone shows
+        // the roots wrongly. A text with no accepted line changes nothing and
+        // returns the roots covered before, and a text whose accepted lines
+        // are all refused covers nothing. Both are reported as invalid or
+        // expired; the roots are shown only when a line of the text was
+        // accepted and at least one root is covered afterwards.
         BOOL accepted = NO;
         NSArray<NSString *> *roots = wq_hotdog_token_import(raw, &accepted);
         // The grant cache keeps the marker (WQAccess.h) for every path the
@@ -11031,7 +11039,7 @@ static void wq_import_sandbox_token(UIViewController *host, void (^done)(void))
                 UIViewController *h = weakHost ?: wq_top_view_controller();
                 if (!h) return;
                 // The token text never reaches a message: only what it covers.
-                NSString *result = accepted
+                NSString *result = accepted && roots.count
                     ? WQLocalizedFormat(@"Sandbox token active: %@", [roots componentsJoinedByString:@", "])
                     : WQLocalized(@"Invalid or expired sandbox token. Copy it again from Facet.");
                 wq_alert(h, @"Sandbox Token", WQVerbatim(result));
