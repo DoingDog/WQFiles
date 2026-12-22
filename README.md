@@ -197,11 +197,12 @@ the route.
 
 A token only lasts until the device restarts. WQ Files keeps the text and
 tries it again on every launch; when it no longer works, the row shows
-**Expired**, the startup check says so, and WQ Files reaches the same
-folders the way it would without a token: hotd0g with a folder bookmark, or
-worse_query where it is available. Copy a new token from Facet and paste it
-again. Pasting a token replaces the saved one; **Clear Sandbox Token**
-removes it.
+**Expired**, the startup check says so on iOS 15 to 18 and patched iOS 27.3+
+(where worse_query works, the folders are simply listed through it), and
+WQ Files reaches the same folders the way it would without a token: hotd0g
+with a folder bookmark, or worse_query where it is available. Copy a new
+token from Facet and paste it again. Pasting a token replaces the saved one;
+**Clear Sandbox Token** removes it.
 
 The token text is never written to the Log, which only says how many lines
 were consumed and which roots they cover (`hotdog: sandbox token: …`,
@@ -741,9 +742,10 @@ and only change what you understand.
   is attempted: the Log says `enumerate …: worse_query is unavailable and
   hotd0g can't list it` and the Apps screen points to **hotd0g Local Setup**.
   When a saved [Sandbox Token](#sandbox-token) has expired, the access check
-  at launch (and its **Try Again**) says so and offers **Sandbox Token**;
-  the reason on the Apps screen is the hotd0g one, since the app falls back
-  to that route.
+  at launch (and its **Try Again**) says so and offers **Sandbox Token**.
+  On iOS 15 to 18 and patched iOS 27.3+ the reason on the Apps screen is
+  the hotd0g one, since the app falls back to that route; where worse_query
+  works, the list is filled through it.
 - **hotd0g can't connect** (`hotdog: VoiceShortcuts XPC interrupted` three
   times, then `… 4097`): the Siri Shortcuts service only answers apps it can
   match to an installed app. It identifies WQ Files by the bundle ID in its
