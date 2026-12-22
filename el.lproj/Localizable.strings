@@ -1460,6 +1460,7 @@
 "Compact List" = "Συμπαγής λίστα";
 "The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "Το αποθηκευμένο Sandbox Token δεν λειτουργεί πλέον (αυτό συμβαίνει μετά από επανεκκίνηση της συσκευής). Αντιγράψτε ένα νέο από το Facet (About → Sandbox Token → Activate & Copy Token) και επικολλήστε το στις Ρυθμίσεις → Αντιμετώπιση προβλημάτων → Sandbox Token (δείτε το Αρχείο καταγραφής).";
 "The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Το Sandbox Token δεν καλύπτει τους φακέλους των εφαρμογών. Αντιγράψτε ξανά ολόκληρο το token από το Facet (About → Sandbox Token → Activate & Copy Token) και επικολλήστε το στις Ρυθμίσεις → Αντιμετώπιση προβλημάτων → Sandbox Token.";
+"the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "Το αποθηκευμένο Sandbox Token δεν λειτουργεί πλέον; Αντιγράψτε ένα νέο από το Facet (About > Sandbox Token > Activate & Copy Token)";
 "Sandbox Token" = "Sandbox Token";
 "Active: %@" = "Ενεργό: %@";
 "Expired: paste it again" = "Έληξε: επικολλήστε το ξανά";

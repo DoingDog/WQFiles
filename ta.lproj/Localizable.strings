@@ -1460,6 +1460,7 @@
 "Compact List" = "சுருக்கமான பட்டியல்";
 "The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "சேமித்த Sandbox Token இனி செயல்படாது (சாதனத்தை மீண்டும் தொடங்கியபின் இவ்வாறு நிகழும்). Facet-இல் புதிய token ஐ நகலெடுத்து (About → Sandbox Token → Activate & Copy Token), அமைப்புகள் → சிக்கல் தீர்த்தல் → Sandbox Token-இல் ஒட்டவும் (பதிவைப் பார்க்கவும்).";
 "The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token ஆப்களின் கோப்புறைகளை உள்ளடக்கவில்லை. Facet-இல் முழு token ஐ மீண்டும் நகலெடுத்து (About → Sandbox Token → Activate & Copy Token), அமைப்புகள் → சிக்கல் தீர்த்தல் → Sandbox Token-இல் ஒட்டவும்.";
+"the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "சேமித்த Sandbox Token இனி செயல்படாது; Facet-இல் புதிய token ஐ நகலெடுக்கவும் (About > Sandbox Token > Activate & Copy Token)";
 "Sandbox Token" = "Sandbox Token";
 "Active: %@" = "செயலில்: %@";
 "Expired: paste it again" = "காலாவதியானது: மீண்டும் ஒட்டவும்";

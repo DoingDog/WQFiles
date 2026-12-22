@@ -1456,6 +1456,7 @@
 "Compact List" = "コンパクトなリスト";
 "The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "保存された Sandbox Token は無効になりました（デバイスを再起動するとこうなります）。Facet で新しい token をコピーし（About → Sandbox Token → Activate & Copy Token）、設定 → トラブルシューティング → Sandbox Token にペーストしてください（ログを参照）。";
 "The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token は App のフォルダを対象にしていません。Facet で token 全体をもう一度コピーし（About → Sandbox Token → Activate & Copy Token）、設定 → トラブルシューティング → Sandbox Token にペーストしてください。";
+"the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "保存された Sandbox Token は無効になりました。Facet で新しい token をコピーしてください（About > Sandbox Token > Activate & Copy Token）";
 "Sandbox Token" = "Sandbox Token";
 "Active: %@" = "有効：%@";
 "Expired: paste it again" = "期限切れ：もう一度ペーストしてください";

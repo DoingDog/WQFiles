@@ -1460,6 +1460,7 @@
 "Compact List" = "Kompakt lista";
 "The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "Den sparade Sandbox Token fungerar inte längre (det händer efter att enheten har startats om). Kopiera en ny från Facet (About → Sandbox Token → Activate & Copy Token) och klistra in den under Inställningar → Felsökning → Sandbox Token (se loggen).";
 "The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token täcker inte apparnas mappar. Kopiera hela token igen från Facet (About → Sandbox Token → Activate & Copy Token) och klistra in den under Inställningar → Felsökning → Sandbox Token.";
+"the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "Den sparade Sandbox Token fungerar inte längre; Kopiera en ny från Facet (About > Sandbox Token > Activate & Copy Token)";
 "Sandbox Token" = "Sandbox Token";
 "Active: %@" = "Aktiv: %@";
 "Expired: paste it again" = "Utgången: klistra in den igen";

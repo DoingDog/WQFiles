@@ -1460,6 +1460,7 @@
 "Compact List" = "간결한 목록";
 "The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "저장된 Sandbox Token이 더 이상 작동하지 않습니다(기기를 다시 시작하면 이렇게 됩니다). Facet에서 새 token을 복사하고(About → Sandbox Token → Activate & Copy Token) 설정 → 문제 해결 → Sandbox Token에 붙여넣으십시오(로그 확인).";
 "The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token이 App의 폴더를 포함하지 않습니다. Facet에서 전체 token을 다시 복사하고(About → Sandbox Token → Activate & Copy Token) 설정 → 문제 해결 → Sandbox Token에 붙여넣으십시오.";
+"the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "저장된 Sandbox Token이 더 이상 작동하지 않습니다. Facet에서 새 token을 복사하세요 (About > Sandbox Token > Activate & Copy Token)";
 "Sandbox Token" = "Sandbox Token";
 "Active: %@" = "활성: %@";
 "Expired: paste it again" = "만료됨: 다시 붙여넣으세요";

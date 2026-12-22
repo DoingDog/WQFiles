@@ -115,10 +115,14 @@ NSArray<WQHealthCheck *> *wq_health_run(void (^stage)(NSString *))
     BOOL worseQueryOS = wq_worse_query_supported_os();
     // sandbox token 生效时同样不需要 App Group，而且不经过 hotd0g 的 XPC，所以不看
     // wq_hotdog_available()：它会向 Siri Shortcuts 服务做一次 XPC 探测，可能等待数秒，服务
-    // 不响应时失败。|| 从左到右求值，token 生效时不会调用它。
+    // 不响应时失败。|| 从左到右求值，token 生效时不会调用它。hotdogInstead 只用于 App Group
+    // 的判定和文案；下面的服务探测另有自己的条件（hotdogXPC）。
     BOOL hotdogInstead = wq_hotdog_token_active() ||
         (!group && worseQueryOS && wq_access_route() != WQAccessRouteWorseQueryOnly && wq_hotdog_available());
     if (!group && hotdogInstead) wq_log(@"health: no App Group, so worse_query can't run; using hotd0g instead");
+    // hotd0g 的 XPC 路线确实在用：token 没有生效，而 hotdogInstead 仍为真，这只可能是上面 ||
+    // 右侧的 wq_hotdog_available() 成立。token 生效时 hotdogInstead 为真的原因是 token，没有探测。
+    BOOL hotdogXPC = !wq_hotdog_token_active() && hotdogInstead;
     BOOL groupNeeded = worseQueryOS && !hotdogInstead;
     BOOL canAccess = group || !groupNeeded;
     [checks addObject:wq_check(@"App Group", group ? WQHealthOK : groupNeeded ? WQHealthFailed : WQHealthSkipped,
@@ -126,10 +130,12 @@ NSArray<WQHealthCheck *> *wq_health_run(void (^stage)(NSString *))
                : hotdogInstead ? WQLocalized(@"Missing, so worse_query can't run: WQ Files uses hotd0g instead, which doesn't use the App Group.")
                              : WQLocalized(@"Not needed: on this iOS version WQ Files uses hotd0g, which doesn't use the App Group.")) ];
 
-    // Where hotd0g is the route in use, say in the Log whether its service
+    // Where hotd0g's XPC route is in use, say in the Log whether its service
     // answers: "not running", "stuck" and "refusing" need different advice,
-    // and a Log someone sends in should tell them apart.
-    if (hotdogInstead || !worseQueryOS) {
+    // and a Log someone sends in should tell them apart. With a sandbox token
+    // active the service is not used, so it is not probed: the probe can wait
+    // several seconds for a service nothing depends on.
+    if (hotdogXPC || !worseQueryOS) {
         NSTimeInterval took = 0;
         NSString *why = nil;
         WQHotdogServiceState service = wq_hotdog_probe_service(&took, &why);

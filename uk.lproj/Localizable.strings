@@ -1460,6 +1460,7 @@
 "Compact List" = "Компактний список";
 "The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "Збережений Sandbox Token більше не працює (так буває після перезапуску пристрою). Скопіюйте новий із Facet (About → Sandbox Token → Activate & Copy Token) і вставте його в Параметри → Усунення несправностей → Sandbox Token (див. журнал).";
 "The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token не охоплює папки програм. Скопіюйте з Facet заново весь token (About → Sandbox Token → Activate & Copy Token) і вставте його в Параметри → Усунення несправностей → Sandbox Token.";
+"the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "Збережений Sandbox Token більше не працює; Скопіюйте новий із Facet (About > Sandbox Token > Activate & Copy Token)";
 "Sandbox Token" = "Sandbox Token";
 "Active: %@" = "Активний: %@";
 "Expired: paste it again" = "Недійсний: вставте його знову";

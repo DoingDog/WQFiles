@@ -1460,6 +1460,7 @@
 "Compact List" = "紧凑列表";
 "The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "保存的 Sandbox Token 已失效（设备重启后通常会这样）。请从 Facet 重新复制一个（About → Sandbox Token → Activate & Copy Token），粘贴到“设置 → 故障排除 → Sandbox Token”（见日志）。";
 "The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token 没有覆盖 App 的文件夹。请从 Facet 重新复制完整的 token（About → Sandbox Token → Activate & Copy Token），粘贴到“设置 → 故障排除 → Sandbox Token”。";
+"the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "保存的 Sandbox Token 已失效；请从 Facet 重新复制一个（About > Sandbox Token > Activate & Copy Token）";
 "Sandbox Token" = "Sandbox Token";
 "Active: %@" = "已启用：%@";
 "Expired: paste it again" = "已失效：请重新粘贴";

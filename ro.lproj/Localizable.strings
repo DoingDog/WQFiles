@@ -1460,6 +1460,7 @@
 "Compact List" = "Listă compactă";
 "The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "Sandbox Token-ul salvat nu mai funcționează (acest lucru se întâmplă după repornirea dispozitivului). Copiază unul nou din Facet (About → Sandbox Token → Activate & Copy Token) și lipește-l în Configurări → Depanare → Sandbox Token (consultă Jurnalul).";
 "The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token nu acoperă folderele aplicațiilor. Copiază din nou token-ul întreg din Facet (About → Sandbox Token → Activate & Copy Token) și lipește-l în Configurări → Depanare → Sandbox Token.";
+"the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "Sandbox Token-ul salvat nu mai funcționează; Copiază unul nou din Facet (About > Sandbox Token > Activate & Copy Token)";
 "Sandbox Token" = "Sandbox Token";
 "Active: %@" = "Activ: %@";
 "Expired: paste it again" = "Expirat: lipește-l din nou";

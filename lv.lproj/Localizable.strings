@@ -1460,6 +1460,7 @@
 "Compact List" = "Kompakts saraksts";
 "The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "Saglabātais Sandbox Token vairs nedarbojas (tā notiek pēc ierīces atsāknēšanas). Nokopējiet jaunu no Facet (About → Sandbox Token → Activate & Copy Token) un ielīmējiet sadaļā Iestatījumi → Problēmu novēršana → Sandbox Token (skatiet žurnālu).";
 "The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token neaptver lietotņu mapes. Vēlreiz nokopējiet visu token no Facet (About → Sandbox Token → Activate & Copy Token) un ielīmējiet sadaļā Iestatījumi → Problēmu novēršana → Sandbox Token.";
+"the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "Saglabātais Sandbox Token vairs nedarbojas; Nokopējiet jaunu no Facet (About > Sandbox Token > Activate & Copy Token)";
 "Sandbox Token" = "Sandbox Token";
 "Active: %@" = "Aktīvs: %@";
 "Expired: paste it again" = "Beidzies: ielīmējiet to vēlreiz";

@@ -1460,6 +1460,7 @@
 "Compact List" = "รายการแบบกะทัดรัด";
 "The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "Sandbox Token ที่บันทึกไว้ใช้งานไม่ได้แล้ว (เกิดขึ้นหลังจากรีสตาร์ทอุปกรณ์) ให้คัดลอก token ใหม่จาก Facet (About → Sandbox Token → Activate & Copy Token) แล้ววางใน การตั้งค่า → การแก้ไขปัญหา → Sandbox Token (ดูบันทึก)";
 "The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token ไม่ครอบคลุมโฟลเดอร์ของแอป ให้คัดลอก token ทั้งหมดจาก Facet อีกครั้ง (About → Sandbox Token → Activate & Copy Token) แล้ววางใน การตั้งค่า → การแก้ไขปัญหา → Sandbox Token";
+"the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "Sandbox Token ที่บันทึกไว้ใช้งานไม่ได้แล้ว ให้คัดลอก token ใหม่จาก Facet (About > Sandbox Token > Activate & Copy Token)";
 "Sandbox Token" = "Sandbox Token";
 "Active: %@" = "ใช้งานอยู่: %@";
 "Expired: paste it again" = "หมดอายุ: วางอีกครั้ง";

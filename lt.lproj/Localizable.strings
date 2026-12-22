@@ -1456,6 +1456,7 @@
 "Compact List" = "Kompaktiškas sąrašas";
 "The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "Įrašytas Sandbox Token nebeveikia (taip nutinka iš naujo paleidus įrenginį). Nukopijuokite naują iš Facet (About → Sandbox Token → Activate & Copy Token) ir įklijuokite vietoje Nustatymai → Trikčių šalinimas → Sandbox Token (žr. žurnalą).";
 "The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token neapima programų aplankų. Dar kartą nukopijuokite visą token iš Facet (About → Sandbox Token → Activate & Copy Token) ir įklijuokite vietoje Nustatymai → Trikčių šalinimas → Sandbox Token.";
+"the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "Įrašytas Sandbox Token nebeveikia; Nukopijuokite naują iš Facet (About > Sandbox Token > Activate & Copy Token)";
 "Sandbox Token" = "Sandbox Token";
 "Active: %@" = "Aktyvus: %@";
 "Expired: paste it again" = "Baigė galiojimą: įklijuokite dar kartą";

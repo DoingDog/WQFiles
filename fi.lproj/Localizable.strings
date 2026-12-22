@@ -1460,6 +1460,7 @@
 "Compact List" = "Tiivis luettelo";
 "The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "Tallennettu Sandbox Token ei enää toimi (näin käy laitteen käynnistyksen jälkeen). Kopioi uus Facetistä (About → Sandbox Token → Activate & Copy Token) ja liitä se kohtaan Asetukset → Vianmääritys → Sandbox Token (katso lokia).";
 "The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token ei kata sovellusten kansioita. Kopioi koko token uudelleen Facetistä (About → Sandbox Token → Activate & Copy Token) ja liitä se kohtaan Asetukset → Vianmääritys → Sandbox Token.";
+"the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "Tallennettu Sandbox Token ei enää toimi; Kopioi uus Facetistä (About > Sandbox Token > Activate & Copy Token)";
 "Sandbox Token" = "Sandbox Token";
 "Active: %@" = "Aktiivinen: %@";
 "Expired: paste it again" = "Vanhentunut: liitä se uudelleen";

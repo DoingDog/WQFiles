@@ -1460,6 +1460,7 @@
 "Compact List" = "Kompaktna lista";
 "The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "Sačuvani Sandbox Token više ne radi (to se dešava nakon ponovnog pokretanja uređaja). Kopirajte novi iz Facet-a (About → Sandbox Token → Activate & Copy Token) i nalepite ga u Podešavanja → Rešavanje problema → Sandbox Token (pogledajte Dnevnik).";
 "The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token ne pokriva fascikle aplikacija. Ponovo kopirajte ceo token iz Facet-a (About → Sandbox Token → Activate & Copy Token) i nalepite ga u Podešavanja → Rešavanje problema → Sandbox Token.";
+"the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "Sačuvani Sandbox Token više ne radi; Kopirajte novi iz Facet-a (About > Sandbox Token > Activate & Copy Token)";
 "Sandbox Token" = "Sandbox Token";
 "Active: %@" = "Aktivno: %@";
 "Expired: paste it again" = "Istekao: nalepite ga ponovo";

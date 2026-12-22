@@ -1460,6 +1460,7 @@
 "Compact List" = "Kompaktní seznam";
 "The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "Uložený Sandbox Token už nefunguje (stane se to po restartu zařízení). Zkopírujte nový z Facet (About → Sandbox Token → Activate & Copy Token) a vložte ho do Nastavení → Řešení problémů → Sandbox Token (podívejte se do Protokolu).";
 "The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token nepokrývá složky aplikací. Zkopírujte z Facet znovu celý token (About → Sandbox Token → Activate & Copy Token) a vložte ho do Nastavení → Řešení problémů → Sandbox Token.";
+"the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "Uložený Sandbox Token už nefunguje; Zkopírujte nový z Facet (About > Sandbox Token > Activate & Copy Token)";
 "Sandbox Token" = "Sandbox Token";
 "Active: %@" = "Aktivní: %@";
 "Expired: paste it again" = "Vypršel: vložte ho znovu";

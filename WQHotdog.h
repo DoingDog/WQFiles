@@ -168,8 +168,9 @@ NSArray<NSString *> *wq_hotdog_token_import(NSString *raw, BOOL *_Nullable accep
 // Once per launch: consumes the saved lines again; roots whose consume
 // succeeds are covered (added to those covered already), lines that fail stay
 // saved. A line whose root is covered already is skipped, so a second call
-// only consumes what is missing. Returns all covered roots, sorted. Off the
-// main thread.
+// only consumes what is missing. When no line consumes, the hotd0g status says
+// that the saved token no longer works. Returns all covered roots, sorted.
+// Off the main thread.
 NSArray<NSString *> *wq_hotdog_token_restore(void);
 
 // Forget the saved lines, release the handles: nothing is covered afterwards.

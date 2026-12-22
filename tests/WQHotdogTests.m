@@ -524,17 +524,33 @@ static void TestTokenCoverage(void)
     tokenConsumed = 0;
     WQCheck(([wq_hotdog_token_restore() isEqualToArray:@[kTokenLibraryRoot, kTokenMediaRoot]]));
     WQCheck(tokenConsumed == 0);
-    // Media 在启动时失败：仍然保存，不被覆盖，status 说明原因。
+    // Media 在启动时失败：仍然保存，不被覆盖。App 被覆盖，所以 status 不说 token 失效
+    // （WQApps.m 和 WQHealth.m 把 status 带给用户，有根可用时那句话与事实不符）。
     tokenRefused = [NSSet setWithObject:kTokenMediaRoot];
     [NSUserDefaults.standardUserDefaults setObject:@[ReadWriteLine(kTokenAppRoot), ReadWriteLine(kTokenMediaRoot)]
                                             forKey:kWQHotdogSandboxTokenPref];
     wq_hd_test_forget_token_roots();
+    wq_hotdog_reset();
     tokenConsumed = 0;
-    WQCheck([wq_hotdog_token_restore() isEqualToArray:@[kTokenAppRoot]]);
+    WQCheck(([wq_hotdog_token_restore() isEqualToArray:@[kTokenAppRoot]]));
     WQCheck(tokenConsumed == 2);
     WQCheck(SavedTokenLines().count == 2);
     WQCheck(!wq_hotdog_token_covers(kTokenMediaRoot));
+    WQCheck(![wq_hotdog_status() containsString:@"sandbox token no longer works"]);
+    // 两个保存的根都被拒绝：没有任何覆盖，status 说明 token 失效。宿主测试没有本地化表，
+    // WQLocalized 返回 key 本身。
+    tokenRefused = [NSSet setWithObjects:kTokenAppRoot, kTokenMediaRoot, nil];
+    wq_hd_test_forget_token_roots();
+    tokenConsumed = 0;
+    WQCheck(wq_hotdog_token_restore().count == 0);
+    WQCheck(tokenConsumed == 2);
+    WQCheck(SavedTokenLines().count == 2);
     WQCheck([wq_hotdog_status() containsString:@"sandbox token no longer works"]);
+    // 下一次启动只有 Media 被拒绝：App 重新被覆盖，后面的用例从这个状态开始。
+    tokenRefused = [NSSet setWithObject:kTokenMediaRoot];
+    tokenConsumed = 0;
+    WQCheck(([wq_hotdog_token_restore() isEqualToArray:@[kTokenAppRoot]]));
+    WQCheck(tokenConsumed == 2);
 
     // reset（切换 Access Route）保留 token 状态。
     wq_hotdog_reset();

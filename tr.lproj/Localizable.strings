@@ -1460,6 +1460,7 @@
 "Compact List" = "Kompakt liste";
 "The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "Kayıtlı Sandbox Token artık çalışmıyor (bu, cihaz yeniden başlatıldıktan sonra olur). Facet'ten yeni bir token kopyalayın (About → Sandbox Token → Activate & Copy Token) ve Ayarlar → Sorun Giderme → Sandbox Token bölümüne yapıştırın (Günlük'e bakın).";
 "The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token, uygulamaların klasörlerini kapsamıyor. Tokenin tamamını Facet'ten yeniden kopyalayın (About → Sandbox Token → Activate & Copy Token) ve Ayarlar → Sorun Giderme → Sandbox Token bölümüne yapıştırın.";
+"the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "Kayıtlı Sandbox Token artık çalışmıyor; Facet'ten yeni bir token kopyalayın (About > Sandbox Token > Activate & Copy Token)";
 "Sandbox Token" = "Sandbox Token";
 "Active: %@" = "Etkin: %@";
 "Expired: paste it again" = "Süresi dolmuş: yeniden yapıştırın";

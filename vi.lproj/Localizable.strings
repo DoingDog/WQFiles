@@ -1460,6 +1460,7 @@
 "Compact List" = "Danh sách thu gọn";
 "The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "Sandbox Token đã lưu không còn hoạt động (điều này xảy ra sau khi khởi động lại thiết bị). Hãy sao chép token mới từ Facet (About → Sandbox Token → Activate & Copy Token) và dán vào Cài đặt → Khắc phục Sự cố → Sandbox Token (xem Nhật ký).";
 "The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token không bao gồm các thư mục của ứng dụng. Hãy sao chép lại toàn bộ token từ Facet (About → Sandbox Token → Activate & Copy Token) và dán vào Cài đặt → Khắc phục Sự cố → Sandbox Token.";
+"the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "Sandbox Token đã lưu không còn hoạt động; Hãy sao chép token mới từ Facet (About > Sandbox Token > Activate & Copy Token)";
 "Sandbox Token" = "Sandbox Token";
 "Active: %@" = "Đang hoạt động: %@";
 "Expired: paste it again" = "Đã hết hạn: dán lại";

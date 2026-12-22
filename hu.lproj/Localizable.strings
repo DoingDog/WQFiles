@@ -1460,6 +1460,7 @@
 "Compact List" = "Tömör lista";
 "The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "A mentett Sandbox Token már nem működik (ez az eszköz újraindítása után történik). Másoljon újat a Facetből (About → Sandbox Token → Activate & Copy Token), és illessze be a Beállítások → Hibaelhárítás → Sandbox Token helyre (nézze meg a Naplót).";
 "The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "A Sandbox Token nem fedi le az alkalmazások mappáit. Másolja újra a teljes token a Facetből (About → Sandbox Token → Activate & Copy Token), és illessze be a Beállítások → Hibaelhárítás → Sandbox Token helyre.";
+"the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "A mentett Sandbox Token már nem működik; Másoljon újat a Facetből (About > Sandbox Token > Activate & Copy Token)";
 "Sandbox Token" = "Sandbox Token";
 "Active: %@" = "Aktív: %@";
 "Expired: paste it again" = "Lejárt: illeszd be újra";

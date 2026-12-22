@@ -1460,6 +1460,7 @@
 "Compact List" = "Þéttur listi";
 "The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "Vistaði Sandbox Token virkar ekki lengur (þetta gerist eftir endurræsingu tækis). Afritaðu nýjan úr Facet (About → Sandbox Token → Activate & Copy Token) og límdu hann í Stillingar → Úrræðaleit → Sandbox Token (skoðaðu atvikaskrána).";
 "The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token nær ekki yfir möppur forritanna. Afritaðu allan token aftur úr Facet (About → Sandbox Token → Activate & Copy Token) og límdu hann í Stillingar → Úrræðaleit → Sandbox Token.";
+"the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "Vistaði Sandbox Token virkar ekki lengur; Afritaðu nýjan úr Facet (About > Sandbox Token > Activate & Copy Token)";
 "Sandbox Token" = "Sandbox Token";
 "Active: %@" = "Virkt: %@";
 "Expired: paste it again" = "Útrunnið: límdu það aftur";

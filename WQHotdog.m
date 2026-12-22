@@ -1334,7 +1334,7 @@ static NSArray<NSString *> *wq_hd_token_import_locked(NSString *raw, BOOL *accep
 
 // 每次启动调用一次，在主线程之外：重新 consume 已保存的行（进程重启后内核不再记得上次
 // consume 的结果）。根已被覆盖的行跳过，所以第二次调用只 consume 还缺的行。失败的行照样
-// 保存，并写进 status。
+// 保存；一行都没有 consume 成功时写进 status。
 NSArray<NSString *> *wq_hotdog_token_restore(void)
 {
     NSLock *operation = wq_hd_token_operation_lock();
@@ -1367,10 +1367,12 @@ static NSArray<NSString *> *wq_hotdog_token_restore_locked(void)
         wq_log(@"hotdog: sandbox token: %lu saved line(s), %lu consumed, %lu failed",
                (unsigned long)saved.count, (unsigned long)consumed, (unsigned long)failed);
     }
-    if (failed) {
-        // 这里用字面量而不是 WQLocalized：宿主测试链接本文件时没有本地化表。
-        wq_hd_set_status(@"the saved sandbox token no longer works; copy a new one from Facet "
-                         @"(About > Sandbox Token > Activate & Copy Token)");
+    // 有行失败但其他根已覆盖时，status 保持原样：用户看到的是仍可用的部分，这条提示
+    // 会与之矛盾。只有没有任何根被覆盖时才写，此时 WQApps.m 和 WQHealth.m 的本地化消息
+    // 用 %@ 把它带给用户，所以这里要经 WQLocalized。
+    if (failed && !roots.count) {
+        wq_hd_set_status(WQLocalized(@"the saved sandbox token no longer works; copy a new one from Facet "
+                                     "(About > Sandbox Token > Activate & Copy Token)"));
     }
     [lock lock];
     NSMutableDictionary<NSString *, NSNumber *> *handles = [gHDTokenHandles mutableCopy] ?: [NSMutableDictionary new];

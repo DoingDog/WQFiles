@@ -1460,6 +1460,7 @@
 "Compact List" = "Lista compacta";
 "The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "El Sandbox Token guardado ya no funciona (pasa tras reiniciar el dispositivo). Copia uno nuevo de Facet (About → Sandbox Token → Activate & Copy Token) y pégalo en Ajustes → Solución de problemas → Sandbox Token (consulta el Log).";
 "The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "El Sandbox Token no cubre las carpetas de las apps. Vuelve a copiar el token completo de Facet (About → Sandbox Token → Activate & Copy Token) y pégalo en Ajustes → Solución de problemas → Sandbox Token.";
+"the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "El Sandbox Token guardado ya no funciona; Copia uno nuevo de Facet (About > Sandbox Token > Activate & Copy Token)";
 "Sandbox Token" = "Sandbox Token";
 "Active: %@" = "Activo: %@";
 "Expired: paste it again" = "Caducado: pégalo de nuevo";
