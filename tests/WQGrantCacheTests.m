@@ -162,6 +162,26 @@ int main(void)
         atomic_store(&acquireCalls, 0);
         check(wq_grant(folder(@"covered")) && atomic_load(&acquireCalls) == 1, @"no token, the folder is requested again");
 
+        // 8. After a paste that covers fewer roots (Settings → Troubleshooting →
+        //    Sandbox Token), the app calls wq_forget_grants: the marker left
+        //    for a path the new text doesn't cover must go, so the path is
+        //    requested again instead of opening with EPERM; nothing reaches
+        //    the release hook for it.
+        wq_grants_clear();
+        wq_test_hotdog_set_token_roots(@[folder(@"covered-root")]);
+        atomic_store(&acquireCalls, 0);
+        check(wq_grant([folder(@"covered-root") stringByAppendingPathComponent:@"app"]) && atomic_load(&acquireCalls) == 0,
+              @"a folder under the token root is granted by the marker");
+        wq_test_hotdog_set_token_roots(nil);
+        check(wq_grant([folder(@"covered-root") stringByAppendingPathComponent:@"app"]) && atomic_load(&acquireCalls) == 0,
+              @"without wq_forget_grants the stale marker still answers");
+        atomic_store(&released, 0);
+        wq_forget_grants();
+        check(cached() == 0 && atomic_load(&released) == 0, @"wq_forget_grants drops the marker and releases nothing");
+        atomic_store(&acquireCalls, 0);
+        check(wq_grant([folder(@"covered-root") stringByAppendingPathComponent:@"app"]) && atomic_load(&acquireCalls) == 1,
+              @"after wq_forget_grants the path is requested again");
+
         wq_test_acquire_hook = nil;
         wq_test_release_hook = nil;
         puts("All grant cache tests passed.");

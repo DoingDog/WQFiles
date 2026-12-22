@@ -513,6 +513,63 @@ static void TestTokenCoverage(void)
     TokenTestTearDown();
 }
 
+// import、restore、clear 由 wq_hd_token_operation_lock 串行化：consume 期间不持有
+// wq_hd_lock（主线程的读取照常回答），同时开始的 clear 等 import 写回之后才清，所以
+// import 返回的 handle 被 release 恰好一次，不会两边各自处理同一个 handle。
+// 两个操作各在自己的线程上，跨线程读写的计数都是 _Atomic。
+static void TestTokenOperationsSerialized(void)
+{
+    wq_hotdog_token_clear();
+    __block dispatch_semaphore_t inConsume = dispatch_semaphore_create(0);
+    __block dispatch_semaphore_t goOn = dispatch_semaphore_create(0);
+    __block _Atomic int coversCalls = 0;
+    __block _Atomic int coveredDuringConsume = 0;
+    __block _Atomic int consumedHere = 0;
+    __block _Atomic int releasedHere = 0;
+    __block _Atomic int cleared = 0;
+    wq_hd_test_consume = ^int64_t(NSString *line) {
+        (void)line;
+        int n = atomic_fetch_add(&consumedHere, 1) + 1;
+        // 在 consume 的中途读取状态：没有死锁，也没有把旧快照写回。
+        atomic_fetch_add(&coversCalls, 1);
+        atomic_store(&coveredDuringConsume, wq_hotdog_token_covers(kTokenLibraryRoot) ? 1 : 0);
+        dispatch_semaphore_signal(inConsume);
+        dispatch_semaphore_wait(goOn, DISPATCH_TIME_FOREVER);
+        return (int64_t)(200 + n);
+    };
+    wq_hd_test_release = ^(int64_t handle) { (void)handle; atomic_fetch_add(&releasedHere, 1); };
+
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        wq_hotdog_token_import(ReadWriteLine(kTokenLibraryRoot));
+    });
+    WQCheck(dispatch_semaphore_wait(inConsume, dispatch_time(DISPATCH_TIME_NOW, 5 * NSEC_PER_SEC)) == 0);
+    // import 正停在 consume 上；现在另一个线程 clear，它必须等 import 写回。
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        wq_hotdog_token_clear();
+        atomic_store(&cleared, 1);
+    });
+    // clear 还没开始改状态（被操作锁挡住）：此刻根尚未覆盖，也没有 release。
+    usleep(20000);
+    WQCheck(atomic_load(&cleared) == 0);
+    WQCheck(!wq_hotdog_token_active());
+    WQCheck(atomic_load(&releasedHere) == 0);
+    dispatch_semaphore_signal(goOn);
+
+    // 等 clear 结束：它释放的正是 import 刚返回的那个 handle，恰好一次。
+    NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:5];
+    while (!atomic_load(&cleared) && [deadline compare:NSDate.date] == NSOrderedDescending) usleep(1000);
+    WQCheck(atomic_load(&cleared) == 1);
+    WQCheck(atomic_load(&coversCalls) == 1);
+    WQCheck(atomic_load(&coveredDuringConsume) == 0);
+    WQCheck(atomic_load(&consumedHere) == 1);
+    WQCheck(atomic_load(&releasedHere) == 1);
+    WQCheck(!wq_hotdog_token_active());
+    WQCheck(!wq_hotdog_token_saved());
+    wq_hd_test_consume = nil;
+    wq_hd_test_release = nil;
+    TokenTestTearDown();
+}
+
 int main(void)
 {
     @autoreleasepool {
@@ -530,6 +587,7 @@ int main(void)
         Run("TestTokenClassDetection", ^{ TestTokenClassDetection(); });
         Run("TestTokenAcceptance", ^{ TestTokenAcceptance(); });
         Run("TestTokenCoverage", ^{ TestTokenCoverage(); });
+        Run("TestTokenOperationsSerialized", ^{ TestTokenOperationsSerialized(); });
         if (failures) {
             fprintf(stderr, "WQHotdogTests: %d failure(s)\n", failures);
             return 1;

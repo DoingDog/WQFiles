@@ -84,6 +84,16 @@ static NSRecursiveLock *wq_hd_lock(void)
     return lock;
 }
 
+// 串行化 sandbox token 的 import、restore、clear 三个多步序列（见下文该小节的
+// 说明）。不与 wq_hd_lock 嵌套：先取它，再在其中短暂取放 wq_hd_lock。
+static NSLock *wq_hd_token_operation_lock(void)
+{
+    static NSLock *lock;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ lock = [NSLock new]; });
+    return lock;
+}
+
 static NSString *gHDStatus = @"not probed yet";
 static CFAbsoluteTime gHDLastConnectFailure;
 static CFAbsoluteTime gHDLastCarrierAttempt;
@@ -311,11 +321,14 @@ static int64_t (^wq_hd_test_consume)(NSString *token);
 static void (^wq_hd_test_release)(int64_t handle);
 static void __attribute__((unused)) wq_hd_test_forget_token_roots(void)
 {
+    NSLock *operation = wq_hd_token_operation_lock();
+    [operation lock];
     NSRecursiveLock *lock = wq_hd_lock();
     [lock lock];
     gHDTokenRoots = nil;
     gHDTokenHandles = nil;
     [lock unlock];
+    [operation unlock];
 }
 #endif
 
@@ -1175,6 +1188,13 @@ void wq_hotdog_reset(void)
 // 状态（由 wq_hd_lock 保护）：被覆盖的根，以及每个根 consume 返回的 handle，这样一个根
 // 不再被覆盖时只释放它自己的 handle。保存的 token 行是 consume 成功的那些行；启动时
 // consume 失败的行照样保存，界面显示为失效（设备重启后用户需要重新复制 token）。
+//
+// import、restore、clear 各自是一个多步序列：读当前状态，consume 若干行（syscall，
+// 不持有 wq_hd_lock），写回状态。三个序列都由 wq_hd_token_operation_lock 串行化：设置页
+// 连续粘贴两次、启动时的 restore 与设置页的清除同时进行时，后一个从头看到前一个写回的
+// 状态，不会两边各自从旧快照取到同一个 handle 再各自保存或释放。这把锁不与 wq_hd_lock
+// 嵌套持有（先取它，再在其中短暂取放 wq_hd_lock），所以主线程的 wq_hotdog_token_covers
+// 只等 wq_hd_lock，不会被 consume 挡住。
 
 static NSString *const kWQHotdogSandboxTokenPref = @"WQHotdogSandboxTokens.v1";
 
@@ -1189,6 +1209,10 @@ static NSArray<NSString *> *wq_hd_token_sorted_roots(NSSet<NSString *> *roots)
 {
     return [roots.allObjects sortedArrayUsingSelector:@selector(compare:)];
 }
+
+// 定义在各自的公开函数之后；调用时持有 wq_hd_token_operation_lock。
+static NSArray<NSString *> *wq_hd_token_import_locked(NSString *raw);
+static NSArray<NSString *> *wq_hd_token_restore_locked(void);
 
 BOOL wq_hotdog_token_covers(NSString *path)
 {
@@ -1228,6 +1252,17 @@ BOOL wq_hotdog_token_saved(void)
 // 没有任何行 consume 成功时什么都不改：原有的行和根保持原状。返回之后被覆盖的根，已排序。
 NSArray<NSString *> *wq_hotdog_token_import(NSString *raw)
 {
+    NSLock *operation = wq_hd_token_operation_lock();
+    [operation lock];
+    NSArray<NSString *> *roots = wq_hd_token_import_locked(raw);
+    [operation unlock];
+    return roots;
+}
+
+// 调用时持有 wq_hd_token_operation_lock：当前状态在锁内读取，consume 期间不持有
+// wq_hd_lock，所以没有别的 import、restore 或 clear 能在这之间改写它。
+static NSArray<NSString *> *wq_hd_token_import_locked(NSString *raw)
+{
     NSRecursiveLock *lock = wq_hd_lock();
     [lock lock];
     NSSet<NSString *> *covered = gHDTokenRoots ?: [NSSet set];
@@ -1250,7 +1285,7 @@ NSArray<NSString *> *wq_hotdog_token_import(NSString *raw)
         [wanted addObject:root];
         [lines addObject:line];
     }
-    if (!consumed) return wq_hotdog_token_roots();
+    if (!consumed) return wq_hd_token_sorted_roots(covered);
 
     // 根仍被覆盖的已保存行继续保存（它在本次开机中已证明可以 consume）；文本不再
     // 覆盖的根对应的行不再保存。
@@ -1281,9 +1316,19 @@ NSArray<NSString *> *wq_hotdog_token_import(NSString *raw)
 // 保存，并写进 status。
 NSArray<NSString *> *wq_hotdog_token_restore(void)
 {
-    NSArray<NSString *> *saved = wq_hd_token_saved_lines();
+    NSLock *operation = wq_hd_token_operation_lock();
+    [operation lock];
+    NSArray<NSString *> *roots = wq_hd_token_restore_locked();
+    [operation unlock];
+    return roots;
+}
+
+// 调用时持有 wq_hd_token_operation_lock（见 wq_hd_token_import_locked）。
+static NSArray<NSString *> *wq_hotdog_token_restore_locked(void)
+{
     NSRecursiveLock *lock = wq_hd_lock();
     [lock lock];
+    NSArray<NSString *> *saved = wq_hd_token_saved_lines();
     NSMutableSet<NSString *> *roots = [gHDTokenRoots mutableCopy] ?: [NSMutableSet new];
     [lock unlock];
     NSMutableDictionary<NSString *, NSNumber *> *fresh = [NSMutableDictionary new];
@@ -1319,6 +1364,8 @@ NSArray<NSString *> *wq_hotdog_token_restore(void)
 // Settings > Troubleshooting 的 Clear 操作：删除保存的行，释放 handle，之后不再覆盖任何路径。
 void wq_hotdog_token_clear(void)
 {
+    NSLock *operation = wq_hd_token_operation_lock();
+    [operation lock];
     NSRecursiveLock *lock = wq_hd_lock();
     [lock lock];
     NSDictionary<NSString *, NSNumber *> *handles = gHDTokenHandles;
@@ -1327,6 +1374,7 @@ void wq_hotdog_token_clear(void)
     [NSUserDefaults.standardUserDefaults removeObjectForKey:kWQHotdogSandboxTokenPref];
     [lock unlock];
     for (NSNumber *handle in handles.allValues) wq_hd_release_token(handle.longLongValue);
+    [operation unlock];
 }
 
 #ifdef WQ_HOTDOG_TESTING

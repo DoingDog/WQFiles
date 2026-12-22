@@ -10337,10 +10337,10 @@ static void wq_configure_hotdog_carrier_row(UITableViewCell *cell)
     // No signature check here: hotd0g connected with development and
     // distribution signatures, with and without com.apple.developer.siri
     // (iPadOS 27.0.1), so only a real connection attempt can tell.
-    if (wq_hotdog_token_active()) {
-        // An active sandbox token (WQHotdog.h) takes the place of the folder:
-        // hotd0g is usable without the carrier bookmark. Memory only, so this
-        // is safe on the main thread.
+    // The token takes the place of the folder only when it covers the app
+    // folders: Facet issues it root by root, so one can cover Media and
+    // Library alone. Memory only, so this is safe on the main thread.
+    if (wq_hotdog_token_covers(@"/private/var/mobile/Containers/Data/Application")) {
         v.secondaryText = WQLocalized(@"Sandbox token active");
     } else if (wq_hotdog_plain_bookmark_available()) {
         // iOS 15-17 resolve a plain bookmark without a carrier (README and
@@ -10410,6 +10410,11 @@ static void wq_import_sandbox_token(UIViewController *host, void (^done)(void))
     [host presentViewController:waiting animated:YES completion:nil];
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         NSArray<NSString *> *roots = wq_hotdog_token_import(raw);
+        // The grant cache keeps the marker (WQAccess.h) for every path the
+        // old text covered. When the new text covers fewer roots, those
+        // paths would stay "granted" and the next open would fail with
+        // EPERM: drop the cache, as Clear does, so they are requested again.
+        wq_forget_grants();
         dispatch_async(dispatch_get_main_queue(), ^{
             void (^finish)(void) = ^{
                 wq_enumerate_invalidate();
@@ -12458,14 +12463,16 @@ UITabBarController *wq_windows_testing_tabs(BOOL atLaunch)
 
 // Where hotd0g is the only route and failed for want of a carrier, the fix
 // is one folder pick: ask for it here instead of leaving the user to find
-// hotd0g Local Setup (#107). Once per launch; Cancel leaves the button. An
-// active sandbox token (WQHotdog.h) takes the place of the folder, so then
-// there is nothing to set up.
+// hotd0g Local Setup (#107). Once per launch; Cancel leaves the button. A
+// sandbox token (WQHotdog.h) that covers the app folders takes the place of
+// the folder, so then there is nothing to set up; one that covers Media or
+// Library only leaves the app folders unreachable, so the folder is still
+// the fix.
 - (void)offerHotdogSetupIfNeeded
 {
     static BOOL offered;
     if (offered || _running || self.presentedViewController || !self.view.window) return;
-    if (wq_hotdog_token_active()) return;
+    if (wq_hotdog_token_covers(@"/private/var/mobile/Containers/Data/Application")) return;
     if (wq_worse_query_available() || wq_hotdog_has_carrier() || wq_hotdog_plain_bookmark_available()) return;
     if (wq_hotdog_identity_problem() || wq_hotdog_service_refused()) return;
     BOOL foldersFailed = NO;

@@ -98,6 +98,10 @@ NSArray<WQHealthCheck *> *wq_health_run(void (^stage)(NSString *))
     if (tokenRoots.count || wq_hotdog_token_saved())
         wq_log(@"health: sandbox token covers %lu path(s): %@", (unsigned long)tokenRoots.count,
                tokenRoots.count ? [tokenRoots componentsJoinedByString:@", "] : @"none");
+    // Try Again 时 gGrants 里可能还留着 token 上次有效时写入的标记（WQAccess.h）；现在一行
+    // 都 consume 不了的话，被覆盖过的路径会继续「已授权」而 open 得到 EPERM。清掉缓存，
+    // 这些路径下次按当前路由重新请求。首次启动时缓存是空的，这里什么都不做。
+    if (wq_hotdog_token_saved() && !tokenRoots.count) wq_forget_grants();
 
     // 1. App Group: worse_query keeps its token cache there, so without it
     // no worse_query token can be asked for. hotd0g doesn't use it: where
