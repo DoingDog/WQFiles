@@ -136,6 +136,8 @@ int main(void)
         [gGrantLock unlock];
         check(markerOnly, @"the covered folder is cached with the token marker");
         atomic_store(&acquireCalls, 0);
+        // released 里还有上面切换路由时释放的那一个 handle；这里从 0 开始数。
+        atomic_store(&released, 0);
         check(wq_grant(uncovered) && atomic_load(&acquireCalls) == 1 && atomic_load(&released) == 0,
               @"an uncovered folder is requested once more; nothing released while the cache only grows");
         wq_set_access_route(WQAccessRoutePreferHotdog);
