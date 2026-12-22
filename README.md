@@ -11,7 +11,9 @@ escapes: no jailbreak and no kernel exploit. See [Access routes](#access-routes)
 > no App Group. hotd0g needs no special entitlement (tested with a free
 > certificate on iOS 15.8.8, 16, 17, 18 and iPadOS 27.0.1, and with paid
 > development and distribution signatures on iPadOS 27.0.1); on iOS 18 and
-> iOS 27 it needs a FileProvider carrier (iOS 15/16/17 don't). See
+> iOS 27 it needs a FileProvider carrier (iOS 15/16/17 don't), or a sandbox
+> token copied from another hotd0g app such as Facet (see
+> [Sandbox Token](#sandbox-token)). See
 > [Signing: hotd0g](#signing-hotd0g-ios-161718).
 
 <p align="center"><img src="screenshots/ipad-home.webp" width="520" alt="WQ Files home screen on iPad"></p>
@@ -38,9 +40,10 @@ be listed directly after hotd0g grants them, so App Data, Extension Data,
 Internal Daemons and App Groups appear without the hours-long
 "Scan all files?" pass. App names come from the LaunchServices database, which
 hotd0g can read on these releases. This support is experimental: it needs,
-on iOS 18, a FileProvider carrier (iOS 15/16/17
-reach the folders without one). It was tested with a free certificate on
-iOS 16, 17 and 18; on iOS 15, 16 and 17 apps also show their own icons.
+on iOS 18, a FileProvider carrier (iOS 15/16/17 reach the folders without one)
+or a pasted sandbox token ([Sandbox Token](#sandbox-token)). It was tested
+with a free certificate on iOS 16, 17 and 18; on iOS 15, 16 and 17 apps also
+show their own icons.
 
 **iOS 15:** supported the same way; hotd0g was tested on an iPad (iPad5,3)
 with iOS 15.8.8. lsd keeps the app database under `/private/var/containers`
@@ -120,7 +123,8 @@ window; later scans only check new files.
 
 With hotd0g (iOS 15 to 18, and patched iOS 27.3+) the parents are ordinary
 folders once granted, so they are listed directly and no full scan is asked
-for. If hotd0g can't reach them (for example a missing carrier), WQ Files
+for. If hotd0g can't reach them (for example a missing carrier and no
+sandbox token), WQ Files
 says why in the Log and in the Apps screen instead of starting a scan that
 could not open what it found.
 
@@ -133,7 +137,7 @@ used; the Log shows the choice.
 | Route | Works on | Needs |
 |---|---|---|
 | **worse_query** (default where available) | iOS 26.0–26.7.3, iOS 27.0–27.3 beta 1 | An App Group entitlement |
-| **hotd0g** | iOS 15.0 and later, including iOS 27.3 beta 2+ (tested up to iPadOS 27.0.1) | No special entitlement. A FileProvider carrier on iOS 18 and iOS 27 (iOS 15/16/17 need none); where worse_query works, the carrier is optional and only speeds up listing |
+| **hotd0g** | iOS 15.0 and later, including iOS 27.3 beta 2+ (tested up to iPadOS 27.0.1) | No special entitlement. A FileProvider carrier on iOS 18 and iOS 27 (iOS 15/16/17 need none), or a [sandbox token](#sandbox-token) pasted from another hotd0g app; where worse_query works, the carrier is optional and only speeds up listing |
 
 **Automatic** uses worse_query where it works and falls back to hotd0g.
 **Prefer hotd0g** tries hotd0g first. **worse_query only** disables hotd0g.
@@ -158,6 +162,52 @@ Log then says `hotdog: the Siri Shortcuts service isn't working`, and the
 startup check and the container lists say to restart the device, which
 restarts the service.
 
+<a id="sandbox-token"></a>
+### Sandbox Token
+
+The carrier folder is one way to give hotd0g a FileProvider bookmark. The
+other is a sandbox token that another hotd0g app issues for WQ Files. A
+consumed token hands WQ Files a read-write sandbox extension for a whole
+root, so a covered path opens without the carrier and without a request to
+the Siri Shortcuts service. Either one is enough: a valid token, or a valid
+carrier bookmark.
+
+To get the token, install [Facet](https://github.com/huami1314/Facet) and open
+**About → Sandbox Token (blobswap) → Activate & Copy Token**. Facet grants
+the three roots with its own hotd0g access and copies the token text to the
+clipboard; this needs Facet to be signed with a profile that carries the
+`com.apple.developer.siri` entitlement. Then in WQ Files open
+**Settings → Troubleshooting → Sandbox Token → Paste from Clipboard**. The
+row then shows **Active:** and the covered roots.
+
+The token covers three roots, each on its own line:
+
+| Root | Contains |
+|---|---|
+| `/private/var/mobile/Containers/Data/Application` | App Data, which the Apps list and the Cache Cleaner list directly |
+| `/private/var/mobile/Media` | DCIM, PhotoData, Books, downloads |
+| `/private/var/mobile/Library` | Mail, Messages, Safari, Notes, Preferences, caches, Mobile Documents |
+
+App Groups, Extension Data and Internal Daemons are outside these roots: they
+still need the carrier folder or the Siri Shortcuts route. System Data and
+System Groups are not reachable through hotd0g at all, as before. The token
+is used first under every **Access Route**, including **worse_query only**,
+and switching the route neither releases nor clears it; it is independent of
+the route.
+
+A token only lasts until the device restarts. WQ Files keeps the text and
+tries it again on every launch; when it no longer works, the row shows
+**Expired**, the startup check says so, and WQ Files falls back to the
+carrier bookmark or the Siri Shortcuts route. Copy a new token from Facet
+and paste it again. Pasting a token replaces the saved one; **Clear Sandbox
+Token** removes it.
+
+The token text is never written to the Log, which only says how many lines
+were consumed and which roots they cover (`hotdog: sandbox token: …`,
+`health: sandbox token covers … path(s): …`). Nothing is read from the
+device for a token: pasting one only reads the clipboard, and a saved token
+replaces the carrier folder, so no folder has to be chosen or read.
+
 ### What hotd0g reaches
 
 hotd0g's two primitives (PhotosFileProvider path traversal and LocalStorage
@@ -174,11 +224,16 @@ hotd0g's two primitives (PhotosFileProvider path traversal and LocalStorage
 | `/private/var/containers/Shared/SystemGroup` | **no** | system groups, including lsd's icon cache |
 | `/private/var/db`, `/private/var/root`, `/Applications` | **no** | outside the mobile tree / root-owned |
 
-A token does not bypass Unix permissions: root-owned files under those mobile
+A grant (a hotd0g token or a pasted [Sandbox Token](#sandbox-token)) does
+not bypass Unix permissions: root-owned files under those mobile
 roots stay unreadable, and hotd0g's README excludes Keychain, TCC-protected
 data and live Health data. The Photos traversal can reach `Library` because it
 is under the mobile home; it cannot climb past `/private/var/mobile` into
-`/private/var/containers`.
+`/private/var/containers`. A pasted Sandbox Token covers only
+`Containers/Data/Application`, `Media` and `Library`; the other reachable
+rows of the table (`/private/var/mobile` itself, and `Containers` for App
+Groups, Extension Data and Internal Daemons) still depend on the Siri
+Shortcuts route.
 
 **App icons therefore cannot come from the app bundles here.** WQ Files tries
 the system's icon API and LaunchServices' `iconDataForVariant:` first, then
@@ -640,7 +695,8 @@ and only change what you understand.
 - **iOS 27.3 beta 2 or later** (including the 27.3 RC and release): Apple
   patched worse_query there, so WQ Files recognizes these builds by their
   build number and uses hotd0g automatically, as on iOS 15 to 18; no setting
-  needs changing. hotd0g needs a FileProvider carrier on iOS 27 (see
+  needs changing. hotd0g needs a FileProvider carrier on iOS 27, or a pasted
+  [Sandbox Token](#sandbox-token) (see
   [Signing: hotd0g](#signing-hotd0g-ios-161718)). hotd0g's author reports it
   unfixed in 27.3, and users report it working on 27.4 beta 1: if no folder
   opens, restart the device, and if it still fails, please open an issue with
@@ -682,7 +738,9 @@ and only change what you understand.
   still return the scanned subset, so refresh instead of assuming there are
   no apps. With hotd0g (iOS 15 to 18, no App Group, or patched iOS 27.3+) no scan
   is attempted: the Log says `enumerate …: worse_query is unavailable and
-  hotd0g can't list it` and the Apps screen points to **hotd0g Local Setup**.
+  hotd0g can't list it` and the Apps screen points to **hotd0g Local Setup**
+  (when a saved [Sandbox Token](#sandbox-token) has expired, its reason in
+  brackets says so; paste a new one under **Sandbox Token**).
 - **hotd0g can't connect** (`hotdog: VoiceShortcuts XPC interrupted` three
   times, then `… 4097`): the Siri Shortcuts service only answers apps it can
   match to an installed app. It identifies WQ Files by the bundle ID in its
@@ -730,6 +788,13 @@ and only change what you understand.
   worse_query already provides access, so a missing carrier is not a problem:
   **Prefer hotd0g** simply keeps using worse_query and does not ask for a
   folder. Set one up only for the faster direct listing.
+- **No carrier, or no folder to pick: use a Sandbox Token instead**: paste a
+  [Sandbox Token](#sandbox-token). In Facet, **About → Sandbox
+  Token (blobswap) → Activate & Copy Token**; in WQ Files, **Settings →
+  Troubleshooting → Sandbox Token → Paste from Clipboard**. It covers App
+  Data, Media and Library under every Access Route, and not App Groups,
+  Extension Data or Internal Daemons; after a device restart it shows as
+  expired and has to be copied again.
 - **hotd0g Ready but folders still empty**: open **Log** and look for
   `hotdog: grant failed …` (the Photos/LocalStorage/plain attempts and their
   reason). iOS 18 may refuse a specific path even though the container parent
@@ -830,6 +895,13 @@ one. With iCloud Drive on, hotd0g finds the bookmark itself. Otherwise open
 under **On My iPhone** once. The folder is bookmarked, not read. On iOS 26/27
 worse_query already works, so this is optional there — only for hotd0g's
 faster direct listing.
+
+A [Sandbox Token](#sandbox-token) pasted from Facet takes the place of the
+carrier. WQ Files itself needs no extra entitlement for it; Facet has to be
+signed with a profile that carries `com.apple.developer.siri`. The token
+covers App Data, Media and Library, which is less than the carrier (no App
+Groups, Extension Data or Internal Daemons), and it expires on the next
+device restart.
 
 Building locally:
 The default `entitlements.plist` is enough for both worse_query and hotd0g.

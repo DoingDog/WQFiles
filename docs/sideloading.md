@@ -19,8 +19,9 @@ how to fix the problems that have come up so far.
 | **iOS 27.3 beta 2 and later** | hotd0g (worse_query is patched) | same as iOS 15 to 18 | same as iOS 15 to 18 |
 
 Without an App Group on iOS 26 and 27, WQ Files falls back to hotd0g, which
-also works there but needs a [carrier folder](#hotd0g-carrier-ios-18-and-27)
-and can't show System Data. So an App Group is still worth having.
+also works there but needs a [carrier folder or a sandbox
+token](#hotd0g-carrier-ios-18-and-27) and can't show System Data. So an App
+Group is still worth having.
 
 ## What WQ Files needs from the signature
 
@@ -98,7 +99,7 @@ bought from a certificate seller.
 - **App Group:** the profile has to contain one. **Wildcard profiles**
   (App ID `*`), which most sellers provide, can't, so signing fails with an
   entitlement error or WQ Files reports "No App Group". WQ Files then uses
-  hotd0g on iOS 26/27, which works but needs a carrier.
+  hotd0g on iOS 26/27, which works but needs a carrier or a sandbox token.
 - **Entitlements:** some signers don't embed the entitlements properly. In
   one case WQ Files said "No App Group" with a paid certificate until the
   user switched to KSign ([#82](https://github.com/kolbicz/WQFiles/issues/82)).
@@ -233,6 +234,19 @@ On iOS 18 and 27 hotd0g needs a FileProvider folder as a carrier. With iCloud
 Drive on, it finds one itself. Otherwise open **Settings → Troubleshooting →
 hotd0g Local Setup** and choose any folder under **On My iPhone** once. The
 folder is only bookmarked, not read. iOS 15 to 17 don't need one.
+
+A sandbox token from another hotd0g app takes the place of the carrier. In
+[Facet](https://github.com/huami1314/Facet), **About → Sandbox Token
+(blobswap) → Activate & Copy Token** (Facet needs a signing profile with the
+`com.apple.developer.siri` entitlement for that); in WQ Files, **Settings →
+Troubleshooting → Sandbox Token → Paste from Clipboard**. The token covers
+App Data, Media and Library under every Access Route, including **worse_query
+only**. App Groups, Extension Data and Internal Daemons are not inside it and
+still need the carrier folder or the Siri Shortcuts route; System Data and
+System Groups stay worse_query-only. It stops working when the device
+restarts: WQ Files then shows it as expired and uses the carrier folder or
+Siri Shortcuts again, so copy a new one and paste it again. WQ Files never
+writes the token text to the Log.
 
 ### Every folder refused with `token cache recovery failed`
 
