@@ -1467,9 +1467,9 @@
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Import peatus ja mõnda üksust ei saanud taastada. Eelmised versioonid on varukoopiates.";
 "Nothing was changed." = "Midagi ei muudetud.";
 "Disk Usage" = "Ruumikasutus";
-"The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "Salvestatud Sandbox Token ei tööta enam (nii juhtub pärast seadme taaskäivitamist). Kopeeri Facetist uus (About → Sandbox Token → Activate & Copy Token) ja kleebi see asukohta Seaded → Tõrkeotsing → Sandbox Token (vaadake logi).";
-"The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token ei kata rakenduste kaustu. Kopeeri Facetist uuesti tervikuna token (About → Sandbox Token → Activate & Copy Token) ja kleebi see asukohta Seaded → Tõrkeotsing → Sandbox Token.";
-"the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "Salvestatud Sandbox Token ei tööta enam; Kopeeri Facetist uus (About > Sandbox Token > Activate & Copy Token)";
+"The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "Salvestatud Sandbox Token ei tööta enam (nii juhtub pärast seadme taaskäivitamist). Kopeeri Facetist või GestaltXist uus (About → Sandbox Token (blobswap) → Activate & Copy Token) ja kleebi see asukohta Seaded → Tõrkeotsing → Sandbox Token (vaadake logi).";
+"The sandbox token doesn't cover the app folders. Copy the whole token from Facet or GestaltX again (About → Sandbox Token (blobswap) → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token ei kata rakenduste kaustu. Kopeeri Facetist või GestaltXist uuesti tervikuna token (About → Sandbox Token (blobswap) → Activate & Copy Token) ja kleebi see asukohta Seaded → Tõrkeotsing → Sandbox Token.";
+"the saved sandbox token no longer works; copy a new one from Facet or GestaltX (About > Sandbox Token (blobswap) > Activate & Copy Token)" = "Salvestatud Sandbox Token ei tööta enam; Kopeeri Facetist või GestaltXist uus (About > Sandbox Token (blobswap) > Activate & Copy Token)";
 "Sandbox Token" = "Sandbox Token";
 "Active: %@" = "Aktiivne: %@";
 "Expired: paste it again" = "Aegunud: kleebi uuesti";
@@ -1478,11 +1478,11 @@
 "Activating the sandbox token…" = "Sandbox Tokeni aktiveerimine…";
 "Clipboard is empty." = "Lõikelaud on tühi.";
 "Sandbox token active: %@" = "Sandbox Token on aktiivne: %@";
-"Invalid or expired sandbox token. Copy it again from Facet." = "Sandbox Token on vigane või aegunud. Kopeeri see Facetist uuesti.";
+"Invalid or expired sandbox token. Copy it again from Facet or GestaltX." = "Sandbox Token on vigane või aegunud. Kopeeri see Facetist või GestaltXist uuesti.";
 "Clear Sandbox Token?" = "Kas tühjendada Sandbox Token?";
 "WQ Files then needs the folder bookmark from hotd0g Local Setup again, or the Siri Shortcuts route, to reach other apps' files." = "Seejärel vajab WQ Files teiste rakenduste failideni jõudmiseks uuesti hotd0g kohaliku seadistuse kausta järjehoidjat või Siri Shortcutsi teed.";
 "Clear Sandbox Token" = "Tühjenda Sandbox Token";
 "Sandbox token cleared." = "Sandbox Token on tühjendatud.";
-"Paste the token copied from Facet (About → Sandbox Token → Activate & Copy Token). It covers App Data, Media and Library, and must be pasted again after the device restarts." = "Kleebi Facetist kopeeritud token (About → Sandbox Token → Activate & Copy Token). See hõlmab rakenduse andmeid, Media ja Library ning seadme taaskäivitamise tuleb see uuesti kleebida.";
+"Paste the token copied from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token). It covers App Data, Media and Library, and must be pasted again after the device restarts." = "Kleebi Facetist või GestaltXist kopeeritud token (About → Sandbox Token (blobswap) → Activate & Copy Token). See hõlmab rakenduse andmeid, Media ja Library ning seadme taaskäivitamise tuleb see uuesti kleebida.";
 "Paste from Clipboard" = "Kleebi lõikelaualt";
-"Sandbox Token: paste the token copied from Facet (About → Sandbox Token → Activate & Copy Token) to use hotd0g without a folder. It covers App Data, Media and Library, and must be copied again after the device restarts." = "Sandbox Token: kleebi Facetist kopeeritud token (About → Sandbox Token → Activate & Copy Token), et kasutada hotd0gi ilma kaustata. See hõlmab rakenduse andmeid, Media ja Library ning seadme taaskäivitamise tuleb see uuesti kopeerida.";
+"Sandbox Token: paste the token copied from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) to use hotd0g without a folder. It covers App Data, Media and Library, and must be copied again after the device restarts." = "Sandbox Token: kleebi Facetist või GestaltXist kopeeritud token (About → Sandbox Token (blobswap) → Activate & Copy Token), et kasutada hotd0gi ilma kaustata. See hõlmab rakenduse andmeid, Media ja Library ning seadme taaskäivitamise tuleb see uuesti kopeerida.";

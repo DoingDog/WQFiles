@@ -1467,9 +1467,9 @@
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Import se zastavil a některé položky se nepodařilo vrátit. Předchozí verze jsou v Zálohách.";
 "Nothing was changed." = "Nic se nezměnilo.";
 "Disk Usage" = "Využití místa";
-"The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "Uložený Sandbox Token už nefunguje (stane se to po restartu zařízení). Zkopírujte nový z Facet (About → Sandbox Token → Activate & Copy Token) a vložte ho do Nastavení → Řešení problémů → Sandbox Token (podívejte se do Protokolu).";
-"The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token nepokrývá složky aplikací. Zkopírujte z Facet znovu celý token (About → Sandbox Token → Activate & Copy Token) a vložte ho do Nastavení → Řešení problémů → Sandbox Token.";
-"the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "Uložený Sandbox Token už nefunguje; Zkopírujte nový z Facet (About > Sandbox Token > Activate & Copy Token)";
+"The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "Uložený Sandbox Token už nefunguje (stane se to po restartu zařízení). Zkopírujte nový z Facet nebo z GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) a vložte ho do Nastavení → Řešení problémů → Sandbox Token (podívejte se do Protokolu).";
+"The sandbox token doesn't cover the app folders. Copy the whole token from Facet or GestaltX again (About → Sandbox Token (blobswap) → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token nepokrývá složky aplikací. Zkopírujte z Facet nebo z GestaltX znovu celý token (About → Sandbox Token (blobswap) → Activate & Copy Token) a vložte ho do Nastavení → Řešení problémů → Sandbox Token.";
+"the saved sandbox token no longer works; copy a new one from Facet or GestaltX (About > Sandbox Token (blobswap) > Activate & Copy Token)" = "Uložený Sandbox Token už nefunguje; Zkopírujte nový z Facet nebo z GestaltX (About > Sandbox Token (blobswap) > Activate & Copy Token)";
 "Sandbox Token" = "Sandbox Token";
 "Active: %@" = "Aktivní: %@";
 "Expired: paste it again" = "Vypršel: vložte ho znovu";
@@ -1478,11 +1478,11 @@
 "Activating the sandbox token…" = "Aktivace Sandbox Tokenu…";
 "Clipboard is empty." = "Schránka je prázdná.";
 "Sandbox token active: %@" = "Sandbox Token je aktivní: %@";
-"Invalid or expired sandbox token. Copy it again from Facet." = "Neplatný nebo vypršený Sandbox Token. Zkopírujte ho znovu z Facet.";
+"Invalid or expired sandbox token. Copy it again from Facet or GestaltX." = "Neplatný nebo vypršený Sandbox Token. Zkopírujte ho znovu z Facet nebo z GestaltX.";
 "Clear Sandbox Token?" = "Vymazat Sandbox Token?";
 "WQ Files then needs the folder bookmark from hotd0g Local Setup again, or the Siri Shortcuts route, to reach other apps' files." = "WQ Files pak znovu potřebuje záložku složky z místního nastavení hotd0g nebo cestu přes Zkratky Siri, aby se dostal k souborům ostatních aplikací.";
 "Clear Sandbox Token" = "Vymazat Sandbox Token";
 "Sandbox token cleared." = "Sandbox Token byl vymazán.";
-"Paste the token copied from Facet (About → Sandbox Token → Activate & Copy Token). It covers App Data, Media and Library, and must be pasted again after the device restarts." = "Vložte token zkopírovaný z Facet (About → Sandbox Token → Activate & Copy Token). Pokrývá data aplikací, Media a Library a po restartu zařízení ho třeba vložit znovu.";
+"Paste the token copied from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token). It covers App Data, Media and Library, and must be pasted again after the device restarts." = "Vložte token zkopírovaný z Facet nebo z GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token). Pokrývá data aplikací, Media a Library a po restartu zařízení ho třeba vložit znovu.";
 "Paste from Clipboard" = "Vložit ze schránky";
-"Sandbox Token: paste the token copied from Facet (About → Sandbox Token → Activate & Copy Token) to use hotd0g without a folder. It covers App Data, Media and Library, and must be copied again after the device restarts." = "Sandbox Token: vložte token zkopírovaný z Facet (About → Sandbox Token → Activate & Copy Token) a hotd0g bude fungovat bez složky. Pokrývá data aplikací, Media a Library a po restartu zařízení ho třeba zkopírovat znovu.";
+"Sandbox Token: paste the token copied from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) to use hotd0g without a folder. It covers App Data, Media and Library, and must be copied again after the device restarts." = "Sandbox Token: vložte token zkopírovaný z Facet nebo z GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) a hotd0g bude fungovat bez složky. Pokrývá data aplikací, Media a Library a po restartu zařízení ho třeba zkopírovat znovu.";

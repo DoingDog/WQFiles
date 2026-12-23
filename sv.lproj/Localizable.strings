@@ -1467,9 +1467,9 @@
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Importen avbröts och vissa objekt kunde inte återställas. De tidigare versionerna finns i Säkerhetskopior.";
 "Nothing was changed." = "Inget ändrades.";
 "Disk Usage" = "Diskanvändning";
-"The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "Den sparade Sandbox Token fungerar inte längre (det händer efter att enheten har startats om). Kopiera en ny från Facet (About → Sandbox Token → Activate & Copy Token) och klistra in den under Inställningar → Felsökning → Sandbox Token (se loggen).";
-"The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token täcker inte apparnas mappar. Kopiera hela token igen från Facet (About → Sandbox Token → Activate & Copy Token) och klistra in den under Inställningar → Felsökning → Sandbox Token.";
-"the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "Den sparade Sandbox Token fungerar inte längre; Kopiera en ny från Facet (About > Sandbox Token > Activate & Copy Token)";
+"The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "Den sparade Sandbox Token fungerar inte längre (det händer efter att enheten har startats om). Kopiera en ny från Facet eller GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) och klistra in den under Inställningar → Felsökning → Sandbox Token (se loggen).";
+"The sandbox token doesn't cover the app folders. Copy the whole token from Facet or GestaltX again (About → Sandbox Token (blobswap) → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token täcker inte apparnas mappar. Kopiera hela token igen från Facet eller GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) och klistra in den under Inställningar → Felsökning → Sandbox Token.";
+"the saved sandbox token no longer works; copy a new one from Facet or GestaltX (About > Sandbox Token (blobswap) > Activate & Copy Token)" = "Den sparade Sandbox Token fungerar inte längre; Kopiera en ny från Facet eller GestaltX (About > Sandbox Token (blobswap) > Activate & Copy Token)";
 "Sandbox Token" = "Sandbox Token";
 "Active: %@" = "Aktiv: %@";
 "Expired: paste it again" = "Utgången: klistra in den igen";
@@ -1478,11 +1478,11 @@
 "Activating the sandbox token…" = "Aktiverar Sandbox Token…";
 "Clipboard is empty." = "Urklippet är tomt.";
 "Sandbox token active: %@" = "Sandbox Token är aktiv: %@";
-"Invalid or expired sandbox token. Copy it again from Facet." = "Ogiltig eller utgången Sandbox Token. Kopiera den igen från Facet.";
+"Invalid or expired sandbox token. Copy it again from Facet or GestaltX." = "Ogiltig eller utgången Sandbox Token. Kopiera den igen från Facet eller GestaltX.";
 "Clear Sandbox Token?" = "Tömma Sandbox Token?";
 "WQ Files then needs the folder bookmark from hotd0g Local Setup again, or the Siri Shortcuts route, to reach other apps' files." = "WQ Files behöver då igen mappbokmärket från lokal konfiguration av hotd0g eller Siri-genvägar-ruten för att nå andra appars filer.";
 "Clear Sandbox Token" = "Töm Sandbox Token";
 "Sandbox token cleared." = "Sandbox Token har tömts.";
-"Paste the token copied from Facet (About → Sandbox Token → Activate & Copy Token). It covers App Data, Media and Library, and must be pasted again after the device restarts." = "Klistra in den token du kopierade från Facet (About → Sandbox Token → Activate & Copy Token). Den täcker appdata, Media och Library och måste klistras in igen efter att enheten har startats om.";
+"Paste the token copied from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token). It covers App Data, Media and Library, and must be pasted again after the device restarts." = "Klistra in den token du kopierade från Facet eller GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token). Den täcker appdata, Media och Library och måste klistras in igen efter att enheten har startats om.";
 "Paste from Clipboard" = "Klistra in från urklipp";
-"Sandbox Token: paste the token copied from Facet (About → Sandbox Token → Activate & Copy Token) to use hotd0g without a folder. It covers App Data, Media and Library, and must be copied again after the device restarts." = "Sandbox Token: klistra in den token du kopierade från Facet (About → Sandbox Token → Activate & Copy Token) för att använda hotd0g utan en mapp. Den täcker appdata, Media och Library och måste kopieras igen efter att enheten har startats om.";
+"Sandbox Token: paste the token copied from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) to use hotd0g without a folder. It covers App Data, Media and Library, and must be copied again after the device restarts." = "Sandbox Token: klistra in den token du kopierade från Facet eller GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) för att använda hotd0g utan en mapp. Den täcker appdata, Media och Library och måste kopieras igen efter att enheten har startats om.";

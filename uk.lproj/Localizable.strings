@@ -1467,9 +1467,9 @@
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Імпорт зупинено, деякі об’єкти не вдалося повернути. Попередні версії зберігаються в резервних копіях.";
 "Nothing was changed." = "Нічого не змінено.";
 "Disk Usage" = "Використання місця";
-"The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "Збережений Sandbox Token більше не працює (так буває після перезапуску пристрою). Скопіюйте новий із Facet (About → Sandbox Token → Activate & Copy Token) і вставте його в Параметри → Усунення несправностей → Sandbox Token (див. журнал).";
-"The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token не охоплює папки програм. Скопіюйте з Facet заново весь token (About → Sandbox Token → Activate & Copy Token) і вставте його в Параметри → Усунення несправностей → Sandbox Token.";
-"the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "Збережений Sandbox Token більше не працює; Скопіюйте новий із Facet (About > Sandbox Token > Activate & Copy Token)";
+"The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "Збережений Sandbox Token більше не працює (так буває після перезапуску пристрою). Скопіюйте новий із Facet або GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) і вставте його в Параметри → Усунення несправностей → Sandbox Token (див. журнал).";
+"The sandbox token doesn't cover the app folders. Copy the whole token from Facet or GestaltX again (About → Sandbox Token (blobswap) → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token не охоплює папки програм. Скопіюйте з Facet або GestaltX заново весь token (About → Sandbox Token (blobswap) → Activate & Copy Token) і вставте його в Параметри → Усунення несправностей → Sandbox Token.";
+"the saved sandbox token no longer works; copy a new one from Facet or GestaltX (About > Sandbox Token (blobswap) > Activate & Copy Token)" = "Збережений Sandbox Token більше не працює; Скопіюйте новий із Facet або GestaltX (About > Sandbox Token (blobswap) > Activate & Copy Token)";
 "Sandbox Token" = "Sandbox Token";
 "Active: %@" = "Активний: %@";
 "Expired: paste it again" = "Недійсний: вставте його знову";
@@ -1478,11 +1478,11 @@
 "Activating the sandbox token…" = "Активація Sandbox Token…";
 "Clipboard is empty." = "Буфер обміну порожній.";
 "Sandbox token active: %@" = "Sandbox Token активний: %@";
-"Invalid or expired sandbox token. Copy it again from Facet." = "Sandbox Token недійсний або прострочений. Скопіюйте його знову з Facet.";
+"Invalid or expired sandbox token. Copy it again from Facet or GestaltX." = "Sandbox Token недійсний або прострочений. Скопіюйте його знову з Facet або GestaltX.";
 "Clear Sandbox Token?" = "Видалити Sandbox Token?";
 "WQ Files then needs the folder bookmark from hotd0g Local Setup again, or the Siri Shortcuts route, to reach other apps' files." = "Після цього WQ Files знову потребує закладки папки з локального налаштування hotd0g або шляху через швидкі команди Siri, щоб дістатися файлів інших програм.";
 "Clear Sandbox Token" = "Видалити Sandbox Token";
 "Sandbox token cleared." = "Sandbox Token видалено.";
-"Paste the token copied from Facet (About → Sandbox Token → Activate & Copy Token). It covers App Data, Media and Library, and must be pasted again after the device restarts." = "Вставте token, скопійований з Facet (About → Sandbox Token → Activate & Copy Token). Він охоплює дані програм, Media і Library, і після перезавантаження пристрою його потрібно вставити знову.";
+"Paste the token copied from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token). It covers App Data, Media and Library, and must be pasted again after the device restarts." = "Вставте token, скопійований з Facet або GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token). Він охоплює дані програм, Media і Library, і після перезавантаження пристрою його потрібно вставити знову.";
 "Paste from Clipboard" = "Вставити з буфера обміну";
-"Sandbox Token: paste the token copied from Facet (About → Sandbox Token → Activate & Copy Token) to use hotd0g without a folder. It covers App Data, Media and Library, and must be copied again after the device restarts." = "Sandbox Token: вставте token, скопійований з Facet (About → Sandbox Token → Activate & Copy Token), щоб використовувати hotd0g без папки. Він охоплює дані програм, Media і Library, і після перезавантаження пристрою його потрібно скопіювати знову.";
+"Sandbox Token: paste the token copied from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) to use hotd0g without a folder. It covers App Data, Media and Library, and must be copied again after the device restarts." = "Sandbox Token: вставте token, скопійований з Facet або GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token), щоб використовувати hotd0g без папки. Він охоплює дані програм, Media і Library, і після перезавантаження пристрою його потрібно скопіювати знову.";

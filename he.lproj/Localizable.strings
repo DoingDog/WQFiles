@@ -1467,9 +1467,9 @@
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "הייבוא נעצר, ולא ניתן היה להחזיר חלק מהפריטים. הגרסאות הקודמות נמצאות בגיבויים.";
 "Nothing was changed." = "לא בוצע שינוי.";
 "Disk Usage" = "שימוש באחסון";
-"The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "ה-Sandbox Token השמור כבר לא פועל (זה קורה לאחר הפעלה מחדש של המכשיר). יש להעתיק token חדש מ-Facet (About → Sandbox Token → Activate & Copy Token) ולהדביק אותו בהגדרות → פתרון בעיות → Sandbox Token (ראו את היומן).";
-"The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "ה-Sandbox Token אינו מכסה את תיקיות האפליקציות. יש להעתיק שוב את ה-token המלא מ-Facet (About → Sandbox Token → Activate & Copy Token) ולהדביק אותו בהגדרות → פתרון בעיות → Sandbox Token.";
-"the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "ה-Sandbox Token השמור כבר לא פועל; יש להעתיק token חדש מ-Facet (About > Sandbox Token > Activate & Copy Token)";
+"The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "ה-Sandbox Token השמור כבר לא פועל (זה קורה לאחר הפעלה מחדש של המכשיר). יש להעתיק token חדש מ-Facet או מ-GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) ולהדביק אותו בהגדרות → פתרון בעיות → Sandbox Token (ראו את היומן).";
+"The sandbox token doesn't cover the app folders. Copy the whole token from Facet or GestaltX again (About → Sandbox Token (blobswap) → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "ה-Sandbox Token אינו מכסה את תיקיות האפליקציות. יש להעתיק שוב את ה-token המלא מ-Facet או מ-GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) ולהדביק אותו בהגדרות → פתרון בעיות → Sandbox Token.";
+"the saved sandbox token no longer works; copy a new one from Facet or GestaltX (About > Sandbox Token (blobswap) > Activate & Copy Token)" = "ה-Sandbox Token השמור כבר לא פועל; יש להעתיק token חדש מ-Facet או מ-GestaltX (About > Sandbox Token (blobswap) > Activate & Copy Token)";
 "Sandbox Token" = "Sandbox Token";
 "Active: %@" = "פעיל: %@";
 "Expired: paste it again" = "פג תוקף: יש להדביק שוב";
@@ -1478,11 +1478,11 @@
 "Activating the sandbox token…" = "הפעלת Sandbox Token…";
 "Clipboard is empty." = "הלוח ריק.";
 "Sandbox token active: %@" = "Sandbox Token פעיל: %@";
-"Invalid or expired sandbox token. Copy it again from Facet." = "Sandbox Token לא תקין או שפג תוקפו. יש להעתיק אותו שוב מ-Facet.";
+"Invalid or expired sandbox token. Copy it again from Facet or GestaltX." = "Sandbox Token לא תקין או שפג תוקפו. יש להעתיק אותו שוב מ-Facet או מ-GestaltX.";
 "Clear Sandbox Token?" = "למחוק את Sandbox Token?";
 "WQ Files then needs the folder bookmark from hotd0g Local Setup again, or the Siri Shortcuts route, to reach other apps' files." = "לאחר מכן WQ Files יזדקק שוב לסימניית התיקייה מההגדרה המקומית של hotd0g, או לנתיב קיצורי Siri, כדי להגיע לקבצים של אפליקציות אחרות.";
 "Clear Sandbox Token" = "מחיקת Sandbox Token";
 "Sandbox token cleared." = "Sandbox Token נמחק.";
-"Paste the token copied from Facet (About → Sandbox Token → Activate & Copy Token). It covers App Data, Media and Library, and must be pasted again after the device restarts." = "יש להדביק את ה-token שהועתק מ-Facet (About → Sandbox Token → Activate & Copy Token). הוא מכסה את נתוני האפליקציה, Media ו-Library, ויש להדביק אותו שוב לאחר הפעלה מחדש של המכשיר.";
+"Paste the token copied from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token). It covers App Data, Media and Library, and must be pasted again after the device restarts." = "יש להדביק את ה-token שהועתק מ-Facet או מ-GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token). הוא מכסה את נתוני האפליקציה, Media ו-Library, ויש להדביק אותו שוב לאחר הפעלה מחדש של המכשיר.";
 "Paste from Clipboard" = "הדבקה מהלוח";
-"Sandbox Token: paste the token copied from Facet (About → Sandbox Token → Activate & Copy Token) to use hotd0g without a folder. It covers App Data, Media and Library, and must be copied again after the device restarts." = "Sandbox Token: יש להדביק את ה-token שהועתק מ-Facet (About → Sandbox Token → Activate & Copy Token) כדי להשתמש ב-hotd0g ללא תיקייה. הוא מכסה את נתוני האפליקציה, Media ו-Library, ויש להעתיק אותו שוב לאחר הפעלה מחדש של המכשיר.";
+"Sandbox Token: paste the token copied from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) to use hotd0g without a folder. It covers App Data, Media and Library, and must be copied again after the device restarts." = "Sandbox Token: יש להדביק את ה-token שהועתק מ-Facet או מ-GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) כדי להשתמש ב-hotd0g ללא תיקייה. הוא מכסה את נתוני האפליקציה, Media ו-Library, ויש להעתיק אותו שוב לאחר הפעלה מחדש של המכשיר.";

@@ -1467,9 +1467,9 @@
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "আমদানি থেমে গেছে এবং কিছু আইটেম ফিরিয়ে দেওয়া যায়নি। আগের সংস্করণগুলো ব্যাকআপে আছে।";
 "Nothing was changed." = "কিছুই পরিবর্তন করা হয়নি।";
 "Disk Usage" = "স্টোরেজ ব্যবহার";
-"The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "সংরক্ষিত Sandbox Token আর কাজ করছে না (ডিভাইস রিস্টার্ট করার পরে এমন হয়)। Facet থেকে একটি নতুন token কপি করুন (About → Sandbox Token → Activate & Copy Token) এবং সেটিংস → সমস্যা সমাধান → Sandbox Token-এ পেস্ট করুন (লগ দেখুন)।";
-"The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token অ্যাপের ফোল্ডারগুলো কভার করছে না। Facet থেকে পুরো token আবার কপি করুন (About → Sandbox Token → Activate & Copy Token) এবং সেটিংস → সমস্যা সমাধান → Sandbox Token-এ পেস্ট করুন।";
-"the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "সংরক্ষিত Sandbox Token আর কাজ করছে না; Facet থেকে একটি নতুন token কপি করুন (About > Sandbox Token > Activate & Copy Token)";
+"The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "সংরক্ষিত Sandbox Token আর কাজ করছে না (ডিভাইস রিস্টার্ট করার পরে এমন হয়)। Facet বা GestaltX থেকে একটি নতুন token কপি করুন (About → Sandbox Token (blobswap) → Activate & Copy Token) এবং সেটিংস → সমস্যা সমাধান → Sandbox Token-এ পেস্ট করুন (লগ দেখুন)।";
+"The sandbox token doesn't cover the app folders. Copy the whole token from Facet or GestaltX again (About → Sandbox Token (blobswap) → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token অ্যাপের ফোল্ডারগুলো কভার করছে না। Facet বা GestaltX থেকে পুরো token আবার কপি করুন (About → Sandbox Token (blobswap) → Activate & Copy Token) এবং সেটিংস → সমস্যা সমাধান → Sandbox Token-এ পেস্ট করুন।";
+"the saved sandbox token no longer works; copy a new one from Facet or GestaltX (About > Sandbox Token (blobswap) > Activate & Copy Token)" = "সংরক্ষিত Sandbox Token আর কাজ করছে না; Facet বা GestaltX থেকে একটি নতুন token কপি করুন (About > Sandbox Token (blobswap) > Activate & Copy Token)";
 "Sandbox Token" = "Sandbox Token";
 "Active: %@" = "সক্রিয়: %@";
 "Expired: paste it again" = "মেয়াদ শেষ: আবার পেস্ট করুন";
@@ -1478,11 +1478,11 @@
 "Activating the sandbox token…" = "Sandbox Token সক্রিয় করা হচ্ছে…";
 "Clipboard is empty." = "ক্লিপবোর্ড খালি।";
 "Sandbox token active: %@" = "Sandbox Token সক্রিয়: %@";
-"Invalid or expired sandbox token. Copy it again from Facet." = "Sandbox Token অবৈধ বা মেয়াদ শেষ। Facet থেকে আবার কপি করুন।";
+"Invalid or expired sandbox token. Copy it again from Facet or GestaltX." = "Sandbox Token অবৈধ বা মেয়াদ শেষ। Facet বা GestaltX থেকে আবার কপি করুন।";
 "Clear Sandbox Token?" = "Sandbox Token মুছে ফেলবেন?";
 "WQ Files then needs the folder bookmark from hotd0g Local Setup again, or the Siri Shortcuts route, to reach other apps' files." = "এরপর অন্য অ্যাপের ফাইলে পৌঁছাতে WQ Files-কে আবার hotd0g লোকাল সেটআপের ফোল্ডার বুকমার্ক বা Siri Shortcuts পথের প্রয়োজন হবে।";
 "Clear Sandbox Token" = "Sandbox Token মুছুন";
 "Sandbox token cleared." = "Sandbox Token মুছে ফেলা হয়েছে।";
-"Paste the token copied from Facet (About → Sandbox Token → Activate & Copy Token). It covers App Data, Media and Library, and must be pasted again after the device restarts." = "Facet থেকে কপি করা token পেস্ট করুন (About → Sandbox Token → Activate & Copy Token)। এটি অ্যাপের ডেটা, Media এবং Library কভার করে এবং ডিভাইস রিস্টার্টের পরে আবার পেস্ট করতে হবে।";
+"Paste the token copied from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token). It covers App Data, Media and Library, and must be pasted again after the device restarts." = "Facet বা GestaltX থেকে কপি করা token পেস্ট করুন (About → Sandbox Token (blobswap) → Activate & Copy Token)। এটি অ্যাপের ডেটা, Media এবং Library কভার করে এবং ডিভাইস রিস্টার্টের পরে আবার পেস্ট করতে হবে।";
 "Paste from Clipboard" = "ক্লিপবোর্ড থেকে পেস্ট করুন";
-"Sandbox Token: paste the token copied from Facet (About → Sandbox Token → Activate & Copy Token) to use hotd0g without a folder. It covers App Data, Media and Library, and must be copied again after the device restarts." = "Sandbox Token: ফোল্ডার ছাড়াই hotd0g ব্যবহার করতে Facet থেকে কপি করা token পেস্ট করুন (About → Sandbox Token → Activate & Copy Token)। এটি অ্যাপের ডেটা, Media এবং Library কভার করে এবং ডিভাইস রিস্টার্টের পরে আবার কপি করতে হবে।";
+"Sandbox Token: paste the token copied from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) to use hotd0g without a folder. It covers App Data, Media and Library, and must be copied again after the device restarts." = "Sandbox Token: ফোল্ডার ছাড়াই hotd0g ব্যবহার করতে Facet বা GestaltX থেকে কপি করা token পেস্ট করুন (About → Sandbox Token (blobswap) → Activate & Copy Token)। এটি অ্যাপের ডেটা, Media এবং Library কভার করে এবং ডিভাইস রিস্টার্টের পরে আবার কপি করতে হবে।";

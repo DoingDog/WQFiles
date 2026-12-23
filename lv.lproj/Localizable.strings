@@ -1467,9 +1467,9 @@
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "Importēšana tika pārtraukta, un dažus vienumus neizdevās atjaunot. Iepriekšējās versijas atrodas dublējumos.";
 "Nothing was changed." = "Nekas netika mainīts.";
 "Disk Usage" = "Vietas lietojums";
-"The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "Saglabātais Sandbox Token vairs nedarbojas (tā notiek pēc ierīces atsāknēšanas). Nokopējiet jaunu no Facet (About → Sandbox Token → Activate & Copy Token) un ielīmējiet sadaļā Iestatījumi → Problēmu novēršana → Sandbox Token (skatiet žurnālu).";
-"The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token neaptver lietotņu mapes. Vēlreiz nokopējiet visu token no Facet (About → Sandbox Token → Activate & Copy Token) un ielīmējiet sadaļā Iestatījumi → Problēmu novēršana → Sandbox Token.";
-"the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "Saglabātais Sandbox Token vairs nedarbojas; Nokopējiet jaunu no Facet (About > Sandbox Token > Activate & Copy Token)";
+"The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "Saglabātais Sandbox Token vairs nedarbojas (tā notiek pēc ierīces atsāknēšanas). Nokopējiet jaunu no Facet vai no GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) un ielīmējiet sadaļā Iestatījumi → Problēmu novēršana → Sandbox Token (skatiet žurnālu).";
+"The sandbox token doesn't cover the app folders. Copy the whole token from Facet or GestaltX again (About → Sandbox Token (blobswap) → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token neaptver lietotņu mapes. Vēlreiz nokopējiet visu token no Facet vai no GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) un ielīmējiet sadaļā Iestatījumi → Problēmu novēršana → Sandbox Token.";
+"the saved sandbox token no longer works; copy a new one from Facet or GestaltX (About > Sandbox Token (blobswap) > Activate & Copy Token)" = "Saglabātais Sandbox Token vairs nedarbojas; Nokopējiet jaunu no Facet vai no GestaltX (About > Sandbox Token (blobswap) > Activate & Copy Token)";
 "Sandbox Token" = "Sandbox Token";
 "Active: %@" = "Aktīvs: %@";
 "Expired: paste it again" = "Beidzies: ielīmējiet to vēlreiz";
@@ -1478,11 +1478,11 @@
 "Activating the sandbox token…" = "Sandbox Token aktivizēšana…";
 "Clipboard is empty." = "Starpliktuve ir tukša.";
 "Sandbox token active: %@" = "Sandbox Token ir aktīvs: %@";
-"Invalid or expired sandbox token. Copy it again from Facet." = "Sandbox Token ir nederīgs vai beidzies. Nokopējiet to vēlreiz no Facet.";
+"Invalid or expired sandbox token. Copy it again from Facet or GestaltX." = "Sandbox Token ir nederīgs vai beidzies. Nokopējiet to vēlreiz no Facet vai no GestaltX.";
 "Clear Sandbox Token?" = "Notīrīt Sandbox Token?";
 "WQ Files then needs the folder bookmark from hotd0g Local Setup again, or the Siri Shortcuts route, to reach other apps' files." = "Pēc tam WQ Files atkal būs nepieciešama mapes grāmatzīme no hotd0g lokālās iestatīšanas vai Siri Shortcuts ceļš, lai sasniegtu citu lietotņu failus.";
 "Clear Sandbox Token" = "Notīrīt Sandbox Token";
 "Sandbox token cleared." = "Sandbox Token ir notīrīts.";
-"Paste the token copied from Facet (About → Sandbox Token → Activate & Copy Token). It covers App Data, Media and Library, and must be pasted again after the device restarts." = "Ielīmējiet no Facet nokopēto token (About → Sandbox Token → Activate & Copy Token). Tas aptver lietotņu datus, Media un Library, un pēc ierīces restartēšanas tas jāielīmē vēlreiz.";
+"Paste the token copied from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token). It covers App Data, Media and Library, and must be pasted again after the device restarts." = "Ielīmējiet no Facet vai no GestaltX nokopēto token (About → Sandbox Token (blobswap) → Activate & Copy Token). Tas aptver lietotņu datus, Media un Library, un pēc ierīces restartēšanas tas jāielīmē vēlreiz.";
 "Paste from Clipboard" = "Ielīmēt no starpliktuves";
-"Sandbox Token: paste the token copied from Facet (About → Sandbox Token → Activate & Copy Token) to use hotd0g without a folder. It covers App Data, Media and Library, and must be copied again after the device restarts." = "Sandbox Token: ielīmējiet no Facet nokopēto token (About → Sandbox Token → Activate & Copy Token), lai izmantotu hotd0g bez mapes. Tas aptver lietotņu datus, Media un Library, un pēc ierīces restartēšanas tas jānokopē vēlreiz.";
+"Sandbox Token: paste the token copied from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) to use hotd0g without a folder. It covers App Data, Media and Library, and must be copied again after the device restarts." = "Sandbox Token: ielīmējiet no Facet vai no GestaltX nokopēto token (About → Sandbox Token (blobswap) → Activate & Copy Token), lai izmantotu hotd0g bez mapes. Tas aptver lietotņu datus, Media un Library, un pēc ierīces restartēšanas tas jānokopē vēlreiz.";

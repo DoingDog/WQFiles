@@ -1467,9 +1467,9 @@
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "导入已停止，部分项目无法恢复原状。之前的版本保留在“备份”中。";
 "Nothing was changed." = "未更改任何内容。";
 "Disk Usage" = "磁盘占用";
-"The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "保存的 Sandbox Token 已失效（设备重启后通常会这样）。请从 Facet 重新复制一个（About → Sandbox Token → Activate & Copy Token），粘贴到“设置 → 故障排除 → Sandbox Token”（见日志）。";
-"The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token 没有覆盖 App 的文件夹。请从 Facet 重新复制完整的 token（About → Sandbox Token → Activate & Copy Token），粘贴到“设置 → 故障排除 → Sandbox Token”。";
-"the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "保存的 Sandbox Token 已失效；请从 Facet 重新复制一个（About > Sandbox Token > Activate & Copy Token）";
+"The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "保存的 Sandbox Token 已失效（设备重启后通常会这样）。请从 Facet 或 GestaltX 重新复制一个（About → Sandbox Token → Activate & Copy Token），粘贴到“设置 → 故障排除 → Sandbox Token”（见日志）。";
+"The sandbox token doesn't cover the app folders. Copy the whole token from Facet or GestaltX again (About → Sandbox Token (blobswap) → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "Sandbox Token 没有覆盖 App 的文件夹。请从 Facet 或 GestaltX 重新复制完整的 token（About → Sandbox Token → Activate & Copy Token），粘贴到“设置 → 故障排除 → Sandbox Token”。";
+"the saved sandbox token no longer works; copy a new one from Facet or GestaltX (About > Sandbox Token (blobswap) > Activate & Copy Token)" = "保存的 Sandbox Token 已失效；请从 Facet 或 GestaltX 重新复制一个（About > Sandbox Token > Activate & Copy Token）";
 "Sandbox Token" = "Sandbox Token";
 "Active: %@" = "已启用：%@";
 "Expired: paste it again" = "已失效：请重新粘贴";
@@ -1478,11 +1478,11 @@
 "Activating the sandbox token…" = "正在启用 Sandbox Token…";
 "Clipboard is empty." = "剪贴板为空。";
 "Sandbox token active: %@" = "Sandbox Token 已启用：%@";
-"Invalid or expired sandbox token. Copy it again from Facet." = "Sandbox Token 无效或已失效。请从 Facet 重新复制。";
+"Invalid or expired sandbox token. Copy it again from Facet or GestaltX." = "Sandbox Token 无效或已失效。请从 Facet 或 GestaltX 重新复制。";
 "Clear Sandbox Token?" = "清除 Sandbox Token？";
 "WQ Files then needs the folder bookmark from hotd0g Local Setup again, or the Siri Shortcuts route, to reach other apps' files." = "清除后，WQ Files 需要重新在 hotd0g 本地设置中选择文件夹书签，或者通过 Siri 快捷指令途径，才能访问其他 App 的文件。";
 "Clear Sandbox Token" = "清除 Sandbox Token";
 "Sandbox token cleared." = "Sandbox Token 已清除。";
-"Paste the token copied from Facet (About → Sandbox Token → Activate & Copy Token). It covers App Data, Media and Library, and must be pasted again after the device restarts." = "粘贴从 Facet 复制的 token（About → Sandbox Token → Activate & Copy Token）。它覆盖应用数据、Media 和 Library，设备重启后需要重新粘贴。";
+"Paste the token copied from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token). It covers App Data, Media and Library, and must be pasted again after the device restarts." = "粘贴从 Facet 或 GestaltX 复制的 token（About → Sandbox Token → Activate & Copy Token）。它覆盖应用数据、Media 和 Library，设备重启后需要重新粘贴。";
 "Paste from Clipboard" = "从剪贴板粘贴";
-"Sandbox Token: paste the token copied from Facet (About → Sandbox Token → Activate & Copy Token) to use hotd0g without a folder. It covers App Data, Media and Library, and must be copied again after the device restarts." = "Sandbox Token：粘贴从 Facet 复制的 token（About → Sandbox Token → Activate & Copy Token），无需文件夹即可使用 hotd0g。它覆盖应用数据、Media 和 Library，设备重启后需要重新复制。";
+"Sandbox Token: paste the token copied from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) to use hotd0g without a folder. It covers App Data, Media and Library, and must be copied again after the device restarts." = "Sandbox Token：粘贴从 Facet 或 GestaltX 复制的 token（About → Sandbox Token → Activate & Copy Token），无需文件夹即可使用 hotd0g。它覆盖应用数据、Media 和 Library，设备重启后需要重新复制。";

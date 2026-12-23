@@ -1467,9 +1467,9 @@
 "The import stopped, and some items could not be put back. The previous versions are in Backups." = "La importación se ha detenido y algunos elementos no se han podido restablecer. Las versiones anteriores están en “Copias de seguridad”.";
 "Nothing was changed." = "No se ha cambiado nada.";
 "Disk Usage" = "Uso del espacio";
-"The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "El Sandbox Token guardado ya no funciona (pasa tras reiniciar el dispositivo). Copia uno nuevo de Facet (About → Sandbox Token → Activate & Copy Token) y pégalo en Ajustes → Solución de problemas → Sandbox Token (consulta el Log).";
-"The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "El Sandbox Token no cubre las carpetas de las apps. Vuelve a copiar el token completo de Facet (About → Sandbox Token → Activate & Copy Token) y pégalo en Ajustes → Solución de problemas → Sandbox Token.";
-"the saved sandbox token no longer works; copy a new one from Facet (About > Sandbox Token > Activate & Copy Token)" = "El Sandbox Token guardado ya no funciona; Copia uno nuevo de Facet (About > Sandbox Token > Activate & Copy Token)";
+"The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)." = "El Sandbox Token guardado ya no funciona (pasa tras reiniciar el dispositivo). Copia uno nuevo de Facet o GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) y pégalo en Ajustes → Solución de problemas → Sandbox Token (consulta el Log).";
+"The sandbox token doesn't cover the app folders. Copy the whole token from Facet or GestaltX again (About → Sandbox Token (blobswap) → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token." = "El Sandbox Token no cubre las carpetas de las apps. Vuelve a copiar el token completo de Facet o GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) y pégalo en Ajustes → Solución de problemas → Sandbox Token.";
+"the saved sandbox token no longer works; copy a new one from Facet or GestaltX (About > Sandbox Token (blobswap) > Activate & Copy Token)" = "El Sandbox Token guardado ya no funciona; Copia uno nuevo de Facet o GestaltX (About > Sandbox Token (blobswap) > Activate & Copy Token)";
 "Sandbox Token" = "Sandbox Token";
 "Active: %@" = "Activo: %@";
 "Expired: paste it again" = "Caducado: pégalo de nuevo";
@@ -1478,11 +1478,11 @@
 "Activating the sandbox token…" = "Activando el Sandbox Token…";
 "Clipboard is empty." = "El portapapeles está vacío.";
 "Sandbox token active: %@" = "Sandbox Token activo: %@";
-"Invalid or expired sandbox token. Copy it again from Facet." = "Sandbox Token no válido o caducado. Vuelve a copiarlo de Facet.";
+"Invalid or expired sandbox token. Copy it again from Facet or GestaltX." = "Sandbox Token no válido o caducado. Vuelve a copiarlo de Facet o GestaltX.";
 "Clear Sandbox Token?" = "¿Borrar el Sandbox Token?";
 "WQ Files then needs the folder bookmark from hotd0g Local Setup again, or the Siri Shortcuts route, to reach other apps' files." = "Después, WQ Files vuelve a necesitar el marcador de carpeta de la configuración local de hotd0g, o la vía de Atajos de Siri, para llegar a los archivos de otras apps.";
 "Clear Sandbox Token" = "Borrar Sandbox Token";
 "Sandbox token cleared." = "Sandbox Token borrado.";
-"Paste the token copied from Facet (About → Sandbox Token → Activate & Copy Token). It covers App Data, Media and Library, and must be pasted again after the device restarts." = "Pega el token copiado de Facet (About → Sandbox Token → Activate & Copy Token). Cubre los datos de apps, Media y Library, y hay que pegarlo de nuevo después de reiniciar el dispositivo.";
+"Paste the token copied from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token). It covers App Data, Media and Library, and must be pasted again after the device restarts." = "Pega el token copiado de Facet o GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token). Cubre los datos de apps, Media y Library, y hay que pegarlo de nuevo después de reiniciar el dispositivo.";
 "Paste from Clipboard" = "Pegar desde el portapapeles";
-"Sandbox Token: paste the token copied from Facet (About → Sandbox Token → Activate & Copy Token) to use hotd0g without a folder. It covers App Data, Media and Library, and must be copied again after the device restarts." = "Sandbox Token: pega el token copiado de Facet (About → Sandbox Token → Activate & Copy Token) para usar hotd0g sin una carpeta. Cubre los datos de apps, Media y Library, y hay que copiarlo de nuevo después de reiniciar el dispositivo.";
+"Sandbox Token: paste the token copied from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) to use hotd0g without a folder. It covers App Data, Media and Library, and must be copied again after the device restarts." = "Sandbox Token: pega el token copiado de Facet o GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) para usar hotd0g sin una carpeta. Cubre los datos de apps, Media y Library, y hay que copiarlo de nuevo después de reiniciar el dispositivo.";
