@@ -198,15 +198,20 @@ the route.
 A token only lasts until the device restarts. WQ Files keeps the text and
 tries it again on every launch; when it no longer works, the row shows
 **Expired**. The startup check reports it only where nothing else lists the
-app folders: where hotd0g can't reach them (no folder bookmark on iOS 18
-or later, or hotd0g can't connect) and worse_query can't either (it
-doesn't exist on iOS 15 to 18 and patched iOS 27.3+, has no App Group on
-iOS 26/27, or its own listing fails). Where hotd0g lists them, through a
-folder bookmark or on iOS 15 to 17 without one, or where worse_query does,
-the startup check says nothing about the token, and only the row and the
-Log mention it. WQ Files reaches the same folders the way it would without
-a token. Copy a new token from Facet and paste it again. Pasting a token
-replaces the saved one; **Clear Sandbox Token** removes it.
+app folders and the check for them was not skipped: where hotd0g didn't
+list them (it needs a folder bookmark on iOS 18 or later, and a connection)
+and worse_query didn't either (it doesn't exist on iOS 15 to 18 and patched
+iOS 27.3+, has no App Group on iOS 26/27, or its own listing fails). The
+startup check reports the missing App Group first: on iOS 26 and 27 before
+27.3 beta 2, with no App Group and hotd0g unable to connect (or **worse_query
+only** selected), the check reports the missing App Group and does not
+mention the token, but the startup check screen still offers
+**Sandbox Token**. Where hotd0g lists
+them, through a folder bookmark or on iOS 15 to 17 without one, or where
+worse_query does, the startup check says nothing about the token, and only
+the row and the Log mention it. WQ Files reaches the same folders the way it
+would without a token. Copy a new token from Facet and paste it again.
+Pasting a token replaces the saved one; **Clear Sandbox Token** removes it.
 
 The token text is never written to the Log, which only says how many lines
 were consumed and which roots they cover (`hotdog: sandbox token: …`,
@@ -757,10 +762,13 @@ and only change what you understand.
   filled wherever hotd0g (through a folder bookmark, or on iOS 15 to 17
   without one) or worse_query can list the folders; nothing mentions the
   token then but its row and the Log. Only where nothing else lists them
-  does the access check at launch (and its **Try Again**) say so; the
-  startup check screen offers **Sandbox Token** whenever it is shown. On
-  iOS 15 to 18 and patched iOS 27.3+ the reason on the Apps screen is then
-  the hotd0g one, since the app falls back to that route.
+  and the check for them was not skipped does the access check at launch
+  (and its **Try Again**) say so: on iOS 26 and 27 before 27.3 beta 2, with
+  no App Group and hotd0g unable to connect (or **worse_query only**
+  selected) the check reports the missing App Group instead. The startup
+  check screen offers **Sandbox Token** whenever it is shown. On iOS 15 to
+  18 and patched iOS 27.3+ the reason on the Apps screen is then the hotd0g
+  one, since the app falls back to that route.
 - **hotd0g can't connect** (`hotdog: VoiceShortcuts XPC interrupted` three
   times, then `… 4097`): the Siri Shortcuts service only answers apps it can
   match to an installed app. It identifies WQ Files by the bundle ID in its
