@@ -21,6 +21,15 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "0.9.91",
+          "buildVersion": "160",
+          "date": "2026-12-23",
+          "size": 4370774,
+          "downloadURL": "https://github.com/kolbicz/WQFiles/releases/download/v0.9.91/WQFiles.ipa",
+          "localizedDescription": "ZIPs and shared backups can be larger than 4 GB. Moving a folder can merge it into one with the same name. Lock a file so nothing changes it, delete without keeping a copy, search in plist files, and give backups and Favorites your own names.",
+          "minOSVersion": "15.0"
+        },
+        {
           "version": "0.9.90",
           "buildVersion": "144",
           "date": "2026-12-22",
