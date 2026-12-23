@@ -7215,6 +7215,8 @@ static void wq_trace_navigation_bar(UINavigationController *nav, NSString *when)
 // Windows (#121), defined with the tab controller.
 static void wq_windows_stack_changed(UINavigationController *nav);
 static UIBarButtonItem *wq_windows_bar_item(void);
+// The bottom bar check (#128), defined with the tab controller too.
+static void wq_bottom_bar_step(UITabBarController *tabs, NSString *step);
 static BOOL wq_windows_reopen(UIViewController *startScreen);
 
 @implementation WQNavigationController
@@ -7321,6 +7323,9 @@ static void wq_pass_through_edge_effects(UIView *root)
     (void)animated;
     wq_pass_through_edge_effects(vc.view);
     wq_windows_stack_changed(nav);
+    // The screen's kind and depth only: folder names stay out of the Log.
+    wq_bottom_bar_step(self.tabBarController, [NSString stringWithFormat:@"%@ at depth %lu", NSStringFromClass(vc.class),
+                                               (unsigned long)nav.viewControllers.count]);
     // iOS 26 adds a back swipe from anywhere on the screen. It doesn't come
     // through gestureRecognizerShouldBegin (its delegate is UIKit's own), so
     // it could leave an editor without the unsaved-changes question: off on
@@ -12341,6 +12346,7 @@ static BOOL gWQWindowsTestingLaunch;   // the simulator fixture: a launch withou
     UITabBarController *tabs = _tabs;
     if (!tabs || ![_list windowWithIdentifier:window.identifier]) return;
     if (![tabs.viewControllers isEqualToArray:navs]) [tabs setViewControllers:navs animated:NO];
+    wq_bottom_bar_step(tabs, @"window");
     tabs.selectedIndex = window.tab;
     [_list selectWindow:window];
     [self trim];
@@ -12532,8 +12538,92 @@ void wq_open_in_new_window(UIViewController *from, NSString *path, NSString *tit
 @interface WQPrismTabController : UITabBarController <UITabBarControllerDelegate>
 @end
 
+// How long after the last change the bottom bar is checked: animations are over.
+static const NSTimeInterval kWQBottomBarDelay = 1.0;
+
 @implementation WQPrismTabController {
     WQWindowManager *_windows;
+    NSMutableArray<NSString *> *_barSteps;   // the last ones, for the Log
+    NSUInteger _barCheck;                    // the newest check; older ones do nothing
+}
+
+#pragma mark Missing bottom bar (#128)
+
+// Reported as gone from the start screens until WQ Files is relaunched, and
+// not reproduced so far. A start screen without its bar gets it back, and the
+// Log says what happened before.
+- (void)wq_barStep:(NSString *)step
+{
+    if (UIDevice.currentDevice.userInterfaceIdiom != UIUserInterfaceIdiomPhone) return;
+    if (!_barSteps) _barSteps = [NSMutableArray new];
+    [_barSteps addObject:step];
+    if (_barSteps.count > 12) [_barSteps removeObjectAtIndex:0];
+    [self wq_checkBarTries:5];
+}
+
+- (void)wq_checkBarTries:(NSUInteger)tries
+{
+    NSUInteger check = ++_barCheck;
+    __weak typeof(self) weakSelf = self;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(kWQBottomBarDelay * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        WQPrismTabController *strongSelf = weakSelf;
+        if (!strongSelf || check != strongSelf->_barCheck) return;
+        UINavigationController *nav = (UINavigationController *)strongSelf.selectedViewController;
+        if (![nav isKindOfClass:UINavigationController.class]) return;
+        // Folders and the screens above them hide it on purpose.
+        for (NSUInteger i = 1; i < nav.viewControllers.count; i++) if (nav.viewControllers[i].hidesBottomBarWhenPushed) return;
+        // Wide layouts (the iPhone Duo's open screen, landscape on large
+        // phones) may place the bar elsewhere: left alone.
+        if (strongSelf.traitCollection.horizontalSizeClass != UIUserInterfaceSizeClassCompact) return;
+        // Not settled yet, or something is in front: looked at again later.
+        BOOL busy = UIApplication.sharedApplication.applicationState != UIApplicationStateActive || !strongSelf.view.window ||
+            strongSelf.presentedViewController || strongSelf.transitionCoordinator || nav.transitionCoordinator ||
+            nav.topViewController.navigationItem.searchController.active;
+        if (busy) {
+            if (tries > 1) [strongSelf wq_checkBarTries:tries - 1];
+            return;
+        }
+        NSString *problem = [strongSelf wq_barProblem];
+        if (!problem) return;
+        NSString *steps = [strongSelf->_barSteps componentsJoinedByString:@" > "];
+        [strongSelf wq_restoreBar];
+        NSString *left = [strongSelf wq_barProblem];
+        wq_log(@"bottom bar: missing on a start screen (%@); %@. Before: %@", problem,
+               left ? [@"could not be restored: " stringByAppendingString:left] : @"restored", steps);
+    });
+}
+
+// Why the bar can't be seen, or nil.
+- (NSString *)wq_barProblem
+{
+    UITabBar *bar = self.tabBar;
+    if (@available(iOS 18.0, *)) if (self.isTabBarHidden) return @"tab bar hidden";
+    if (!bar.window) return @"not in the window";
+    if (bar.hidden) return @"hidden";
+    if (bar.alpha < 0.05) return @"transparent";
+    CGRect frame = [bar convertRect:bar.bounds toView:self.view];
+    if (!CGRectIntersectsRect(CGRectInset(frame, 0, 5), self.view.bounds)) return [@"off screen at " stringByAppendingString:NSStringFromCGRect(frame)];
+    return nil;
+}
+
+- (void)wq_restoreBar
+{
+    if (@available(iOS 18.0, *)) if (self.isTabBarHidden) [self setTabBarHidden:NO animated:NO];
+    UITabBar *bar = self.tabBar;
+    bar.hidden = NO;
+    bar.alpha = 1;
+    [self.view setNeedsLayout];
+    [self.view layoutIfNeeded];
+    if (![[self wq_barProblem] hasPrefix:@"off screen"]) return;
+    CGRect frame = bar.frame;
+    frame.origin = CGPointMake(0, CGRectGetHeight(bar.superview.bounds) - CGRectGetHeight(frame));
+    bar.frame = frame;
+}
+
+- (void)viewWillTransitionToSize:(CGSize)size withTransitionCoordinator:(id<UIViewControllerTransitionCoordinator>)coordinator
+{
+    [super viewWillTransitionToSize:size withTransitionCoordinator:coordinator];
+    [self wq_barStep:@"size change"];
 }
 
 - (void)viewDidLoad
@@ -12556,6 +12646,10 @@ void wq_open_in_new_window(UIViewController *from, NSString *path, NSString *tit
     __weak typeof(self) weakSelf = self;
     [NSNotificationCenter.defaultCenter addObserverForName:WQThemeChangedNotification object:nil queue:NSOperationQueue.mainQueue
                                                 usingBlock:^(NSNotification *__unused n) { weakSelf.tabBar.tintColor = wq_theme_accent(); }];
+    [NSNotificationCenter.defaultCenter addObserverForName:UIApplicationDidBecomeActiveNotification object:nil queue:NSOperationQueue.mainQueue
+                                                usingBlock:^(NSNotification *__unused n) { [weakSelf wq_barStep:@"app active"]; }];
+    [NSNotificationCenter.defaultCenter addObserverForName:kWQFolderViewChanged object:nil queue:NSOperationQueue.mainQueue
+                                                usingBlock:^(NSNotification *__unused n) { [weakSelf wq_barStep:@"List/Icons"]; }];
 }
 
 - (BOOL)tabBarController:(UITabBarController *)tabBarController shouldSelectViewController:(UIViewController *)viewController
@@ -12577,6 +12671,7 @@ void wq_open_in_new_window(UIViewController *from, NSString *path, NSString *tit
 {
     (void)tabBarController; (void)viewController;
     [_windows tabSelected];
+    [self wq_barStep:[NSString stringWithFormat:@"tab %lu tapped", (unsigned long)self.selectedIndex]];
 }
 
 // Selected in code (Tools on Home, a Shortcut): the window keeps that tab too.
@@ -12584,12 +12679,14 @@ void wq_open_in_new_window(UIViewController *from, NSString *path, NSString *tit
 {
     [super setSelectedIndex:selectedIndex];
     [_windows tabSelected];
+    [self wq_barStep:[NSString stringWithFormat:@"tab %lu", (unsigned long)selectedIndex]];
 }
 
 - (void)setSelectedViewController:(UIViewController *)selectedViewController
 {
     [super setSelectedViewController:selectedViewController];
     [_windows tabSelected];
+    [self wq_barStep:[NSString stringWithFormat:@"tab %lu", (unsigned long)self.selectedIndex]];
 }
 
 // The start screen's main scroll view (the view itself, or the first one
@@ -12621,6 +12718,11 @@ void wq_open_in_new_window(UIViewController *from, NSString *path, NSString *tit
 }
 
 @end
+
+static void wq_bottom_bar_step(UITabBarController *tabs, NSString *step)
+{
+    if ([tabs isKindOfClass:WQPrismTabController.class]) [(WQPrismTabController *)tabs wq_barStep:step];
+}
 
 #ifdef WQ_SCAN_UI_TESTING
 // The windows test (tests/WQScanUITests.m): the real tabs, with the access

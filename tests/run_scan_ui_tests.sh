@@ -55,6 +55,11 @@ xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" windows-relaunch
 wait_marker windows-passed
 xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/windows-relaunched.png"
 xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
+# A bottom bar that went missing comes back (#128).
+xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" bottom-bar
+wait_marker bottom-bar-passed
+xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/bottom-bar.png"
+xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
 # Names for backups (#139) and Favorites (#136).
 xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" names
 wait_marker backup-named

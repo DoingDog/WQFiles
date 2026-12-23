@@ -695,6 +695,61 @@ static void runWifiUploadTest(void)
         });
         return;
     }
+    if ([arguments containsObject:@"bottom-bar"]) {
+        // A start screen that lost its bottom bar gets it back (#128); a folder keeps it hidden.
+        UITabBarController *tabs = wq_windows_testing_tabs(NO);
+        self.window.rootViewController = tabs;
+        [self.window makeKeyAndVisible];
+        NSString *(^problem)(void) = ^{ return ((NSString *(*)(id, SEL))objc_msgSend)(tabs, NSSelectorFromString(@"wq_barProblem")); };
+        NSUInteger (^logged)(void) = ^{ return [wq_log_text() componentsSeparatedByString:@"bottom bar: missing"].count - 1; };
+        NSArray<dispatch_block_t> *ways = @[
+            ^{ tabs.tabBar.hidden = YES; },
+            ^{ tabs.tabBar.alpha = 0; },
+            ^{ tabs.tabBar.frame = CGRectOffset(tabs.tabBar.frame, 0, 400); },
+            ^{ if (@available(iOS 18.0, *)) [tabs setTabBarHidden:YES animated:NO]; else tabs.tabBar.hidden = YES; },
+        ];
+        __block void (^next)(NSUInteger) = nil;
+        void (^later)(double, dispatch_block_t) = ^(double seconds, dispatch_block_t work) {
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(seconds * NSEC_PER_SEC)), dispatch_get_main_queue(), work);
+        };
+        next = ^(NSUInteger i) {
+            if (i == ways.count) {
+                UINavigationController *nav = (UINavigationController *)tabs.selectedViewController;
+                NSUInteger before = logged();
+                [nav pushViewController:[[WQDirViewController alloc] initWithPath:NSHomeDirectory() title:@"Folder"] animated:YES];
+                later(2.5, ^{
+                    require(problem() != nil && logged() == before, @"folder-keeps-bar-hidden");
+                    [nav popViewControllerAnimated:YES];
+                    later(2.5, ^{
+                        require(problem() == nil && logged() == before, @"bar-back-without-repair");
+                        mark(@"bottom-bar-passed");
+                        next = nil;
+                    });
+                });
+                return;
+            }
+            NSUInteger before = logged();
+            ways[i]();
+            require(problem() != nil, [NSString stringWithFormat:@"bar-gone-%lu", (unsigned long)i]);
+            tabs.selectedIndex = (i + 1) % 4;
+            if (!problem()) ways[i]();   // the switch itself may bring it back
+            // The tab's own "shown" can come late and starts the check's wait
+            // again, so this waits for the bar, up to 6 s.
+            __block NSUInteger looks = 0;
+            [NSTimer scheduledTimerWithTimeInterval:0.25 repeats:YES block:^(NSTimer *timer) {
+                if (problem() && ++looks < 24) return;
+                [timer invalidate];
+                require(problem() == nil, [NSString stringWithFormat:@"bar-restored-%lu", (unsigned long)i]);
+                require(logged() == before + 1, [NSString stringWithFormat:@"repair-logged-%lu", (unsigned long)i]);
+                next(i + 1);
+            }];
+        };
+        later(2.0, ^{
+            require(problem() == nil && logged() == 0, @"bar-shown-at-start");
+            next(0);
+        });
+        return;
+    }
     if ([arguments containsObject:@"names"]) {
         // Names for backups (#139) and Favorites (#136), through the real prompts.
         NSFileManager *fm = NSFileManager.defaultManager;
