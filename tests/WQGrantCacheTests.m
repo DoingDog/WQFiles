@@ -2,8 +2,10 @@
 // waits behind a slow request, one folder is requested once however many
 // callers ask, a route change during a request keeps its grant out of the
 // cache, and the cache stays within its limit under concurrent grants.
-// 用户粘贴的 sandbox token 覆盖的路径排在缓存和路由之前：不发授权请求，三种 Access Route
-// 下都一样，切换路由只清掉缓存里的标记；标记被淘汰时不会传给 release。
+// A path covered by the sandbox token the user pastes comes before the cache
+// and the routes: no access request is sent, the same under all three Access
+// Routes; a route change only clears the marker in the cache, and when the
+// marker is evicted it never reaches release.
 #define WQ_ACCESS_TESTING 1
 #import "../WQAccess.m"
 #include <stdatomic.h>
@@ -136,7 +138,8 @@ int main(void)
         [gGrantLock unlock];
         check(markerOnly, @"the covered folder is cached with the token marker");
         atomic_store(&acquireCalls, 0);
-        // released 里还有上面切换路由时释放的那一个 handle；这里从 0 开始数。
+        // released still holds the one handle released by the route change
+        // above; start counting from 0 here.
         atomic_store(&released, 0);
         check(wq_grant(uncovered) && atomic_load(&acquireCalls) == 1 && atomic_load(&released) == 0,
               @"an uncovered folder is requested once more; nothing released while the cache only grows");

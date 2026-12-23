@@ -265,9 +265,11 @@ static void testPreferHotdogListsDirectlyWhereWorseQueryWorks(void)
     wq_test_set_hotdog_enumerator(nil);
 }
 
-// 用户粘贴的 sandbox token 在每种 Access Route 下都最先使用：被覆盖的容器父目录直接
-// 列举，iOS 26/27 的 Automatic 和 worse_query only 下也一样，不走 worse_query 的列表
-// （共享扫描、LaunchServices 数据库）。列举不出来时按失败处理，不开始扫描。
+// The sandbox token the user pastes is used first under every Access Route:
+// a container parent it covers is listed directly, under Automatic and
+// worse_query only on iOS 26/27 too, without the worse_query listing (shared
+// scan, LaunchServices database). When it cannot be listed, it is treated as
+// a failure and no scan starts.
 static void testTokenCoveredParentListsDirectly(void)
 {
     NSString *appRoot = @"/private/var/mobile/Containers/Data/Application";

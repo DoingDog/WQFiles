@@ -88,19 +88,26 @@ NSArray<WQHealthCheck *> *wq_health_run(void (^stage)(NSString *))
     BOOL patched = WQWorseQueryPatchedBuild(build);
     if (patched) wq_log(@"health: build %@ is iOS 27.3 beta 2 or later, where Apple patched worse_query", build);
 
-    // 用户粘贴的 sandbox token（WQHotdog.h）在每次启动时重新 consume，必须先于下面任何
-    // enumerate/grant 完成，检查才能看到它。wq_hotdog_token_restore 要在主线程之外调用：
-    // wq_health_run 的三个调用方（main.m 的启动检查、Try Again 和设置里的检查）都把它放在
-    // 全局队列上，这里不需要再切换线程。
+    // The sandbox token the user pastes (WQHotdog.h) is consumed again on
+    // every launch, and that must finish before any enumerate/grant below,
+    // or the checks would not see it. wq_hotdog_token_restore must be called
+    // off the main thread: all three callers of wq_health_run in main.m (the
+    // launch check of either design, Quick Check and Try Again) put it on a
+    // global queue, so no thread switch is needed here.
     NSArray<NSString *> *tokenRoots = wq_hotdog_token_restore();
-    // 日志只写覆盖了几个路径和这些路径，从不写 token 文本本身。之后 siriactionsd 的探测结果
-    // 只是诊断信息：这一行让一份 Log 能分清「在用 sandbox token」和「在用 hotd0g 的 XPC」。
+    // The log says only how many paths are covered and which ones, never the
+    // token text itself. After it, the siriactionsd probe result is only
+    // diagnostic: this line lets a Log tell "using the sandbox token" from
+    // "using hotd0g's XPC".
     if (tokenRoots.count || wq_hotdog_token_saved())
         wq_log(@"health: sandbox token covers %lu path(s): %@", (unsigned long)tokenRoots.count,
                tokenRoots.count ? [tokenRoots componentsJoinedByString:@", "] : @"none");
-    // Try Again 时 gGrants 里可能还留着 token 上次有效时写入的标记（WQAccess.h）；现在一行
-    // 都 consume 不了的话，被覆盖过的路径会继续「已授权」而 open 得到 EPERM。清掉缓存，
-    // 这些路径下次按当前路由重新请求。首次启动时缓存是空的，这里什么都不做。
+    // On Try Again, gGrants may still hold the markers written while the
+    // token was last valid (WQAccess.h); if not a single line can be
+    // consumed now, the paths it covered would stay "granted" and open
+    // would return EPERM. Clearing the cache makes those paths request
+    // access again under the current route. On a first launch the cache is
+    // empty, so this does nothing.
     if (wq_hotdog_token_saved() && !tokenRoots.count) wq_forget_grants();
 
     // 1. App Group: worse_query keeps its token cache there, so without it
@@ -113,15 +120,20 @@ NSArray<WQHealthCheck *> *wq_health_run(void (^stage)(NSString *))
     // group), so the group is only required when hotd0g can't connect.
     NSString *group = wq_app_group();
     BOOL worseQueryOS = wq_worse_query_supported_os();
-    // sandbox token 生效时同样不需要 App Group，而且不经过 hotd0g 的 XPC，所以不看
-    // wq_hotdog_available()：它会向 Siri Shortcuts 服务做一次 XPC 探测，可能等待数秒，服务
-    // 不响应时失败。|| 从左到右求值，token 生效时不会调用它。hotdogInstead 只用于 App Group
-    // 的判定和文案；下面的服务探测另有自己的条件（hotdogXPC）。
+    // With a sandbox token active the App Group is not needed either, and
+    // hotd0g's XPC is not used, so wq_hotdog_available() is not consulted:
+    // it makes an XPC probe to the Siri Shortcuts service that can wait
+    // several seconds and fails when the service does not answer. || is
+    // evaluated left to right, so with a token active it is not called.
+    // hotdogInstead is only used for the App Group verdict and text; the
+    // service probe below has its own condition (hotdogXPC).
     BOOL hotdogInstead = wq_hotdog_token_active() ||
         (!group && worseQueryOS && wq_access_route() != WQAccessRouteWorseQueryOnly && wq_hotdog_available());
     if (!group && hotdogInstead) wq_log(@"health: no App Group, so worse_query can't run; using hotd0g instead");
-    // hotd0g 的 XPC 路线确实在用：token 没有生效，而 hotdogInstead 仍为真，这只可能是上面 ||
-    // 右侧的 wq_hotdog_available() 成立。token 生效时 hotdogInstead 为真的原因是 token，没有探测。
+    // hotd0g's XPC route is really in use: the token is not active, yet
+    // hotdogInstead is still YES, which can only be the wq_hotdog_available()
+    // on the right of the || above. With a token active, hotdogInstead is YES
+    // because of the token, and there was no probe.
     BOOL hotdogXPC = !wq_hotdog_token_active() && hotdogInstead;
     BOOL groupNeeded = worseQueryOS && !hotdogInstead;
     BOOL canAccess = group || !groupNeeded;
@@ -159,12 +171,17 @@ NSArray<WQHealthCheck *> *wq_health_run(void (^stage)(NSString *))
     NSArray<NSString *> *sample = wq_health_sample(containers ?: @[], home, 8);
     WQHealthCheck *folders;
     if (!canAccess) folders = wq_check(@"Other apps' folders", WQHealthSkipped, WQLocalized(@"Needs the App Group."));
-    // 下面两条只与 sandbox token 有关，排在 XPC 的归因之前：token 失效或覆盖不全时，Siri
-    // Shortcuts 服务的状态与此无关。没有保存过 token 时，后面的分支与文案和原来一样。
-    // (a) 保存过 token，但启动时没有一行 consume 成功（设备重启后通常如此）。
+    // The next two branches concern the sandbox token only, and come before
+    // the XPC attribution: when the token has stopped working or does not
+    // cover everything, the state of the Siri Shortcuts service is
+    // irrelevant. With no token saved, neither branch is taken.
+    // (a) A token is saved, but at launch not a single line could be consumed
+    // (usual after a device restart).
     else if (!containers && wq_hotdog_token_saved() && !wq_hotdog_token_active())
         folders = wq_check(@"Other apps' folders", WQHealthFailed, WQLocalized(@"The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)."));
-    // (b) token 生效，但没有一行覆盖应用容器所在的根（Facet 和 GestaltX 逐个根签发，可能只签了一部分）。
+    // (b) The token is active, but no line covers the root the app containers
+    // are in (Facet and GestaltX issue per root, and may have issued only
+    // some of them).
     else if (!containers && wq_hotdog_token_active() && !wq_hotdog_token_covers(@"/private/var/mobile/Containers/Data/Application"))
         folders = wq_check(@"Other apps' folders", WQHealthFailed, WQLocalized(@"The sandbox token doesn't cover the app folders. Copy the whole token from Facet or GestaltX again (About → Sandbox Token (blobswap) → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token."));
     else if (!containers && !wq_worse_query_available() && wq_hotdog_identity_problem())

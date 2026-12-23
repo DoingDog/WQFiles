@@ -25,9 +25,10 @@ static inline unsigned long long wq_allocated_size(const struct stat *st)
 void wq_log(NSString *format, ...) NS_FORMAT_FUNCTION(1, 2);
 
 // Which sandbox-escape primitive wq_grant uses (Settings → Troubleshooting).
-// 用户粘贴的 sandbox token（Settings → Troubleshooting → Sandbox Token，见 WQHotdog.h）
-// 不是 route 之一，而是在三种 route 下都最先使用：它覆盖的路径既不发 worse_query 查询，
-// 也不发 hotd0g 的 XPC 请求。
+// The sandbox token the user pastes (Settings → Troubleshooting → Sandbox
+// Token, see WQHotdog.h) is not one of the routes: it is used first under
+// all three routes, and a path it covers sends no worse_query query and no
+// hotd0g XPC request.
 typedef NS_ENUM(NSInteger, WQAccessRoute) {
     WQAccessRouteAuto = 0,            // worse_query, then hotd0g if it refuses
     WQAccessRoutePreferHotdog = 1,    // hotd0g first, worse_query as fallback
