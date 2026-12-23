@@ -1486,3 +1486,6 @@
 "Search keys and values" = "Anahtar ve değer ara";
 "%lu files were deleted, then:\n%@" = "%lu dosya silindi, ardından:\n%@";
 "Stopped after %lu files were deleted." = "%lu dosya silindikten sonra durduruldu.";
+"Rename Backup…" = "Yedeği Yeniden Adlandır…";
+"Rename which backup?" = "Hangi yedek yeniden adlandırılsın?";
+"Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Yalnızca WQ Files'da gösterilen ad değişir. Özgün adı yeniden göstermek için boş bırakın.";

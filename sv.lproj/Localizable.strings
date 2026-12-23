@@ -1486,3 +1486,6 @@
 "Search keys and values" = "Sök nycklar och värden";
 "%lu files were deleted, then:\n%@" = "%lu filer raderades, därefter:\n%@";
 "Stopped after %lu files were deleted." = "Stoppades efter att %lu filer raderats.";
+"Rename Backup…" = "Byt namn på säkerhetskopia…";
+"Rename which backup?" = "Vilken säkerhetskopia vill du byta namn på?";
+"Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Bara namnet som visas i WQ Files ändras. Lämna det tomt för att visa det ursprungliga namnet igen.";

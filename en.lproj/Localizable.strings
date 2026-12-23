@@ -1486,3 +1486,6 @@
 "Search keys and values" = "Search keys and values";
 "%lu files were deleted, then:\n%@" = "%lu files were deleted, then:\n%@";
 "Stopped after %lu files were deleted." = "Stopped after %lu files were deleted.";
+"Rename Backup…" = "Rename Backup…";
+"Rename which backup?" = "Rename which backup?";
+"Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Only the name shown in WQ Files changes. Leave it empty to show the original name again.";

@@ -87,6 +87,42 @@ static inline BOOL WQAppsSupportManifestFailure(NSString **errorOut, NSString *m
     return NO;
 }
 
+// A name the user gave a backup or a Favorite (#136, #139): one line, at most
+// 60 characters, without characters that reorder the text around it. nil when
+// nothing is left.
+static inline NSString *WQAppsSupportCleanName(id value)
+{
+    if (![value isKindOfClass:NSString.class]) return nil;
+    NSString *name = [value stringByReplacingOccurrencesOfString:@"[\\p{Cc}\\p{Zl}\\p{Zp}]+" withString:@" "
+                                                         options:NSRegularExpressionSearch range:NSMakeRange(0, [value length])];
+    name = [name stringByReplacingOccurrencesOfString:@"[\\u202A-\\u202E\\u2066-\\u2069]" withString:@""
+                                              options:NSRegularExpressionSearch range:NSMakeRange(0, name.length)];
+    name = [name stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
+    __block NSUInteger count = 0, end = name.length;
+    [name enumerateSubstringsInRange:NSMakeRange(0, name.length) options:NSStringEnumerationByComposedCharacterSequences
+                          usingBlock:^(NSString *__unused part, NSRange range, NSRange __unused enclosing, BOOL *stop) {
+        if (++count > 60) { end = range.location; *stop = YES; }
+    }];
+    name = [[name substringToIndex:end] stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
+    return name.length ? name : nil;
+}
+
+// The manifest key of a backup's name. Older versions ignore it.
+static NSString *const kWQBackupNameKey = @"Name";
+
+static inline NSString *WQAppsSupportBackupName(NSDictionary *manifest)
+{
+    return [manifest isKindOfClass:NSDictionary.class] ? WQAppsSupportCleanName(manifest[kWQBackupNameKey]) : nil;
+}
+
+// The manifest with another name, or without one. Everything else stays.
+static inline NSDictionary *WQAppsSupportManifestNamed(NSDictionary *manifest, NSString *name)
+{
+    NSMutableDictionary *named = [manifest mutableCopy];
+    named[kWQBackupNameKey] = WQAppsSupportCleanName(name);
+    return named;
+}
+
 static inline BOOL WQAppsSupportManifestFields(NSDictionary *manifest, NSString *bundleID,
                                         NSArray<NSString *> **partsOut, NSString **errorOut)
 {

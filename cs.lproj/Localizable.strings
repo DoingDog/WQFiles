@@ -1486,3 +1486,6 @@
 "Search keys and values" = "Hledat klíče a hodnoty";
 "%lu files were deleted, then:\n%@" = "Bylo odstraněno %lu souborů, poté:\n%@";
 "Stopped after %lu files were deleted." = "Zastaveno po odstranění %lu souborů.";
+"Rename Backup…" = "Přejmenovat zálohu…";
+"Rename which backup?" = "Kterou zálohu chcete přejmenovat?";
+"Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Změní se jen název zobrazený ve WQ Files. Ponechte ho prázdný, aby se znovu zobrazoval původní název.";

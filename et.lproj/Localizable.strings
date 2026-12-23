@@ -1486,3 +1486,6 @@
 "Search keys and values" = "Otsi võtmeid ja väärtusi";
 "%lu files were deleted, then:\n%@" = "Kustutati %lu faili, seejärel:\n%@";
 "Stopped after %lu files were deleted." = "Peatati pärast %lu faili kustutamist.";
+"Rename Backup…" = "Nimeta varukoopia ümber…";
+"Rename which backup?" = "Millise varukoopia soovite ümber nimetada?";
+"Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Muutub ainult WQ Filesis kuvatav nimi. Algse nime uuesti kuvamiseks jätke see tühjaks.";

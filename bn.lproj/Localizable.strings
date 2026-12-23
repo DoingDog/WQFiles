@@ -1486,3 +1486,6 @@
 "Search keys and values" = "কী ও মান খুঁজুন";
 "%lu files were deleted, then:\n%@" = "%luটি ফাইল মুছে ফেলা হয়েছে, তারপর:\n%@";
 "Stopped after %lu files were deleted." = "%luটি ফাইল মুছে ফেলার পর থেমেছে।";
+"Rename Backup…" = "ব্যাকআপের নাম পরিবর্তন করুন…";
+"Rename which backup?" = "কোন ব্যাকআপটির নাম পরিবর্তন করবেন?";
+"Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "শুধু WQ Files-এ দেখানো নামটি বদলায়। আসল নামটি আবার দেখাতে এটি খালি রাখুন।";

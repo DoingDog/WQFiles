@@ -1486,3 +1486,6 @@
 "Search keys and values" = "搜索键和值";
 "%lu files were deleted, then:\n%@" = "已删除 %lu 个文件，随后：\n%@";
 "Stopped after %lu files were deleted." = "已在删除 %lu 个文件后停止。";
+"Rename Backup…" = "重命名备份…";
+"Rename which backup?" = "重命名哪个备份？";
+"Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "只更改在 WQ Files 中显示的名称。留空则恢复显示原名称。";

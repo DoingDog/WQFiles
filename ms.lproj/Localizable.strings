@@ -1486,3 +1486,6 @@
 "Search keys and values" = "Cari kunci dan nilai";
 "%lu files were deleted, then:\n%@" = "%lu fail dipadam, kemudian:\n%@";
 "Stopped after %lu files were deleted." = "Dihentikan selepas %lu fail dipadam.";
+"Rename Backup…" = "Namakan Semula Sandaran…";
+"Rename which backup?" = "Sandaran yang mana hendak dinamakan semula?";
+"Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Hanya nama yang dipaparkan dalam WQ Files berubah. Biarkan kosong untuk memaparkan semula nama asal.";

@@ -1486,3 +1486,6 @@
 "Search keys and values" = "Leita að lyklum og gildum";
 "%lu files were deleted, then:\n%@" = "%lu skrám var eytt, síðan:\n%@";
 "Stopped after %lu files were deleted." = "Stöðvað eftir að %lu skrám var eytt.";
+"Rename Backup…" = "Endurnefna afrit…";
+"Rename which backup?" = "Hvaða afrit viltu endurnefna?";
+"Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Aðeins heitið sem birtist í WQ Files breytist. Hafðu það autt til að birta upprunalega heitið aftur.";

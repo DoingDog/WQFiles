@@ -1486,3 +1486,6 @@
 "Search keys and values" = "Hae avaimia ja arvoja";
 "%lu files were deleted, then:\n%@" = "%lu tiedostoa poistettiin, sitten:\n%@";
 "Stopped after %lu files were deleted." = "Pysäytettiin %lu tiedoston poistamisen jälkeen.";
+"Rename Backup…" = "Nimeä varmuuskopio uudelleen…";
+"Rename which backup?" = "Mikä varmuuskopio nimetään uudelleen?";
+"Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Vain WQ Filesissa näkyvä nimi muuttuu. Jätä tyhjäksi, niin alkuperäinen nimi näkyy taas.";

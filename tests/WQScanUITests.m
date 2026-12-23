@@ -695,6 +695,83 @@ static void runWifiUploadTest(void)
         });
         return;
     }
+    if ([arguments containsObject:@"names"]) {
+        // Names for backups (#139) and Favorites (#136), through the real prompts.
+        NSFileManager *fm = NSFileManager.defaultManager;
+        NSString *app = [wq_app_backup_root() stringByAppendingPathComponent:@"com.example.named"];
+        NSString *stamp = @"2026-12-01 10.00.00", *backup = [app stringByAppendingPathComponent:stamp];
+        [fm removeItemAtPath:app error:nil];
+        [fm createDirectoryAtPath:[backup stringByAppendingPathComponent:@"Documents"] withIntermediateDirectories:YES attributes:nil error:nil];
+        NSString *manifestPath = [backup stringByAppendingPathComponent:@".wqbackup.plist"];
+        NSDictionary *manifest = @{ @"Complete": @YES, @"Format": @1, @"BundleID": @"com.example.named", @"Sequence": @1,
+                                    @"Created": [NSDate dateWithTimeIntervalSinceReferenceDate:1000], @"Parts": @[@"Documents"], @"Reason": @"" };
+        [manifest writeToFile:manifestPath atomically:YES];
+        [NSUserDefaults.standardUserDefaults setObject:@[@{ @"path": backup, @"title": @"A very long folder name", @"readOnly": @NO }] forKey:@"WQFavorites"];
+        WQDirViewController *folder = [[WQDirViewController alloc] initWithPath:app title:@"Backups"];
+        UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:folder];
+        self.window.rootViewController = nav;
+        [self.window makeKeyAndVisible];
+        void (^later)(double, dispatch_block_t) = ^(double seconds, dispatch_block_t work) {
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(seconds * NSEC_PER_SEC)), dispatch_get_main_queue(), work);
+        };
+        UIListContentConfiguration *(^row)(UITableViewController *) = ^(UITableViewController *screen) {
+            return (UIListContentConfiguration *)[screen.tableView cellForRowAtIndexPath:[NSIndexPath indexPathForRow:0 inSection:0]].contentConfiguration;
+        };
+        // Types into the prompt in front and taps Rename.
+        void (^answer)(UIViewController *, NSString *) = ^(UIViewController *host, NSString *text) {
+            UIAlertController *prompt = (UIAlertController *)host.presentedViewController;
+            require([prompt isKindOfClass:UIAlertController.class] && prompt.textFields.count == 1, @"asks-for-a-name");
+            prompt.textFields.firstObject.text = text;
+            void (^handler)(UIAlertAction *) = [prompt.actions.lastObject valueForKey:@"handler"];
+            [host dismissViewControllerAnimated:NO completion:^{ handler(prompt.actions.lastObject); }];
+        };
+        later(1.5, ^{
+            require([row(folder).text isEqualToString:stamp], @"unnamed-backup-shows-date");
+            require(wq_app_backup_can_be_named(backup) && !wq_app_backup_can_be_named(app), @"only-backups-get-names");
+            wq_prompt_backup_name(folder, backup, ^{ ((void (*)(id, SEL))objc_msgSend)(folder, NSSelectorFromString(@"reload")); });
+            later(1.0, ^{
+                answer(folder, @" Work account ");
+                later(1.5, ^{
+                    require([row(folder).text isEqualToString:@"Work account"] && [row(folder).secondaryText containsString:stamp], @"backup-shows-name-and-date");
+                    NSMutableDictionary *saved = [[NSDictionary dictionaryWithContentsOfFile:manifestPath] mutableCopy];
+                    require([saved[@"Name"] isEqual:@"Work account"], @"name-in-manifest");
+                    [saved removeObjectForKey:@"Name"];
+                    require([saved isEqualToDictionary:manifest] && [fm fileExistsAtPath:backup], @"rest-of-backup-unchanged");
+                    mark(@"backup-named");
+                    later(3.0, ^{
+                        wq_prompt_backup_name(folder, backup, ^{ ((void (*)(id, SEL))objc_msgSend)(folder, NSSelectorFromString(@"reload")); });
+                        later(1.0, ^{
+                            answer(folder, @"");
+                            later(1.5, ^{
+                                require([row(folder).text isEqualToString:stamp], @"empty-name-shows-date-again");
+                                UITableViewController *favorites = [NSClassFromString(@"WQFavoritesViewController") new];
+                                [nav pushViewController:favorites animated:NO];
+                                later(1.0, ^{
+                                    require([row(favorites).text isEqualToString:@"A very long folder name"], @"favorite-shows-folder-name");
+                                    UIContextMenuConfiguration *menu = [favorites tableView:favorites.tableView
+                                        contextMenuConfigurationForRowAtIndexPath:[NSIndexPath indexPathForRow:0 inSection:0] point:CGPointZero];
+                                    UIMenu *(^provider)(NSArray *) = [menu valueForKey:@"actionProvider"];
+                                    UIAction *rename = (UIAction *)provider(@[]).children.firstObject;
+                                    require([rename.title isEqualToString:WQLocalized(@"Rename")], @"favorite-menu-has-rename");
+                                    ((void (^)(UIAction *))[rename valueForKey:@"handler"])(rename);
+                                    later(1.0, ^{
+                                        answer(favorites, @"Saves");
+                                        later(1.0, ^{
+                                            require([row(favorites).text isEqualToString:@"Saves"] && [row(favorites).secondaryText isEqualToString:backup], @"favorite-shows-its-name");
+                                            NSDictionary *entry = [NSUserDefaults.standardUserDefaults arrayForKey:@"WQFavorites"].firstObject;
+                                            require([entry[@"title"] isEqual:@"A very long folder name"], @"original-title-kept");
+                                            mark(@"favorite-named");
+                                        });
+                                    });
+                                });
+                            });
+                        });
+                    });
+                });
+            });
+        });
+        return;
+    }
     if ([arguments containsObject:@"minimal-home"]) {
         // For the screenshot: Home in Minimal with Favorites as rows (issue #123).
         NSString *documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;

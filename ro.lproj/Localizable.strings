@@ -1486,3 +1486,6 @@
 "Search keys and values" = "Caută chei și valori";
 "%lu files were deleted, then:\n%@" = "%lu fișiere au fost șterse, apoi:\n%@";
 "Stopped after %lu files were deleted." = "Oprit după ștergerea a %lu fișiere.";
+"Rename Backup…" = "Redenumește copia de rezervă…";
+"Rename which backup?" = "Ce copie de rezervă doriți să redenumiți?";
+"Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Se schimbă doar numele afișat în WQ Files. Lăsați-l gol pentru a afișa din nou numele original.";

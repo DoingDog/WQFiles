@@ -1486,3 +1486,6 @@
 "Search keys and values" = "Søg i nøgler og værdier";
 "%lu files were deleted, then:\n%@" = "%lu filer blev slettet, derefter:\n%@";
 "Stopped after %lu files were deleted." = "Stoppede, efter at %lu filer var slettet.";
+"Rename Backup…" = "Omdøb sikkerhedskopi…";
+"Rename which backup?" = "Hvilken sikkerhedskopi skal omdøbes?";
+"Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Kun navnet, der vises i WQ Files, ændres. Lad det være tomt for at vise det oprindelige navn igen.";

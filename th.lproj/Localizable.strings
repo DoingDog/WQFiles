@@ -1486,3 +1486,6 @@
 "Search keys and values" = "ค้นหาคีย์และค่า";
 "%lu files were deleted, then:\n%@" = "ลบไฟล์ %lu ไฟล์แล้ว จากนั้น:\n%@";
 "Stopped after %lu files were deleted." = "หยุดหลังจากลบไฟล์ไปแล้ว %lu ไฟล์";
+"Rename Backup…" = "เปลี่ยนชื่อข้อมูลสำรอง…";
+"Rename which backup?" = "เปลี่ยนชื่อข้อมูลสำรองใด";
+"Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "เปลี่ยนเฉพาะชื่อที่แสดงใน WQ Files เว้นว่างไว้เพื่อแสดงชื่อเดิมอีกครั้ง";

@@ -1486,3 +1486,6 @@
 "Search keys and values" = "חיפוש מפתחות וערכים";
 "%lu files were deleted, then:\n%@" = "%lu קבצים נמחקו, ולאחר מכן:\n%@";
 "Stopped after %lu files were deleted." = "נעצר לאחר מחיקת %lu קבצים.";
+"Rename Backup…" = "שינוי שם הגיבוי…";
+"Rename which backup?" = "לאיזה גיבוי לשנות את השם?";
+"Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "רק השם שמוצג ב-WQ Files משתנה. יש להשאיר אותו ריק כדי להציג שוב את השם המקורי.";

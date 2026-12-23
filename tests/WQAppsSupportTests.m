@@ -644,6 +644,29 @@ static void TestCommitOutcome(void)
     WQCheck(WQAppsSupportCommitOutcomeFor(NO, NO) == WQAppsSupportCommitRollBack);
 }
 
+// Names for backups and Favorites (#136, #139).
+static void TestBackupNames(void)
+{
+    WQCheck([WQAppsSupportCleanName(@"  Work account \n") isEqualToString:@"Work account"]);
+    WQCheck([WQAppsSupportCleanName(@"a\n\tb") isEqualToString:@"a b"]);
+    WQCheck([WQAppsSupportCleanName(@"a\u202Eb") isEqualToString:@"ab"]);
+    WQCheck(WQAppsSupportCleanName(@" \n ") == nil && WQAppsSupportCleanName(@"") == nil && WQAppsSupportCleanName(nil) == nil);
+    WQCheck(WQAppsSupportCleanName(@5) == nil);
+    NSString *family = @"👨‍👩‍👧";   // one character, never cut in two
+    NSString *cut = WQAppsSupportCleanName([@"" stringByPaddingToLength:family.length * 70 withString:family startingAtIndex:0]);
+    WQCheck(cut.length == family.length * 60 && [cut hasSuffix:family]);
+
+    NSDictionary *manifest = WQBaseManifest();
+    WQCheck(WQAppsSupportBackupName(manifest) == nil);
+    NSDictionary *named = WQAppsSupportManifestNamed(manifest, @" Work ");
+    WQCheck([WQAppsSupportBackupName(named) isEqualToString:@"Work"]);
+    WQCheck(WQAppsSupportManifestFields(named, @"com.example.app", NULL, NULL));
+    WQCheck([WQAppsSupportManifestNamed(named, @"") isEqualToDictionary:manifest]);
+    NSMutableDictionary *damaged = [manifest mutableCopy];
+    damaged[@"Name"] = @7;   // a name that can't be read never costs the backup
+    WQCheck(WQAppsSupportBackupName(damaged) == nil && WQAppsSupportManifestFields(damaged, @"com.example.app", NULL, NULL));
+}
+
 int main(void)
 {
     @autoreleasepool {
@@ -660,6 +683,7 @@ int main(void)
         TestGroupImportRoot();
         TestCompareListingWithTree();
         TestAppGroups();
+        TestBackupNames();
         if (failures) {
             fprintf(stderr, "%d Apps regression check(s) failed\n", failures);
             return 1;

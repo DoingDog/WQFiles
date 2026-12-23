@@ -229,6 +229,9 @@ state can be read). Long-press an app to copy its bundle ID or container path.
     that moment may then be incomplete; the copy is labelled "taken while the
     app was writing".
 - **Clear Data**: deletes Documents, Library and tmp.
+- **Rename Backup…**: gives a backup a name, shown with its date (also
+  long-press a backup in **App Backups** → **Rename**). Its folder keeps the
+  date as its name, and a shared backup keeps the name when it is imported.
 - **Share**: the latest backup, or any of them when there are several, as a
   ZIP over AirDrop, Files, Mail and so on.
 - **Import as Backup…** (tap an app, then **File** or **Folder**): turns a
@@ -355,7 +358,8 @@ between them.
   pie chart of what takes up the space; tap a slice or row to go deeper, small
   items are grouped as Other) and **Add to Favorites**. Favorites are listed on the start screen, at the top on new
   installations; the Favorites header's ••• menu moves them under Tools
-  (classic design: under Tools).
+  (classic design: under Tools). Long-press a Favorite → **Rename** gives it a
+  name of your own; the folder keeps its name.
 - **ZIP**: **Compress** creates a ZIP next to the items. **Extract**
   (long-press a .zip, or tap it → **Extract and Open**) unpacks it into a new
   folder. ZIPs and the files in them can be larger than 4 GB, with up to

@@ -1486,3 +1486,6 @@
 "Search keys and values" = "키와 값 검색";
 "%lu files were deleted, then:\n%@" = "%lu개 파일을 삭제했습니다. 그다음:\n%@";
 "Stopped after %lu files were deleted." = "파일 %lu개를 삭제한 뒤 중지했습니다.";
+"Rename Backup…" = "백업 이름 변경…";
+"Rename which backup?" = "어떤 백업의 이름을 변경할까요?";
+"Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "WQ Files에 표시되는 이름만 변경됩니다. 원래 이름을 다시 표시하려면 비워 두세요.";

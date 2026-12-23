@@ -1482,3 +1482,6 @@
 "Search keys and values" = "البحث في المفاتيح والقيم";
 "%lu files were deleted, then:\n%@" = "حُذف %lu ملف، ثم:\n%@";
 "Stopped after %lu files were deleted." = "توقّف بعد حذف %lu ملفات.";
+"Rename Backup…" = "إعادة تسمية النسخة الاحتياطية…";
+"Rename which backup?" = "أي نسخة احتياطية تريد إعادة تسميتها؟";
+"Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "يتغير الاسم المعروض في WQ Files فقط. اتركه فارغاً لعرض الاسم الأصلي مجدداً.";

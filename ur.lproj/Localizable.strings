@@ -1486,3 +1486,6 @@
 "Search keys and values" = "کلیدیں اور قدریں تلاش کریں";
 "%lu files were deleted, then:\n%@" = "%lu فائلیں حذف ہوئیں، پھر:\n%@";
 "Stopped after %lu files were deleted." = "%lu فائلیں حذف ہونے کے بعد عمل روک دیا گیا۔";
+"Rename Backup…" = "بیک اپ کا نام تبدیل کریں…";
+"Rename which backup?" = "کس بیک اپ کا نام تبدیل کرنا ہے؟";
+"Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "صرف WQ Files میں دکھایا جانے والا نام بدلتا ہے۔ اصل نام دوبارہ دکھانے کے لیے اسے خالی چھوڑ دیں۔";

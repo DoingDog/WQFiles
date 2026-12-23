@@ -1486,3 +1486,6 @@
 "Search keys and values" = "Pretraži ključeve i vrednosti";
 "%lu files were deleted, then:\n%@" = "Obrisano je %lu datoteka, zatim:\n%@";
 "Stopped after %lu files were deleted." = "Zaustavljeno nakon brisanja %lu datoteka.";
+"Rename Backup…" = "Preimenuj rezervnu kopiju…";
+"Rename which backup?" = "Koju rezervnu kopiju želite da preimenujete?";
+"Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Menja se samo naziv prikazan u aplikaciji WQ Files. Ostavite ga praznim da se ponovo prikaže prvobitni naziv.";

@@ -55,6 +55,13 @@ xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" windows-relaunch
 wait_marker windows-passed
 xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/windows-relaunched.png"
 xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
+# Names for backups (#139) and Favorites (#136).
+xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" names
+wait_marker backup-named
+xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/backup-named.png"
+wait_marker favorite-named
+xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/favorite-named.png"
+xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
 # Minimal Home with Favorites as rows (issue #123), for a look.
 xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" minimal-home
 wait_marker minimal-home-shown

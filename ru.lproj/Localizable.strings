@@ -1486,3 +1486,6 @@
 "Search keys and values" = "Поиск ключей и значений";
 "%lu files were deleted, then:\n%@" = "Удалено файлов: %lu, затем:\n%@";
 "Stopped after %lu files were deleted." = "Остановлено после удаления файлов: %lu.";
+"Rename Backup…" = "Переименовать резервную копию…";
+"Rename which backup?" = "Какую резервную копию переименовать?";
+"Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Изменится только имя, показываемое в WQ Files. Оставьте поле пустым, чтобы снова показывать исходное имя.";

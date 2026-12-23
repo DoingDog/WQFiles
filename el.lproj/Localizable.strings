@@ -1486,3 +1486,6 @@
 "Search keys and values" = "Αναζήτηση κλειδιών και τιμών";
 "%lu files were deleted, then:\n%@" = "Διαγράφηκαν %lu αρχεία και μετά:\n%@";
 "Stopped after %lu files were deleted." = "Η διακοπή έγινε μετά τη διαγραφή %lu αρχείων.";
+"Rename Backup…" = "Μετονομασία αντιγράφου ασφαλείας…";
+"Rename which backup?" = "Ποιο αντίγραφο ασφαλείας θέλετε να μετονομάσετε;";
+"Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Αλλάζει μόνο το όνομα που εμφανίζεται στο WQ Files. Αφήστε το κενό για να εμφανίζεται ξανά το αρχικό όνομα.";

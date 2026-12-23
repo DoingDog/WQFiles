@@ -1482,3 +1482,6 @@
 "Search keys and values" = "キーと値を検索";
 "%lu files were deleted, then:\n%@" = "%lu 個のファイルを削除しました。続いて:\n%@";
 "Stopped after %lu files were deleted." = "%lu 個のファイルを削除したあとに停止しました。";
+"Rename Backup…" = "バックアップの名前を変更…";
+"Rename which backup?" = "どのバックアップの名前を変更しますか？";
+"Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "変更されるのはWQ Filesに表示される名前だけです。空欄にすると元の名前の表示に戻ります。";

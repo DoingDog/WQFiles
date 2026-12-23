@@ -1486,3 +1486,6 @@
 "Search keys and values" = "Buscar chaves e valores";
 "%lu files were deleted, then:\n%@" = "%lu arquivos foram apagados; depois:\n%@";
 "Stopped after %lu files were deleted." = "Interrompido depois que %lu arquivos foram apagados.";
+"Rename Backup…" = "Renomear Backup…";
+"Rename which backup?" = "Renomear qual backup?";
+"Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Só muda o nome mostrado no WQ Files. Deixe em branco para mostrar o nome original novamente.";

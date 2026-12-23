@@ -1486,3 +1486,6 @@
 "Search keys and values" = "Kulcsok és értékek keresése";
 "%lu files were deleted, then:\n%@" = "%lu fájl törölve, majd:\n%@";
 "Stopped after %lu files were deleted." = "Leállítva %lu fájl törlése után.";
+"Rename Backup…" = "Biztonsági mentés átnevezése…";
+"Rename which backup?" = "Melyik biztonsági mentést nevezi át?";
+"Only the name shown in WQ Files changes. Leave it empty to show the original name again." = "Csak a WQ Filesban megjelenő név változik. Hagyja üresen, hogy újra az eredeti név jelenjen meg.";
