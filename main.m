@@ -10778,7 +10778,7 @@ static NSString *const kWQTroubleshootingResetFooter =
 // Access Route chooser's message: the two long texts above and below stay as
 // they are translated in every table.
 static NSString *const kWQSandboxTokenNote =
-    @"Sandbox Token: paste the token copied from Facet (About → Sandbox Token → Activate & Copy Token) to use hotd0g without a folder. It covers App Data, Media and Library, and must be copied again after the device restarts.";
+    @"Sandbox Token: paste the token copied from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) to use hotd0g without a folder. It covers App Data, Media and Library, and must be copied again after the device restarts.";
 
 // The three keys below (the hotd0g paragraph, the sandbox token sentence shared
 // with the Access Route chooser's message, and the Reset paragraph) are each
@@ -10942,8 +10942,8 @@ static void wq_configure_hotdog_carrier_row(UITableViewCell *cell)
     // distribution signatures, with and without com.apple.developer.siri
     // (iPadOS 27.0.1), so only a real connection attempt can tell.
     // The token takes the place of the folder only when it covers the app
-    // folders: Facet issues it root by root, so one can cover Media and
-    // Library alone. Memory only, so this is safe on the main thread.
+    // folders: Facet and GestaltX issue it root by root, so one can cover
+    // Media and Library alone. Memory only, so this is safe on the main thread.
     if (wq_hotdog_token_covers(@"/private/var/mobile/Containers/Data/Application")) {
         v.secondaryText = WQLocalized(@"Sandbox token active");
     } else if (wq_hotdog_plain_bookmark_available()) {
@@ -10967,11 +10967,11 @@ static void wq_configure_hotdog_carrier_row(UITableViewCell *cell)
 }
 
 // The Sandbox Token row (Settings → Troubleshooting, both designs): a token
-// pasted from Facet (WQHotdog.h) is an alternative to the carrier folder.
-// The three reads here are memory only (and NSUserDefaults for the saved
-// lines), so the row is configured on the main thread. The covered roots are
-// shown by their last path component (Application, Media, Library); the full
-// paths are in the sheet the row opens.
+// pasted from Facet or GestaltX (WQHotdog.h) is an alternative to the carrier
+// folder. The three reads here are memory only (and NSUserDefaults for the
+// saved lines), so the row is configured on the main thread. The covered
+// roots are shown by their last path component (such as Application, Media,
+// Library); the full paths are in the sheet the row opens.
 static void wq_configure_sandbox_token_row(UITableViewCell *cell)
 {
     UIListContentConfiguration *v = [UIListContentConfiguration valueCellConfiguration];
@@ -11042,7 +11042,7 @@ static void wq_import_sandbox_token(UIViewController *host, void (^done)(void))
                 // The token text never reaches a message: only what it covers.
                 NSString *result = accepted && roots.count
                     ? WQLocalizedFormat(@"Sandbox token active: %@", [roots componentsJoinedByString:@", "])
-                    : WQLocalized(@"Invalid or expired sandbox token. Copy it again from Facet.");
+                    : WQLocalized(@"Invalid or expired sandbox token. Copy it again from Facet or GestaltX.");
                 wq_alert(h, @"Sandbox Token", WQVerbatim(result));
             };
             wq_dismiss_hud(waiting, finish);
@@ -11087,7 +11087,7 @@ static void wq_sandbox_token_sheet(UIViewController *host, UIView *source, void 
     NSArray<NSString *> *roots = wq_hotdog_token_roots();
     NSString *message = roots.count
         ? WQLocalizedFormat(@"Sandbox token active: %@", [roots componentsJoinedByString:@"\n"])
-        : WQLocalized(@"Paste the token copied from Facet (About → Sandbox Token → Activate & Copy Token). It covers App Data, Media and Library, and must be pasted again after the device restarts.");
+        : WQLocalized(@"Paste the token copied from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token). It covers App Data, Media and Library, and must be pasted again after the device restarts.");
     UIAlertController *sheet = wq_alert_controller(@"Sandbox Token", WQVerbatim(message),
                                                     UIAlertControllerStyleActionSheet);
     [sheet addAction:wq_alert_action(@"Paste from Clipboard", UIAlertActionStyleDefault, ^(UIAlertAction *__unused a) {
