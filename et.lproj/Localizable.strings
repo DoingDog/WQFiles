@@ -681,8 +681,7 @@
 "read" = "lugemine";
 "open" = "avamine";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "See fail kuulub kasutajale %@ (režiim %o) ja ainult selle omanik võib seda toimingut teha: %@. WQ Files pääseb kaustale juurde, kuid töötab kasutajana mobile (uid %d), seega ei saa ükski rakendus seda faili toiminguga %@ käsitleda.";
-"The archive would be larger than 4 GB, which isn't supported yet." = "Arhiiv oleks suurem kui 4 GB, mida veel ei toetata.";
-"Too many items for one ZIP (more than 65535)." = "Ühe ZIP-faili jaoks on liiga palju üksusi (üle 65535).";
+"Too many items for one ZIP (more than 100000)." = "Ühe ZIP-faili jaoks on liiga palju üksusi (üle 100000).";
 "Can't read %@ (%s)" = "Ei saa lugeda %@ (%s)";
 "Can't start compression" = "Tihendamist ei saa alustada";
 "Compression failed" = "Tihendamine nurjus";
@@ -1479,3 +1478,11 @@
 "Some items stayed in the original folder: %@" = "Mõned üksused jäid algsesse kausta: %@";
 "Nothing was changed." = "Midagi ei muudetud.";
 "Disk Usage" = "Ruumikasutus";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "Varukoopiatesse koopiat ei tehta, seega ei saa seda tagasi võtta. Varasemad varukoopiad jäävad alles.";
+"Not loaded yet. Pull down to load." = "Pole veel laaditud. Laadimiseks tõmba alla.";
+"Load Apps Automatically" = "Laadi rakendused automaatselt";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "Laadi rakendused automaatselt: kui see on väljas, ei loe „Rakendused“ ja „Rakenduse andmed“ avamisel kõiki rakendusi. Need näitavad viimast loendit või jäävad tühjaks, kuni tõmbad alla.";
+"Parent Folder" = "Ülemkaust";
+"Search keys and values" = "Otsi võtmeid ja väärtusi";
+"%lu files were deleted, then:\n%@" = "Kustutati %lu faili, seejärel:\n%@";
+"Stopped after %lu files were deleted." = "Peatati pärast %lu faili kustutamist.";

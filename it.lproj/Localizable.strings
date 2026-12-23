@@ -681,8 +681,7 @@
 "read" = "leggere";
 "open" = "aprire";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "Questo file appartiene a %@ (modalità %o) e solo il proprietario può %@ il file. WQ Files raggiunge la cartella, ma è eseguito come mobile (UID %d), quindi nessuna app può %@ questo file.";
-"The archive would be larger than 4 GB, which isn't supported yet." = "L'archivio supererebbe i 4 GB, cosa non ancora supportata.";
-"Too many items for one ZIP (more than 65535)." = "Troppi elementi per un unico ZIP (più di 65535).";
+"Too many items for one ZIP (more than 100000)." = "Troppi elementi per un unico ZIP (più di 100000).";
 "Can't read %@ (%s)" = "Impossibile leggere %@ (%s)";
 "Can't start compression" = "Impossibile avviare la compressione";
 "Compression failed" = "Compressione non riuscita";
@@ -1475,3 +1474,11 @@
 "Some items stayed in the original folder: %@" = "Alcuni elementi sono rimasti nella cartella originale: %@";
 "Nothing was changed." = "Non è stato modificato nulla.";
 "Disk Usage" = "Utilizzo dello spazio";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "Non viene creata alcuna copia in Backup, quindi non si può annullare. I backup precedenti restano.";
+"Not loaded yet. Pull down to load." = "Non ancora caricato. Trascina verso il basso per caricare.";
+"Load Apps Automatically" = "Carica app automaticamente";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "Carica app automaticamente: se disattivato, “App” e “Dati app” non leggono tutte le app all'apertura. Mostrano l'ultimo elenco, o restano vuoti, finché non trascini verso il basso.";
+"Parent Folder" = "Cartella superiore";
+"Search keys and values" = "Cerca chiavi e valori";
+"%lu files were deleted, then:\n%@" = "Sono stati eliminati %lu file, poi:\n%@";
+"Stopped after %lu files were deleted." = "Interrotto dopo l'eliminazione di %lu file.";

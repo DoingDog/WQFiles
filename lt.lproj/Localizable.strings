@@ -681,8 +681,7 @@
 "read" = "skaityti";
 "open" = "atidaryti";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "Šis failas priklauso %@ (režimas %o) ir tik jo savininkas gali jį %@. WQ Files pasiekia aplanką, bet veikia kaip mobile (uid %d), todėl jokia programa negali %@ šio failo.";
-"The archive would be larger than 4 GB, which isn't supported yet." = "Archyvas būtų didesnis nei 4 GB, o tai dar nepalaikoma.";
-"Too many items for one ZIP (more than 65535)." = "Per daug elementų vienam ZIP (daugiau nei 65535).";
+"Too many items for one ZIP (more than 100000)." = "Per daug elementų vienam ZIP (daugiau nei 100000).";
 "Can't read %@ (%s)" = "Nepavyko perskaityti %@ (%s)";
 "Can't start compression" = "Nepavyko pradėti glaudinimo";
 "Compression failed" = "Glaudinimas nepavyko";
@@ -1475,3 +1474,11 @@
 "Some items stayed in the original folder: %@" = "Kai kurie elementai liko pradiniame aplanke: %@";
 "Nothing was changed." = "Nieko nebuvo pakeista.";
 "Disk Usage" = "Vietos naudojimas";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "Atsarginėse kopijose kopija nesukuriama, todėl to anuliuoti negalima. Ankstesnės atsarginės kopijos lieka.";
+"Not loaded yet. Pull down to load." = "Dar neįkelta. Patraukite žemyn, kad įkeltumėte.";
+"Load Apps Automatically" = "Įkelti programas automatiškai";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "Įkelti programas automatiškai: kai išjungta, „Programos“ ir „Programų duomenys“ atidaromos neskaito visų programų. Kol nepatrauksite žemyn, rodomas paskutinis sąrašas arba nieko.";
+"Parent Folder" = "Viršesnis aplankas";
+"Search keys and values" = "Ieškoti raktų ir reikšmių";
+"%lu files were deleted, then:\n%@" = "%lu failų buvo ištrinta, tada:\n%@";
+"Stopped after %lu files were deleted." = "Sustabdyta po to, kai buvo ištrinta %lu failų.";

@@ -681,8 +681,7 @@
 "read" = "číst";
 "open" = "otevřít";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "Tento soubor patří %@ (režim %o) a pouze jeho vlastník jej smí %@. WQ Files se dostane do složky, ale běží jako mobile (uid %d), takže žádná aplikace nemůže tento soubor %@.";
-"The archive would be larger than 4 GB, which isn't supported yet." = "Archiv by byl větší než 4 GB, což zatím není podporováno.";
-"Too many items for one ZIP (more than 65535)." = "Příliš mnoho položek pro jeden soubor ZIP (více než 65535).";
+"Too many items for one ZIP (more than 100000)." = "Příliš mnoho položek pro jeden soubor ZIP (více než 100000).";
 "Can't read %@ (%s)" = "Nelze přečíst %@ (%s)";
 "Can't start compression" = "Nelze spustit kompresi";
 "Compression failed" = "Komprese se nezdařila";
@@ -1479,3 +1478,11 @@
 "Some items stayed in the original folder: %@" = "Některé položky zůstaly v původní složce: %@";
 "Nothing was changed." = "Nic se nezměnilo.";
 "Disk Usage" = "Využití místa";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "V Zálohách se nevytvoří žádná kopie, takže to nelze vrátit zpět. Dřívější zálohy zůstanou.";
+"Not loaded yet. Pull down to load." = "Zatím nenačteno. Načtete stažením dolů.";
+"Load Apps Automatically" = "Načítat aplikace automaticky";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "Načítat aplikace automaticky: když je vypnuto, „Aplikace“ a „Data aplikací“ při otevření nečtou všechny aplikace. Dokud nestáhnete dolů, ukazují poslední seznam nebo zůstanou prázdné.";
+"Parent Folder" = "Nadřazená složka";
+"Search keys and values" = "Hledat klíče a hodnoty";
+"%lu files were deleted, then:\n%@" = "Bylo odstraněno %lu souborů, poté:\n%@";
+"Stopped after %lu files were deleted." = "Zastaveno po odstranění %lu souborů.";

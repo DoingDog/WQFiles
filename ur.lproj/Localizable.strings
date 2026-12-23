@@ -681,8 +681,7 @@
 "read" = "پڑھیں";
 "open" = "کھولیں";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "یہ فائل %@ کی ملکیت ہے (mode %o) اور صرف اس کا مالک اسے %@ سکتا ہے۔ WQ Files فولڈر تک پہنچتا ہے، لیکن mobile (uid %d) کے طور پر چلتا ہے، اس لیے کوئی ایپ اس فائل کو %@ نہیں سکتی۔";
-"The archive would be larger than 4 GB, which isn't supported yet." = "آرکائیو 4 GB سے بڑا ہوگا، جس کی ابھی معاونت نہیں۔";
-"Too many items for one ZIP (more than 65535)." = "ایک ZIP کے لیے بہت زیادہ آئٹمز ہیں (65535 سے زیادہ)۔";
+"Too many items for one ZIP (more than 100000)." = "ایک ZIP کے لیے بہت زیادہ آئٹمز ہیں (100000 سے زیادہ)۔";
 "Can't read %@ (%s)" = "%@ پڑھا نہیں جا سکتا (%s)";
 "Can't start compression" = "کمپریشن شروع نہیں کیا جا سکتا";
 "Compression failed" = "کمپریشن ناکام ہوگیا";
@@ -1479,3 +1478,11 @@
 "Some items stayed in the original folder: %@" = "کچھ آئٹمز اصل فولڈر میں رہ گئے: %@";
 "Nothing was changed." = "کچھ بھی تبدیل نہیں ہوا۔";
 "Disk Usage" = "اسٹوریج کا استعمال";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "بیک اپ میں کوئی کاپی نہیں بنتی، اس لیے اسے واپس نہیں لایا جا سکتا۔ پہلے کے بیک اپ باقی رہتے ہیں۔";
+"Not loaded yet. Pull down to load." = "ابھی لوڈ نہیں ہوا۔ لوڈ کرنے کے لیے نیچے کھینچیں۔";
+"Load Apps Automatically" = "ایپس خودکار طور پر لوڈ کریں";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "ایپس خودکار طور پر لوڈ کریں: بند ہونے پر ”ایپس“ اور ”ایپ کا ڈیٹا“ کھولتے وقت ہر ایپ نہیں پڑھتے۔ نیچے کھینچنے تک یہ آخری فہرست دکھاتے ہیں یا خالی رہتے ہیں۔";
+"Parent Folder" = "اوپر والا فولڈر";
+"Search keys and values" = "کلیدیں اور قدریں تلاش کریں";
+"%lu files were deleted, then:\n%@" = "%lu فائلیں حذف ہوئیں، پھر:\n%@";
+"Stopped after %lu files were deleted." = "%lu فائلیں حذف ہونے کے بعد عمل روک دیا گیا۔";

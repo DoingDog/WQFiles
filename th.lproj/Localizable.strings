@@ -681,8 +681,7 @@
 "read" = "อ่าน";
 "open" = "เปิด";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "ไฟล์นี้เป็นของ %@ (โหมด %o) และมีเพียงเจ้าของเท่านั้นที่ %@ ได้ WQ Files เข้าถึงโฟลเดอร์ได้ แต่ทำงานในชื่อ mobile (uid %d) จึงไม่มีแอปใดที่ %@ ไฟล์นี้ได้";
-"The archive would be larger than 4 GB, which isn't supported yet." = "ไฟล์เก็บถาวรจะมีขนาดเกิน 4 GB ซึ่งยังไม่รองรับ";
-"Too many items for one ZIP (more than 65535)." = "มีรายการมากเกินไปสำหรับ ZIP เดียว (เกิน 65535)";
+"Too many items for one ZIP (more than 100000)." = "มีรายการมากเกินไปสำหรับ ZIP เดียว (เกิน 100000)";
 "Can't read %@ (%s)" = "ไม่สามารถอ่าน %@ ได้ (%s)";
 "Can't start compression" = "ไม่สามารถเริ่มการบีบอัดได้";
 "Compression failed" = "การบีบอัดไม่สำเร็จ";
@@ -1479,3 +1478,11 @@
 "Some items stayed in the original folder: %@" = "บางรายการยังอยู่ในโฟลเดอร์เดิม: %@";
 "Nothing was changed." = "ไม่มีการเปลี่ยนแปลงใดๆ";
 "Disk Usage" = "การใช้พื้นที่";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "จะไม่มีการทำสำเนาไว้ในข้อมูลสำรอง จึงไม่สามารถเลิกทำได้ ข้อมูลสำรองก่อนหน้านี้ยังคงอยู่";
+"Not loaded yet. Pull down to load." = "ยังไม่ได้โหลด ดึงลงเพื่อโหลด";
+"Load Apps Automatically" = "โหลดแอปโดยอัตโนมัติ";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "โหลดแอปโดยอัตโนมัติ: เมื่อปิด “แอป” และ “ข้อมูลแอป” จะไม่อ่านทุกแอปเมื่อเปิด โดยจะแสดงรายการล่าสุดหรือว่างเปล่าจนกว่าคุณจะดึงลง";
+"Parent Folder" = "โฟลเดอร์หลัก";
+"Search keys and values" = "ค้นหาคีย์และค่า";
+"%lu files were deleted, then:\n%@" = "ลบไฟล์ %lu ไฟล์แล้ว จากนั้น:\n%@";
+"Stopped after %lu files were deleted." = "หยุดหลังจากลบไฟล์ไปแล้ว %lu ไฟล์";

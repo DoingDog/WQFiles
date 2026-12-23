@@ -681,8 +681,7 @@
 "read" = "citire";
 "open" = "deschidere";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "Acest fișier aparține lui %@ (mod %o) și doar proprietarul îl poate %@. WQ Files poate accesa dosarul, dar rulează ca mobile (uid %d), așa că nicio aplicație nu poate %@ acest fișier.";
-"The archive would be larger than 4 GB, which isn't supported yet." = "Arhiva ar depăși 4 GB, ceea ce nu este încă acceptat.";
-"Too many items for one ZIP (more than 65535)." = "Prea multe elemente pentru un singur ZIP (mai mult de 65535).";
+"Too many items for one ZIP (more than 100000)." = "Prea multe elemente pentru un singur ZIP (mai mult de 100000).";
 "Can't read %@ (%s)" = "Nu se poate citi %@ (%s)";
 "Can't start compression" = "Nu se poate începe comprimarea";
 "Compression failed" = "Comprimarea a eșuat";
@@ -1479,3 +1478,11 @@
 "Some items stayed in the original folder: %@" = "Unele elemente au rămas în dosarul inițial: %@";
 "Nothing was changed." = "Nu s-a modificat nimic.";
 "Disk Usage" = "Utilizarea spațiului";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "Nu se face nicio copie în Copii de rezervă, deci acțiunea nu poate fi anulată. Copiile de rezervă anterioare rămân.";
+"Not loaded yet. Pull down to load." = "Încă neîncărcat. Trage în jos pentru a încărca.";
+"Load Apps Automatically" = "Încarcă aplicațiile automat";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "Încarcă aplicațiile automat: când este dezactivat, „Aplicații” și „Datele aplicației” nu citesc toate aplicațiile la deschidere. Arată ultima listă sau rămân goale până când tragi în jos.";
+"Parent Folder" = "Dosar părinte";
+"Search keys and values" = "Caută chei și valori";
+"%lu files were deleted, then:\n%@" = "%lu fișiere au fost șterse, apoi:\n%@";
+"Stopped after %lu files were deleted." = "Oprit după ștergerea a %lu fișiere.";

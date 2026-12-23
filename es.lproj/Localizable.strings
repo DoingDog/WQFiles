@@ -681,8 +681,7 @@
 "read" = "leer";
 "open" = "abrir";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "Este archivo pertenece a %@ (modo %o) y solo su propietario puede %@lo. WQ Files llega a la carpeta, pero se ejecuta como mobile (uid %d), así que ninguna app puede %@ este archivo.";
-"The archive would be larger than 4 GB, which isn't supported yet." = "El archivo comprimido superaría los 4 GB, lo cual aún no es compatible.";
-"Too many items for one ZIP (more than 65535)." = "Demasiados elementos para un ZIP (más de 65535).";
+"Too many items for one ZIP (more than 100000)." = "Demasiados elementos para un ZIP (más de 100000).";
 "Can't read %@ (%s)" = "No se puede leer %@ (%s)";
 "Can't start compression" = "No se puede iniciar la compresión";
 "Compression failed" = "Error de compresión";
@@ -1479,3 +1478,11 @@
 "Some items stayed in the original folder: %@" = "Algunos elementos se han quedado en la carpeta original: %@";
 "Nothing was changed." = "No se ha cambiado nada.";
 "Disk Usage" = "Uso del espacio";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "No se guarda ninguna copia en Copias de seguridad, así que no se puede deshacer. Las copias anteriores se conservan.";
+"Not loaded yet. Pull down to load." = "Aún no se ha cargado. Desliza hacia abajo para cargar.";
+"Load Apps Automatically" = "Cargar apps automáticamente";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "Cargar apps automáticamente: si está desactivado, «Apps» y «Datos de apps» no leen todas las apps al abrirse. Muestran la última lista, o quedan vacías, hasta que deslizas hacia abajo.";
+"Parent Folder" = "Carpeta superior";
+"Search keys and values" = "Buscar claves y valores";
+"%lu files were deleted, then:\n%@" = "Se eliminaron %lu archivos; después:\n%@";
+"Stopped after %lu files were deleted." = "Detenido después de eliminar %lu archivos.";

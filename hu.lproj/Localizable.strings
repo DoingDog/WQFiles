@@ -681,8 +681,7 @@
 "read" = "olvasás";
 "open" = "megnyitás";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "Ez a fájl ehhez tartozik: %@ (mód: %o), és csak a tulajdonosa jogosult erre: %@. A WQ Files eléri a mappát, de mobile felhasználóként fut (uid %d), ezért egyetlen alkalmazás sem tudja ezt a fájlt %@.";
-"The archive would be larger than 4 GB, which isn't supported yet." = "Az archívum nagyobb lenne 4 GB-nál, amit még nem támogatunk.";
-"Too many items for one ZIP (more than 65535)." = "Túl sok elem egy ZIP-fájlhoz (több mint 65535).";
+"Too many items for one ZIP (more than 100000)." = "Túl sok elem egy ZIP-fájlhoz (több mint 100000).";
 "Can't read %@ (%s)" = "Nem olvasható: %@ (%s)";
 "Can't start compression" = "A tömörítés nem indítható el";
 "Compression failed" = "A tömörítés nem sikerült";
@@ -1479,3 +1478,11 @@
 "Some items stayed in the original folder: %@" = "Néhány elem az eredeti mappában maradt: %@";
 "Nothing was changed." = "Semmi nem változott.";
 "Disk Usage" = "Tárhelyhasználat";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "Nem készül másolat a Biztonsági mentések között, ezért ez nem vonható vissza. A korábbi mentések megmaradnak.";
+"Not loaded yet. Pull down to load." = "Még nincs betöltve. A betöltéshez húzza lefelé.";
+"Load Apps Automatically" = "Alkalmazások automatikus betöltése";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "Alkalmazások automatikus betöltése: kikapcsolva a(z) „Alkalmazások” és a(z) „Alkalmazásadatok” megnyitáskor nem olvas be minden alkalmazást. Az utolsó listát mutatják, vagy üresek maradnak, amíg lefelé nem húzza.";
+"Parent Folder" = "Szülőmappa";
+"Search keys and values" = "Kulcsok és értékek keresése";
+"%lu files were deleted, then:\n%@" = "%lu fájl törölve, majd:\n%@";
+"Stopped after %lu files were deleted." = "Leállítva %lu fájl törlése után.";

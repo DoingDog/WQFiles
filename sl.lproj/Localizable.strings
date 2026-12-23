@@ -681,8 +681,7 @@
 "read" = "preberi";
 "open" = "odpri";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "Ta datoteka pripada uporabniku %@ (način %o) in samo njen lastnik jo lahko %@. WQ Files lahko dostopa do mape, vendar deluje kot mobile (uid %d), zato nobena aplikacija ne more %@ te datoteke.";
-"The archive would be larger than 4 GB, which isn't supported yet." = "Arhiv bi bil večji od 4 GB, kar še ni podprto.";
-"Too many items for one ZIP (more than 65535)." = "Preveč elementov za eno datoteko ZIP (več kot 65535).";
+"Too many items for one ZIP (more than 100000)." = "Preveč elementov za eno datoteko ZIP (več kot 100000).";
 "Can't read %@ (%s)" = "%@ ni mogoče prebrati (%s)";
 "Can't start compression" = "Stiskanja ni mogoče začeti";
 "Compression failed" = "Stiskanje ni uspelo";
@@ -1479,3 +1478,11 @@
 "Some items stayed in the original folder: %@" = "Nekateri elementi so ostali v prvotni mapi: %@";
 "Nothing was changed." = "Nič se ni spremenilo.";
 "Disk Usage" = "Poraba prostora";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "V Varnostnih kopijah se ne ustvari kopija, zato tega ni mogoče razveljaviti. Prejšnje varnostne kopije ostanejo.";
+"Not loaded yet. Pull down to load." = "Še ni naloženo. Za nalaganje povlecite navzdol.";
+"Load Apps Automatically" = "Samodejno naloži aplikacije";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "Samodejno naloži aplikacije: ko je izklopljeno, »Aplikacije« in »Podatki aplikacij« ob odprtju ne prebereta vseh aplikacij. Dokler ne povlečete navzdol, pokažeta zadnji seznam ali ostaneta prazna.";
+"Parent Folder" = "Nadrejena mapa";
+"Search keys and values" = "Iskanje ključev in vrednosti";
+"%lu files were deleted, then:\n%@" = "Izbrisanih je bilo %lu datotek, nato:\n%@";
+"Stopped after %lu files were deleted." = "Ustavljeno po izbrisu %lu datotek.";

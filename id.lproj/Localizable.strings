@@ -681,8 +681,7 @@
 "read" = "baca";
 "open" = "buka";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "File ini milik %@ (mode %o) dan hanya pemiliknya yang boleh %@. WQ Files dapat mengakses folder, tetapi berjalan sebagai mobile (uid %d), sehingga tidak ada aplikasi yang dapat %@ file ini.";
-"The archive would be larger than 4 GB, which isn't supported yet." = "Arsip akan lebih besar dari 4 GB, yang belum didukung.";
-"Too many items for one ZIP (more than 65535)." = "Terlalu banyak item untuk satu ZIP (lebih dari 65535).";
+"Too many items for one ZIP (more than 100000)." = "Terlalu banyak item untuk satu ZIP (lebih dari 100000).";
 "Can't read %@ (%s)" = "Tidak dapat membaca %@ (%s)";
 "Can't start compression" = "Tidak dapat memulai kompresi";
 "Compression failed" = "Kompresi gagal";
@@ -1479,3 +1478,11 @@
 "Some items stayed in the original folder: %@" = "Beberapa item tetap berada di folder asal: %@";
 "Nothing was changed." = "Tidak ada yang diubah.";
 "Disk Usage" = "Penggunaan Ruang";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "Tidak ada salinan yang dibuat di Cadangan, jadi ini tidak dapat dibatalkan. Cadangan sebelumnya tetap ada.";
+"Not loaded yet. Pull down to load." = "Belum dimuat. Tarik ke bawah untuk memuat.";
+"Load Apps Automatically" = "Muat Aplikasi Otomatis";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "Muat Aplikasi Otomatis: saat nonaktif, “Aplikasi” dan “Data Aplikasi” tidak membaca setiap aplikasi saat dibuka. Keduanya menampilkan daftar terakhir, atau tetap kosong, sampai Anda menarik ke bawah.";
+"Parent Folder" = "Folder Induk";
+"Search keys and values" = "Cari kunci dan nilai";
+"%lu files were deleted, then:\n%@" = "%lu file dihapus, lalu:\n%@";
+"Stopped after %lu files were deleted." = "Dihentikan setelah %lu file dihapus.";

@@ -5,6 +5,7 @@
 
 #import <Foundation/Foundation.h>
 #import "WQPlistEditorSupport.h"
+#import "WQPlistSearch.h"
 
 static int failures;
 
@@ -265,10 +266,56 @@ static void TestViewerXMLPolicy(void)
     WQCheck(WQPXMLViewFor(bomb, NSUIntegerMax, &xml, NULL) == WQPXMLViewNone);
 }
 
+static NSString *Found(WQPlistSearch *search)
+{
+    NSMutableArray *lines = [NSMutableArray new];
+    for (WQPlistMatch *m in search.matches)
+        [lines addObject:[[m.path arrayByAddingObject:m.key] componentsJoinedByString:@"/"]];
+    return [lines componentsJoinedByString:@" "];
+}
+
+static void TestSearch(void)
+{
+    NSMutableDictionary *root = [@{
+        @"Alpha": @"nothing here",
+        @"beta": [@{ @"list": [@[@"x", @"Brightness", @{ @"deep": @42 }] mutableCopy], @"on": @YES } mutableCopy],
+        @"brightness": @0.75,
+        @"data": [@"bright" dataUsingEncoding:NSUTF8StringEncoding],
+        @"when": [NSDate dateWithTimeIntervalSinceReferenceDate:0],
+    } mutableCopy];
+    WQPlistSearch *(^all)(NSString *) = ^(NSString *query) {
+        WQPlistSearch *search = [[WQPlistSearch alloc] initWithContainer:root query:query];
+        WQCheck([search stepUntil:CFAbsoluteTimeGetCurrent() + 60] && search.finished);
+        return search;
+    };
+    WQCheck([Found(all(@"BRIGHT")) isEqualToString:@"beta/list/1 brightness"]);   // text and keys, any case, not data
+    WQCheck([Found(all(@"42")) isEqualToString:@"beta/list/2/deep"]);
+    WQCheck([Found(all(@"0.75")) isEqualToString:@"brightness"]);
+    WQCheck([Found(all(@"2001-01-01")) isEqualToString:@"when"]);
+    WQCheck([Found(all(@"list")) isEqualToString:@"beta/list"]);
+    WQCheck(all(@"1").matches.count == 1);   // the date; not the switch, not array positions
+    WQCheck(all(@"").matches.count == 0 && all(@"zebra").matches.count == 0);
+    WQPlistMatch *match = all(@"deep").matches.firstObject;
+    WQCheck(match.container == root[@"beta"][@"list"][2] && [match.value isEqual:@42]);
+    // In steps, with the document edited in between.
+    WQPlistSearch *search = [[WQPlistSearch alloc] initWithContainer:root query:@"value"];
+    NSMutableArray *many = [NSMutableArray new];
+    for (int i = 0; i < 2000; i++) [many addObject:[NSString stringWithFormat:@"value %d", i]];
+    root[@"beta"][@"list"] = many;
+    WQCheck(![search stepUntil:0] && !search.finished);
+    [many removeObjectsInRange:NSMakeRange(10, many.count - 10)];
+    [root removeObjectForKey:@"when"];
+    WQCheck([search stepUntil:CFAbsoluteTimeGetCurrent() + 60] && search.matches.count >= 1 && !search.limited);
+    for (int i = 0; i < 2000; i++) [many addObject:@"value"];
+    search = [[WQPlistSearch alloc] initWithContainer:many query:@"value"];
+    WQCheck([search stepUntil:CFAbsoluteTimeGetCurrent() + 60] && search.limited && search.matches.count == WQPlistSearchMaxMatches);
+}
+
 int main(void)
 {
     @autoreleasepool {
         TestInputLimits();
+        TestSearch();
         TestNodeCount();
         TestFractionalDates();
         TestViewerXMLPolicy();

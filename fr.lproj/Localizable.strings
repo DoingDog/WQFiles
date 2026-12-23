@@ -681,8 +681,7 @@
 "read" = "lire";
 "open" = "ouvrir";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "Ce fichier appartient à %@ (mode %o) et seul son propriétaire peut le/la %@. WQ Files accède au dossier, mais s’exécute en tant que mobile (uid %d) ; aucune app ne peut donc %@ ce fichier.";
-"The archive would be larger than 4 GB, which isn't supported yet." = "L’archive dépasserait 4 Go, ce qui n’est pas encore pris en charge.";
-"Too many items for one ZIP (more than 65535)." = "Trop d’éléments pour un seul fichier ZIP (plus de 65 535).";
+"Too many items for one ZIP (more than 100000)." = "Trop d’éléments pour un seul fichier ZIP (plus de 100 000).";
 "Can't read %@ (%s)" = "Impossible de lire %@ (%s)";
 "Can't start compression" = "Impossible de démarrer la compression";
 "Compression failed" = "Échec de la compression";
@@ -1479,3 +1478,11 @@
 "Some items stayed in the original folder: %@" = "Certains éléments sont restés dans le dossier d’origine : %@";
 "Nothing was changed." = "Rien n’a été modifié.";
 "Disk Usage" = "Utilisation de l’espace";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "Aucune copie n’est faite dans Sauvegardes : cette action est irréversible. Les sauvegardes antérieures restent.";
+"Not loaded yet. Pull down to load." = "Pas encore chargé. Tirez vers le bas pour charger.";
+"Load Apps Automatically" = "Charger les apps automatiquement";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "Charger les apps automatiquement : si l’option est désactivée, « Apps » et « Données des apps » ne lisent pas toutes les apps à l’ouverture. Elles affichent la dernière liste, ou restent vides, jusqu’à ce que vous tiriez vers le bas.";
+"Parent Folder" = "Dossier parent";
+"Search keys and values" = "Rechercher clés et valeurs";
+"%lu files were deleted, then:\n%@" = "%lu fichiers ont été supprimés, puis :\n%@";
+"Stopped after %lu files were deleted." = "Arrêté après la suppression de %lu fichiers.";

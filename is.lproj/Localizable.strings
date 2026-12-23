@@ -681,8 +681,7 @@
 "read" = "lesa";
 "open" = "opna";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "Þessi skrá tilheyrir %@ (hamur %o) og aðeins eigandi hennar má %@ hana. WQ Files nær í möppuna en keyrir sem mobile (uid %d), þannig að ekkert forrit getur %@ þessa skrá.";
-"The archive would be larger than 4 GB, which isn't supported yet." = "Safnskráin yrði stærri en 4 GB, sem er ekki enn stutt.";
-"Too many items for one ZIP (more than 65535)." = "Of mörg atriði fyrir eina ZIP-skrá (fleiri en 65535).";
+"Too many items for one ZIP (more than 100000)." = "Of mörg atriði fyrir eina ZIP-skrá (fleiri en 100000).";
 "Can't read %@ (%s)" = "Ekki er hægt að lesa %@ (%s)";
 "Can't start compression" = "Ekki er hægt að hefja þjöppun";
 "Compression failed" = "Þjöppun mistókst";
@@ -1479,3 +1478,11 @@
 "Some items stayed in the original folder: %@" = "Sum atriði urðu eftir í upprunalegu möppunni: %@";
 "Nothing was changed." = "Ekkert var breytt.";
 "Disk Usage" = "Notkun á plássi";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "Ekkert afrit er gert í Afritum og því er ekki hægt að afturkalla þetta. Eldri afrit verða áfram.";
+"Not loaded yet. Pull down to load." = "Ekki hlaðið enn. Dragðu niður til að hlaða.";
+"Load Apps Automatically" = "Hlaða forritum sjálfkrafa";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "Hlaða forritum sjálfkrafa: þegar slökkt er á þessu lesa „Forrit“ og „Forritsgögn“ ekki öll forrit þegar þú opnar þau. Síðasti listi er sýndur, eða ekkert, þar til þú dregur niður.";
+"Parent Folder" = "Yfirmappa";
+"Search keys and values" = "Leita að lyklum og gildum";
+"%lu files were deleted, then:\n%@" = "%lu skrám var eytt, síðan:\n%@";
+"Stopped after %lu files were deleted." = "Stöðvað eftir að %lu skrám var eytt.";

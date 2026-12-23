@@ -681,8 +681,7 @@
 "read" = "læse";
 "open" = "åbne";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "Denne fil tilhører %@ (tilstand %o), og kun ejeren må %@ den. WQ Files har adgang til mappen, men kører som mobile (uid %d), så ingen app kan %@ denne fil.";
-"The archive would be larger than 4 GB, which isn't supported yet." = "Arkivet ville blive større end 4 GB, hvilket endnu ikke understøttes.";
-"Too many items for one ZIP (more than 65535)." = "For mange elementer til én ZIP-fil (mere end 65535).";
+"Too many items for one ZIP (more than 100000)." = "For mange elementer til én ZIP-fil (mere end 100000).";
 "Can't read %@ (%s)" = "Kan ikke læse %@ (%s)";
 "Can't start compression" = "Kan ikke starte komprimering";
 "Compression failed" = "Komprimering mislykkedes";
@@ -1479,3 +1478,11 @@
 "Some items stayed in the original folder: %@" = "Nogle emner blev i den oprindelige mappe: %@";
 "Nothing was changed." = "Intet blev ændret.";
 "Disk Usage" = "Pladsforbrug";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "Der laves ingen kopi i Sikkerhedskopier, så det kan ikke fortrydes. Tidligere sikkerhedskopier bliver.";
+"Not loaded yet. Pull down to load." = "Ikke indlæst endnu. Træk ned for at indlæse.";
+"Load Apps Automatically" = "Indlæs apps automatisk";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "Indlæs apps automatisk: når det er slået fra, læser “Apps” og “Appdata” ikke alle apps, når du åbner dem. De viser den seneste liste eller er tomme, indtil du trækker ned.";
+"Parent Folder" = "Overordnet mappe";
+"Search keys and values" = "Søg i nøgler og værdier";
+"%lu files were deleted, then:\n%@" = "%lu filer blev slettet, derefter:\n%@";
+"Stopped after %lu files were deleted." = "Stoppede, efter at %lu filer var slettet.";

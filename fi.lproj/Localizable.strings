@@ -681,8 +681,7 @@
 "read" = "lukea";
 "open" = "avata";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "Tämä tiedosto kuuluu kohteelle %@ (tila %o), ja vain sen omistaja voi %@ sen. WQ Files pääsee kansioon, mutta toimii mobile-käyttäjänä (uid %d), joten mikään sovellus ei voi %@ tätä tiedostoa.";
-"The archive would be larger than 4 GB, which isn't supported yet." = "Arkisto olisi suurempi kuin 4 Gt, mitä ei vielä tueta.";
-"Too many items for one ZIP (more than 65535)." = "Yhdessä ZIP-tiedostossa on liikaa kohteita (yli 65535).";
+"Too many items for one ZIP (more than 100000)." = "Yhdessä ZIP-tiedostossa on liikaa kohteita (yli 100000).";
 "Can't read %@ (%s)" = "Kohdetta %@ ei voi lukea (%s)";
 "Can't start compression" = "Pakkaamista ei voi aloittaa";
 "Compression failed" = "Pakkaaminen epäonnistui";
@@ -1479,3 +1478,11 @@
 "Some items stayed in the original folder: %@" = "Jotkin kohteet jäivät alkuperäiseen kansioon: %@";
 "Nothing was changed." = "Mitään ei muutettu.";
 "Disk Usage" = "Tilankäyttö";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "Varmuuskopioihin ei tehdä kopiota, joten tätä ei voi kumota. Aiemmat varmuuskopiot säilyvät.";
+"Not loaded yet. Pull down to load." = "Ei vielä ladattu. Lataa vetämällä alas.";
+"Load Apps Automatically" = "Lataa sovellukset automaattisesti";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "Lataa sovellukset automaattisesti: kun asetus on pois päältä, ”Sovellukset” ja ”Sovellustiedot” eivät lue kaikkia sovelluksia avattaessa. Ne näyttävät viimeisimmän luettelon tai pysyvät tyhjinä, kunnes vedät alas.";
+"Parent Folder" = "Yläkansio";
+"Search keys and values" = "Hae avaimia ja arvoja";
+"%lu files were deleted, then:\n%@" = "%lu tiedostoa poistettiin, sitten:\n%@";
+"Stopped after %lu files were deleted." = "Pysäytettiin %lu tiedoston poistamisen jälkeen.";

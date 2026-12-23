@@ -181,7 +181,7 @@ require((ROOT / "WQAccess.m").read_text(), "moved = wq_move_merging(path, destDi
         "Merge and Replace revalidates the picked identity")
 require((ROOT / "WQAccess.m").read_text(), "moved = wq_move_expecting(path, destDir, identity, &error);",
         "Move Here revalidates the picked identity")
-require(main, "wq_delete_tree_expecting(path, wq_identity_at(identities, i)", "folder delete revalidates the selected identity")
+require(main, "NSDictionary *identity = wq_identity_at(identities, i);\n            ok = permanently", "folder delete revalidates the selected identity")
 require(main, "wq_rename_expecting(item.path, name, item.identity", "rename revalidates the listed identity")
 favorites = main.split("static NSArray<NSDictionary *> *wq_favorites(void)", 1)[1].split("static NSUInteger wq_favorite_index", 1)[0]
 require(favorites, '[entry[@"path"] isKindOfClass:NSString.class]', "stored favorites are type-checked")
@@ -367,7 +367,7 @@ if "if (!ok) unlinkat(parent, name, 0);" in backup_fd:
 require(hotdog, "memo[@(oldOff)] = (id)kCFNull;   // being emitted", "a bookmark array that names itself is refused")
 require(hotdog, "[gHDKnownInodes removeObjectForKey:canonical];", "a folder id that no longer opens is forgotten")
 require((ROOT / "WQScanJournal.h").read_text(), '[key hasPrefix:@"task-result:"]) continue;', "finished scan results are not pruned")
-require((ROOT / "WQArchive.m").read_text(), "if (st && (uint64_t)st->st_size >= kWQZipMax32) return wq_zip_too_big(w);", "a file too large for a ZIP is refused before it is read")
+require((ROOT / "WQArchive.m").read_text(), "e.wide = (uint64_t)st->st_size >= gWQZip64From - gWQZip64From / 16;", "a large file gets a ZIP64 header before it is read (#137)")
 require(sqlite_viewer, "if (!missing) return;", "tables are counted once")
 require(sqlite_viewer, "[_counting cancel];\n    [self.navigationController pushViewController:rows animated:YES];", "opening a table stops the counting ahead of it")
 forbid(sqlite_viewer, "(strongSelf->_pageCancel != page && strongSelf->_exportCancel != export)", "Stop appears for a page that only just started")
@@ -407,10 +407,16 @@ require(apps, "WQAppsSupportCompareListingWithTree(@{}, live, cancelled,", "Stop
 require(apps, "BOOL empty = valid && !parts.count;", "an empty backup does not count as a backup")
 require(main, "return wq_apps_backed_up_ids();", "the folder browser's Backed Up uses the Apps rule")
 # SQLite sets (review of build 142, D1/D3/D4)
-set_delete = access.split("BOOL wq_delete_set_expecting(", 1)[1].split("\n}\n", 1)[0]
+set_delete = access.split("static BOOL wq_delete_set(", 1)[1].split("\n}\n", 1)[0]
 if set_delete.find("wq_mutation_backup_into(member") < 0 or set_delete.find("wq_unlinkat_granted(") < set_delete.find("wq_mutation_backup_into(member"):
     raise AssertionError("a SQLite set is backed up whole before any of it is removed")
 forbid(set_delete, "wq_delete_regular(path, &st, stamp", "the database is not removed before its companions are backed up")
+# Issues #135 and #138
+if main.count("wq_confirm_permanent_delete(") != 4:
+    raise AssertionError("every Delete Permanently asks a second time")
+require(main, "atIndex:0];", "Rename is first in the long-press menu")
+require(main, "if (_scanInFlight || [self waitsForPull]) return;", "App Data waits for a pull when Load Apps Automatically is off")
+require(apps, "&& [self loadsByItself]) {", "Apps waits for a pull when Load Apps Automatically is off")
 require(main, "NSString *backupFile = nil, *unit = setUnits[set];", "Replace All keeps a set's replaced files in one unit")
 require(sqlite_save, "wq_sqlite_restore_sidecars_into(original, backup, mainUnit, sideUnits, error)", "a set restore keeps what it replaced in one unit")
 require(main, "BOOL leftover = !exists && wq_sqlite_import_refusal(dest, incoming) != nil;", "a single import beside a left-over -wal gets a free name")

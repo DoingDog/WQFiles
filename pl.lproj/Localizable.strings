@@ -681,8 +681,7 @@
 "read" = "odczytać";
 "open" = "otworzyć";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "Ten plik należy do %@ (tryb %o) i tylko jego właściciel może go %@. WQ Files ma dostęp do folderu, ale działa jako mobile (uid %d), więc żadna aplikacja nie może tego pliku %@.";
-"The archive would be larger than 4 GB, which isn't supported yet." = "Archiwum byłoby większe niż 4 GB, co nie jest jeszcze obsługiwane.";
-"Too many items for one ZIP (more than 65535)." = "Za dużo elementów dla jednego pliku ZIP (więcej niż 65535).";
+"Too many items for one ZIP (more than 100000)." = "Za dużo elementów dla jednego pliku ZIP (więcej niż 100000).";
 "Can't read %@ (%s)" = "Nie można odczytać: %@ (%s)";
 "Can't start compression" = "Nie można rozpocząć kompresji";
 "Compression failed" = "Kompresja nie powiodła się";
@@ -1479,3 +1478,11 @@
 "Some items stayed in the original folder: %@" = "Niektóre elementy pozostały w pierwotnym folderze: %@";
 "Nothing was changed." = "Nic nie zmieniono.";
 "Disk Usage" = "Użycie miejsca";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "W Kopiach zapasowych nie powstaje żadna kopia, więc nie można tego cofnąć. Wcześniejsze kopie zapasowe pozostają.";
+"Not loaded yet. Pull down to load." = "Jeszcze nie wczytano. Pociągnij w dół, aby wczytać.";
+"Load Apps Automatically" = "Wczytuj aplikacje automatycznie";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "Wczytuj aplikacje automatycznie: gdy wyłączone, „Aplikacje” i „Dane aplikacji” nie odczytują wszystkich aplikacji po otwarciu. Pokazują ostatnią listę lub pozostają puste, dopóki nie pociągniesz w dół.";
+"Parent Folder" = "Folder nadrzędny";
+"Search keys and values" = "Szukaj kluczy i wartości";
+"%lu files were deleted, then:\n%@" = "Usunięto plików: %lu, następnie:\n%@";
+"Stopped after %lu files were deleted." = "Zatrzymano po usunięciu plików: %lu.";

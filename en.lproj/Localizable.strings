@@ -681,8 +681,7 @@
 "read" = "read";
 "open" = "open";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file.";
-"The archive would be larger than 4 GB, which isn't supported yet." = "The archive would be larger than 4 GB, which isn't supported yet.";
-"Too many items for one ZIP (more than 65535)." = "Too many items for one ZIP (more than 65535).";
+"Too many items for one ZIP (more than 100000)." = "Too many items for one ZIP (more than 100000).";
 "Can't read %@ (%s)" = "Can't read %@ (%s)";
 "Can't start compression" = "Can't start compression";
 "Compression failed" = "Compression failed";
@@ -1479,3 +1478,11 @@
 "Some items stayed in the original folder: %@" = "Some items stayed in the original folder: %@";
 "Nothing was changed." = "Nothing was changed.";
 "Disk Usage" = "Disk Usage";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "No copy is made in Backups, so this can't be undone. Backups made earlier stay.";
+"Not loaded yet. Pull down to load." = "Not loaded yet. Pull down to load.";
+"Load Apps Automatically" = "Load Apps Automatically";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down.";
+"Parent Folder" = "Parent Folder";
+"Search keys and values" = "Search keys and values";
+"%lu files were deleted, then:\n%@" = "%lu files were deleted, then:\n%@";
+"Stopped after %lu files were deleted." = "Stopped after %lu files were deleted.";

@@ -10,6 +10,7 @@
 #import "WQCore.h"
 #import "WQUI.h"
 #import "WQPlistEditorSupport.h"
+#import "WQPlistSearch.h"
 
 typedef NS_ENUM(NSInteger, WQPType) {
     WQPTypeString, WQPTypeInteger, WQPTypeReal, WQPTypeBoolean, WQPTypeDate, WQPTypeData,
@@ -132,9 +133,65 @@ static void wqp_alert(UIViewController *host, NSString *title, NSString *message
 @implementation WQPlistDocument
 @end
 
+static NSString *wqp_key_name(id key)
+{
+    return [key isKindOfClass:NSNumber.class] ? WQLocalizedFormat(@"Item %ld", [key longValue]) : key;
+}
+
+#pragma mark - Search results
+
+// What a search found, below the container it was started in (#126).
+@interface WQPlistResultsController : UITableViewController
+@property (nonatomic, strong, nullable) WQPlistSearch *search;
+@property (nonatomic, copy) void (^open)(WQPlistMatch *match);
+@end
+
+@implementation WQPlistResultsController
+
+- (NSInteger)tableView:(UITableView *__unused)tableView numberOfRowsInSection:(NSInteger __unused)section
+{
+    return (NSInteger)self.search.matches.count;
+}
+
+- (NSString *)tableView:(UITableView *__unused)tableView titleForFooterInSection:(NSInteger __unused)section
+{
+    if (!self.search) return nil;
+    if (!self.search.finished) return WQLocalized(@"Searching…");
+    if (self.search.limited)
+        return [WQLocalizedFormat(@" (first %lu)", (unsigned long)WQPlistSearchMaxMatches) stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
+    return self.search.matches.count ? nil : WQLocalized(@"No Matches");
+}
+
+- (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath
+{
+    UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:@"match"]
+        ?: [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:@"match"];
+    WQPlistMatch *match = self.search.matches[(NSUInteger)indexPath.row];
+    UIListContentConfiguration *c = [UIListContentConfiguration subtitleCellConfiguration];
+    c.text = wqp_key_name(match.key);
+    NSMutableArray<NSString *> *path = [NSMutableArray new];
+    for (id key in match.path) [path addObject:wqp_key_name(key)];
+    NSString *value = WQLocalizedFormat(@"%@ · %@", wqp_type_name(wqp_type(match.value)), wqp_summary(match.value));
+    c.secondaryText = path.count ? [NSString stringWithFormat:@"%@\n%@", [path componentsJoinedByString:@" › "], value] : value;
+    c.secondaryTextProperties.numberOfLines = 4;
+    c.secondaryTextProperties.color = UIColor.secondaryLabelColor;
+    cell.contentConfiguration = c;
+    cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
+    return cell;
+}
+
+- (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
+{
+    [tableView deselectRowAtIndexPath:indexPath animated:YES];
+    if (self.open) self.open(self.search.matches[(NSUInteger)indexPath.row]);
+}
+
+@end
+
 #pragma mark - Editor
 
-@interface WQPlistEditorViewController ()
+@interface WQPlistEditorViewController () <UISearchResultsUpdating>
+@property (nonatomic, strong) id revealKey;   // the row a search result led to
 @property (nonatomic, strong) WQPlistDocument *doc;
 @property (nonatomic, strong) id container;   // NSMutableDictionary or NSMutableArray
 @property (nonatomic, copy) NSArray *keys;    // sorted keys (dictionary) or nil (array)
@@ -145,6 +202,8 @@ static void wqp_alert(UIViewController *host, NSString *title, NSString *message
 @implementation WQPlistEditorViewController {
     NSArray *_sortedKeyCache;
     BOOL _keysDirty;
+    WQPlistResultsController *_results;
+    CFAbsoluteTime _resultsShownAt;
 }
 
 - (instancetype)initWithPath:(NSString *)path readOnly:(BOOL)readOnly
@@ -186,12 +245,100 @@ static void wqp_alert(UIViewController *host, NSString *title, NSString *message
         });
     }
     [self updateBar];
+    _results = [[WQPlistResultsController alloc] initWithStyle:UITableViewStyleInsetGrouped];
+    _results.open = ^(WQPlistMatch *match) { [weakSelf openMatch:match]; };
+    UISearchController *search = [[UISearchController alloc] initWithSearchResultsController:_results];
+    search.searchResultsUpdater = self;
+    search.searchBar.placeholder = WQLocalized(@"Search keys and values");
+    search.searchBar.autocapitalizationType = UITextAutocapitalizationTypeNone;
+    search.searchBar.autocorrectionType = UITextAutocorrectionTypeNo;
+    self.navigationItem.searchController = search;
+    self.navigationItem.hidesSearchBarWhenScrolling = NO;
+    self.definesPresentationContext = YES;
 }
 
 - (void)viewWillAppear:(BOOL)animated
 {
     [super viewWillAppear:animated];
     [self refresh];
+    // Back from a result, which may have been edited there.
+    if (self.navigationItem.searchController.active) [self startSearch];
+}
+
+- (void)viewDidAppear:(BOOL)animated
+{
+    [super viewDidAppear:animated];
+    [self revealPendingKey];
+}
+
+// An active search is presented by this screen, so alerts go on top of it.
+- (void)presentViewController:(UIViewController *)controller animated:(BOOL)animated completion:(void (^)(void))completion
+{
+    UIViewController *presenter = wq_presentation_host(self);
+    if (presenter != self && controller != presenter) [presenter presentViewController:controller animated:animated completion:completion];
+    else [super presentViewController:controller animated:animated completion:completion];
+}
+
+#pragma mark Searching
+
+- (void)updateSearchResultsForSearchController:(UISearchController *__unused)searchController
+{
+    [self startSearch];
+}
+
+- (void)startSearch
+{
+    NSString *query = [self.navigationItem.searchController.searchBar.text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    _results.search = query.length && self.container ? [[WQPlistSearch alloc] initWithContainer:self.container query:query] : nil;
+    _resultsShownAt = 0;
+    [self continueSearch:_results.search];
+}
+
+// In steps of a few milliseconds, so typing and scrolling stay smooth.
+- (void)continueSearch:(WQPlistSearch *)search
+{
+    if (search != _results.search) return;   // the text changed
+    CFAbsoluteTime now = CFAbsoluteTimeGetCurrent();
+    BOOL finished = !search || [search stepUntil:now + 0.008];
+    if (finished || now - _resultsShownAt > 0.25) {
+        _resultsShownAt = now;
+        [_results.tableView reloadData];
+    }
+    if (finished) return;
+    __weak typeof(self) weakSelf = self;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ [weakSelf continueSearch:search]; });
+}
+
+- (void)openMatch:(WQPlistMatch *)match
+{
+    if (self.doc.edit.saving) return;
+    if (match.container == self.container) {
+        self.revealKey = match.key;
+        self.navigationItem.searchController.active = NO;
+        __weak typeof(self) weakSelf = self;
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.4 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ [weakSelf revealPendingKey]; });
+        return;
+    }
+    WQPlistEditorViewController *editor = [[WQPlistEditorViewController alloc] initWithDocument:self.doc container:match.container
+                                                                                          title:wqp_key_name(match.path.lastObject)];
+    editor.revealKey = match.key;
+    [self.navigationController pushViewController:editor animated:YES];
+}
+
+// Scrolls to the row a search result named and highlights it for a moment.
+- (void)revealPendingKey
+{
+    id key = self.revealKey;
+    if (!key || !self.container) return;
+    self.revealKey = nil;
+    NSUInteger row = self.isArray ? [key unsignedIntegerValue] : [self.keys indexOfObject:key];
+    if (row == NSNotFound || (NSInteger)row >= [self.tableView numberOfRowsInSection:0]) return;
+    NSIndexPath *indexPath = [NSIndexPath indexPathForRow:(NSInteger)row inSection:0];
+    [self.tableView selectRowAtIndexPath:indexPath animated:YES scrollPosition:UITableViewScrollPositionMiddle];
+    __weak UITableView *table = self.tableView;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        [table deselectRowAtIndexPath:indexPath animated:YES];
+    });
 }
 
 - (void)load

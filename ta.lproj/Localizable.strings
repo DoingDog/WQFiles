@@ -681,8 +681,7 @@
 "read" = "படி";
 "open" = "திற";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "இந்தக் கோப்பு %@-க்குச் சொந்தமானது (mode %o); அதன் உரிமையாளர் மட்டுமே இதை %@ முடியும். WQ Files கோப்புறையை அணுகினாலும் mobile (uid %d) ஆக இயங்குவதால் எந்தச் செயலியாலும் இந்தக் கோப்பை %@ முடியாது.";
-"The archive would be larger than 4 GB, which isn't supported yet." = "காப்பகத்தின் அளவு 4 GB-ஐ விட அதிகமாக இருக்கும்; இது இன்னும் ஆதரிக்கப்படவில்லை.";
-"Too many items for one ZIP (more than 65535)." = "ஒரே ZIP-இல் மிக அதிக உருப்படிகள் உள்ளன (65535-ஐ விட அதிகம்).";
+"Too many items for one ZIP (more than 100000)." = "ஒரே ZIP-இல் மிக அதிக உருப்படிகள் உள்ளன (100000-ஐ விட அதிகம்).";
 "Can't read %@ (%s)" = "%@ ஐப் படிக்க முடியவில்லை (%s)";
 "Can't start compression" = "சுருக்கத்தைத் தொடங்க முடியவில்லை";
 "Compression failed" = "சுருக்குதல் தோல்வியடைந்தது";
@@ -1479,3 +1478,11 @@
 "Some items stayed in the original folder: %@" = "சில உருப்படிகள் அசல் கோப்புறையிலேயே உள்ளன: %@";
 "Nothing was changed." = "எதுவும் மாற்றப்படவில்லை.";
 "Disk Usage" = "சேமிப்பகப் பயன்பாடு";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "காப்புப்பிரதிகளில் நகல் எதுவும் உருவாக்கப்படாது, எனவே இதைச் செயல்தவிர்க்க முடியாது. முந்தைய காப்புப்பிரதிகள் இருக்கும்.";
+"Not loaded yet. Pull down to load." = "இன்னும் ஏற்றப்படவில்லை. ஏற்ற கீழே இழுக்கவும்.";
+"Load Apps Automatically" = "செயலிகளைத் தானாக ஏற்று";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "செயலிகளைத் தானாக ஏற்று: முடக்கப்பட்டிருந்தால், “செயலிகள்” மற்றும் “செயலி தரவு” திறக்கும்போது எல்லா செயலிகளையும் படிக்காது. நீங்கள் கீழே இழுக்கும் வரை கடைசிப் பட்டியலைக் காட்டும் அல்லது காலியாக இருக்கும்.";
+"Parent Folder" = "மேல் கோப்புறை";
+"Search keys and values" = "விசைகள் மற்றும் மதிப்புகளைத் தேடு";
+"%lu files were deleted, then:\n%@" = "%lu கோப்புகள் நீக்கப்பட்டன, பின்னர்:\n%@";
+"Stopped after %lu files were deleted." = "%lu கோப்புகள் நீக்கப்பட்ட பிறகு நிறுத்தப்பட்டது.";

@@ -681,8 +681,7 @@
 "read" = "четене";
 "open" = "отваряне";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "Този файл принадлежи на %@ (режим %o) и само собственикът му може да го %@. WQ Files има достъп до папката, но работи като mobile (uid %d), затова никое приложение не може да %@ този файл.";
-"The archive would be larger than 4 GB, which isn't supported yet." = "Архивът би бил по-голям от 4 GB, което все още не се поддържа.";
-"Too many items for one ZIP (more than 65535)." = "Твърде много елементи за един ZIP архив (повече от 65535).";
+"Too many items for one ZIP (more than 100000)." = "Твърде много елементи за един ZIP архив (повече от 100000).";
 "Can't read %@ (%s)" = "%@ не може да бъде прочетен (%s)";
 "Can't start compression" = "Компресирането не може да започне";
 "Compression failed" = "Компресирането е неуспешно";
@@ -1479,3 +1478,11 @@
 "Some items stayed in the original folder: %@" = "Някои елементи останаха в първоначалната папка: %@";
 "Nothing was changed." = "Нищо не беше променено.";
 "Disk Usage" = "Използвано място";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "Не се прави копие в „Резервни копия“, затова това не може да бъде отменено. По-ранните резервни копия остават.";
+"Not loaded yet. Pull down to load." = "Още не е заредено. Дръпнете надолу за зареждане.";
+"Load Apps Automatically" = "Автоматично зареждане на приложенията";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "Автоматично зареждане на приложенията: когато е изключено, „Приложения“ и „Данни на приложенията“ не прочитат всички приложения при отваряне. Показват последния списък или остават празни, докато не дръпнете надолу.";
+"Parent Folder" = "Горна папка";
+"Search keys and values" = "Търсене в ключове и стойности";
+"%lu files were deleted, then:\n%@" = "Изтрити са %lu файла, след което:\n%@";
+"Stopped after %lu files were deleted." = "Спряно след изтриването на %lu файла.";

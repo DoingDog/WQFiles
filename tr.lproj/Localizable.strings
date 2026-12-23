@@ -681,8 +681,7 @@
 "read" = "okuma";
 "open" = "açma";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "Bu dosya %@ kullanıcısına ait (mod %o) ve yalnızca sahibi %@ yetkisine sahip. WQ Files klasöre erişir ancak mobile (uid %d) olarak çalışır, bu yüzden hiçbir uygulama bu dosyayı %@ yetkisine sahip olamaz.";
-"The archive would be larger than 4 GB, which isn't supported yet." = "Arşiv 4 GB'tan büyük olacak; bu henüz desteklenmiyor.";
-"Too many items for one ZIP (more than 65535)." = "Tek bir ZIP için çok fazla öğe var (65535'ten fazla).";
+"Too many items for one ZIP (more than 100000)." = "Tek bir ZIP için çok fazla öğe var (100000'ten fazla).";
 "Can't read %@ (%s)" = "%@ okunamıyor (%s)";
 "Can't start compression" = "Sıkıştırma başlatılamıyor";
 "Compression failed" = "Sıkıştırma başarısız oldu";
@@ -1479,3 +1478,11 @@
 "Some items stayed in the original folder: %@" = "Bazı öğeler özgün klasörde kaldı: %@";
 "Nothing was changed." = "Hiçbir şey değiştirilmedi.";
 "Disk Usage" = "Disk Kullanımı";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "Yedekler'de kopya oluşturulmaz, bu nedenle geri alınamaz. Önceki yedekler kalır.";
+"Not loaded yet. Pull down to load." = "Henüz yüklenmedi. Yüklemek için aşağı çekin.";
+"Load Apps Automatically" = "Uygulamaları Otomatik Yükle";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "Uygulamaları Otomatik Yükle: kapalıyken “Uygulamalar” ve “Uygulama Verileri” açıldığında tüm uygulamaları okumaz. Aşağı çekene kadar son listeyi gösterir veya boş kalır.";
+"Parent Folder" = "Üst Klasör";
+"Search keys and values" = "Anahtar ve değer ara";
+"%lu files were deleted, then:\n%@" = "%lu dosya silindi, ardından:\n%@";
+"Stopped after %lu files were deleted." = "%lu dosya silindikten sonra durduruldu.";

@@ -80,6 +80,23 @@ wait_marker move-asked
 xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/move-folder.png"
 wait_marker move-done
 xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
+# Move's first-time note, Rename first, Delete Permanently, Parent Folder, and
+# App Data that waits for a pull (#135, #138).
+xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" folder-actions
+for shot in delete-asked permanent-asked parent-shown app-data-waiting; do
+    wait_marker "$shot"
+    xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/$shot.png"
+done
+wait_marker folder-actions-done
+xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
+# Search in the plist editor (#126).
+xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" plist-search
+wait_marker plist-search-shown
+xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/plist-search.png"
+wait_marker plist-search-opened
+xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/plist-search-opened.png"
+wait_marker plist-search-done
+xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
 # Get Info locks and unlocks a file (#101).
 xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" lock-file
 wait_marker lock-asked

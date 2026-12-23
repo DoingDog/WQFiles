@@ -681,8 +681,7 @@
 "read" = "čitanje";
 "open" = "otvaranje";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "Ova datoteka pripada korisniku %@ (način %o) i samo je njezin vlasnik može %@. WQ Files može pristupiti mapi, ali radi kao mobile (uid %d), pa nijedna aplikacija ne može %@ ovu datoteku.";
-"The archive would be larger than 4 GB, which isn't supported yet." = "Arhiva bi bila veća od 4 GB, što još nije podržano.";
-"Too many items for one ZIP (more than 65535)." = "Previše stavki za jednu ZIP datoteku (više od 65535).";
+"Too many items for one ZIP (more than 100000)." = "Previše stavki za jednu ZIP datoteku (više od 100000).";
 "Can't read %@ (%s)" = "Nije moguće pročitati %@ (%s)";
 "Can't start compression" = "Nije moguće pokrenuti sažimanje";
 "Compression failed" = "Sažimanje nije uspjelo";
@@ -1479,3 +1478,11 @@
 "Some items stayed in the original folder: %@" = "Neke su stavke ostale u izvornoj mapi: %@";
 "Nothing was changed." = "Ništa nije promijenjeno.";
 "Disk Usage" = "Zauzeće prostora";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "U Sigurnosnim kopijama ne izrađuje se kopija pa se ovo ne može poništiti. Ranije sigurnosne kopije ostaju.";
+"Not loaded yet. Pull down to load." = "Još nije učitano. Povucite prema dolje za učitavanje.";
+"Load Apps Automatically" = "Automatski učitaj aplikacije";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "Automatski učitaj aplikacije: kad je isključeno, „Aplikacije“ i „Podaci aplikacije“ pri otvaranju ne čitaju sve aplikacije. Prikazuju posljednji popis ili ostaju prazni dok ne povučete prema dolje.";
+"Parent Folder" = "Nadređena mapa";
+"Search keys and values" = "Traži ključeve i vrijednosti";
+"%lu files were deleted, then:\n%@" = "Izbrisano je %lu datoteka, zatim:\n%@";
+"Stopped after %lu files were deleted." = "Zaustavljeno nakon brisanja %lu datoteka.";

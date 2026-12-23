@@ -681,8 +681,7 @@
 "read" = "lezen";
 "open" = "openen";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "Dit bestand is van %@ (modus %o) en alleen de eigenaar mag het %@. WQ Files kan de map bereiken, maar werkt als mobile (uid %d), dus geen enkele app kan dit bestand %@.";
-"The archive would be larger than 4 GB, which isn't supported yet." = "Het archief zou groter zijn dan 4 GB; dat wordt nog niet ondersteund.";
-"Too many items for one ZIP (more than 65535)." = "Te veel items voor één ZIP (meer dan 65535).";
+"Too many items for one ZIP (more than 100000)." = "Te veel items voor één ZIP (meer dan 100000).";
 "Can't read %@ (%s)" = "Kan %@ niet lezen (%s)";
 "Can't start compression" = "Kan compressie niet starten";
 "Compression failed" = "Comprimeren mislukt";
@@ -1479,3 +1478,11 @@
 "Some items stayed in the original folder: %@" = "Sommige onderdelen zijn in de oorspronkelijke map gebleven: %@";
 "Nothing was changed." = "Er is niets gewijzigd.";
 "Disk Usage" = "Schijfgebruik";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "Er wordt geen kopie gemaakt in Back-ups, dus dit kan niet ongedaan worden gemaakt. Eerdere back-ups blijven bestaan.";
+"Not loaded yet. Pull down to load." = "Nog niet geladen. Trek omlaag om te laden.";
+"Load Apps Automatically" = "Laad apps automatisch";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "Laad apps automatisch: indien uit, lezen ‘Apps’ en ‘Appgegevens’ niet alle apps wanneer je ze opent. Ze tonen de laatste lijst, of blijven leeg, tot je omlaag trekt.";
+"Parent Folder" = "Bovenliggende map";
+"Search keys and values" = "Zoek sleutels en waarden";
+"%lu files were deleted, then:\n%@" = "%lu bestanden zijn verwijderd, daarna:\n%@";
+"Stopped after %lu files were deleted." = "Gestopt nadat %lu bestanden zijn verwijderd.";

@@ -681,8 +681,7 @@
 "read" = "読み取り";
 "open" = "開く";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "このファイルは %@（モード %o）に属し、所有者のみが %@ できます。WQ Files はフォルダに到達できますが mobile（uid %d）として動作するため、どのアプリもこのファイルを %@ できません。";
-"The archive would be larger than 4 GB, which isn't supported yet." = "アーカイブが 4 GB を超えるため、まだ未対応です。";
-"Too many items for one ZIP (more than 65535)." = "1つの ZIP にする項目が多すぎます（65535 超）。";
+"Too many items for one ZIP (more than 100000)." = "1つの ZIP にする項目が多すぎます（100000 超）。";
 "Can't read %@ (%s)" = "%@ を読み込めません（%s）";
 "Can't start compression" = "圧縮を開始できません";
 "Compression failed" = "圧縮に失敗しました";
@@ -1475,3 +1474,11 @@
 "Some items stayed in the original folder: %@" = "一部の項目が元のフォルダに残りました: %@";
 "Nothing was changed." = "何も変更されていません。";
 "Disk Usage" = "ディスク使用量";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "「バックアップ」にコピーは作成されないため、取り消せません。以前のバックアップは残ります。";
+"Not loaded yet. Pull down to load." = "まだ読み込まれていません。下に引いて読み込みます。";
+"Load Apps Automatically" = "アプリを自動的に読み込む";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "アプリを自動的に読み込む：オフにすると、「アプリ」と「アプリデータ」は開いたときにすべてのアプリを読み取りません。下に引くまで、前回のリストを表示するか空のままになります。";
+"Parent Folder" = "親フォルダ";
+"Search keys and values" = "キーと値を検索";
+"%lu files were deleted, then:\n%@" = "%lu 個のファイルを削除しました。続いて:\n%@";
+"Stopped after %lu files were deleted." = "%lu 個のファイルを削除したあとに停止しました。";

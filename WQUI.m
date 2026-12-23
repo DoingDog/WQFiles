@@ -1144,6 +1144,10 @@ void wq_scan_read(void (^work)(void))
 
 static NSString *const kWQDeletingDisabledPref = @"WQDeletingDisabled";
 
+static NSString *const kWQLoadAppsOffPref = @"WQLoadAppsAutomaticallyOff";
+BOOL wq_load_apps_automatically(void) { return ![NSUserDefaults.standardUserDefaults boolForKey:kWQLoadAppsOffPref]; }
+void wq_set_load_apps_automatically(BOOL on) { [NSUserDefaults.standardUserDefaults setBool:!on forKey:kWQLoadAppsOffPref]; }
+
 BOOL wq_deleting_allowed(void)
 {
     return ![NSUserDefaults.standardUserDefaults boolForKey:kWQDeletingDisabledPref];

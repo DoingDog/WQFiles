@@ -681,8 +681,7 @@
 "read" = "прочитать";
 "open" = "открыть";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "Этот файл принадлежит %@ (режим %o), и только его владелец может его %@. WQ Files имеет доступ к папке, но работает от имени mobile (uid %d), поэтому ни одно приложение не может %@ этот файл.";
-"The archive would be larger than 4 GB, which isn't supported yet." = "Размер архива превысит 4 ГБ, что пока не поддерживается.";
-"Too many items for one ZIP (more than 65535)." = "Слишком много элементов для одного ZIP-архива (более 65535).";
+"Too many items for one ZIP (more than 100000)." = "Слишком много элементов для одного ZIP-архива (более 100000).";
 "Can't read %@ (%s)" = "Не удаётся прочитать %@ (%s)";
 "Can't start compression" = "Не удаётся запустить сжатие";
 "Compression failed" = "Ошибка сжатия";
@@ -1479,3 +1478,11 @@
 "Some items stayed in the original folder: %@" = "Некоторые объекты остались в исходной папке: %@";
 "Nothing was changed." = "Ничего не изменено.";
 "Disk Usage" = "Использование места";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "Копия в «Резервные копии» не создаётся, поэтому отменить это нельзя. Более ранние резервные копии остаются.";
+"Not loaded yet. Pull down to load." = "Ещё не загружено. Потяните вниз, чтобы загрузить.";
+"Load Apps Automatically" = "Загружать приложения автоматически";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "Загружать приложения автоматически: если выключено, «Приложения» и «Данные приложений» не читают все приложения при открытии. Они показывают последний список или остаются пустыми, пока вы не потянете вниз.";
+"Parent Folder" = "Родительская папка";
+"Search keys and values" = "Поиск ключей и значений";
+"%lu files were deleted, then:\n%@" = "Удалено файлов: %lu, затем:\n%@";
+"Stopped after %lu files were deleted." = "Остановлено после удаления файлов: %lu.";

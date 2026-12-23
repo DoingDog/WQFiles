@@ -681,8 +681,7 @@
 "read" = "পড়া";
 "open" = "খোলা";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "এই ফাইলটি %@-এর (মোড %o) এবং শুধু এর মালিকই এটি %@ করতে পারবেন। WQ Files ফোল্ডারে পৌঁছাতে পারে, কিন্তু mobile (uid %d) হিসেবে চলে, তাই কোনো অ্যাপই এই ফাইলটি %@ করতে পারে না।";
-"The archive would be larger than 4 GB, which isn't supported yet." = "আর্কাইভটি ৪ GB-এর বেশি বড় হবে, যা এখনও সমর্থিত নয়।";
-"Too many items for one ZIP (more than 65535)." = "একটি ZIP-এর জন্য অতিরিক্ত আইটেম (৬৫৫৩৫-এর বেশি)।";
+"Too many items for one ZIP (more than 100000)." = "একটি ZIP-এর জন্য অতিরিক্ত আইটেম (১০০০০০-এর বেশি)।";
 "Can't read %@ (%s)" = "%@ পড়া যাচ্ছে না (%s)";
 "Can't start compression" = "কম্প্রেশন শুরু করা যাচ্ছে না";
 "Compression failed" = "কম্প্রেশন ব্যর্থ হয়েছে";
@@ -1479,3 +1478,11 @@
 "Some items stayed in the original folder: %@" = "কিছু আইটেম মূল ফোল্ডারে রয়ে গেছে: %@";
 "Nothing was changed." = "কিছুই পরিবর্তন করা হয়নি।";
 "Disk Usage" = "স্টোরেজ ব্যবহার";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "ব্যাকআপে কোনো কপি রাখা হয় না, তাই এটি ফিরিয়ে আনা যাবে না। আগের ব্যাকআপগুলো থেকে যাবে।";
+"Not loaded yet. Pull down to load." = "এখনও লোড হয়নি। লোড করতে নিচে টানুন।";
+"Load Apps Automatically" = "অ্যাপ স্বয়ংক্রিয়ভাবে লোড করুন";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "অ্যাপ স্বয়ংক্রিয়ভাবে লোড করুন: বন্ধ থাকলে, খোলার সময় “অ্যাপ” ও “অ্যাপের ডেটা” প্রতিটি অ্যাপ পড়ে না। নিচে না টানা পর্যন্ত শেষ তালিকা দেখায় বা খালি থাকে।";
+"Parent Folder" = "উপরের ফোল্ডার";
+"Search keys and values" = "কী ও মান খুঁজুন";
+"%lu files were deleted, then:\n%@" = "%luটি ফাইল মুছে ফেলা হয়েছে, তারপর:\n%@";
+"Stopped after %lu files were deleted." = "%luটি ফাইল মুছে ফেলার পর থেমেছে।";

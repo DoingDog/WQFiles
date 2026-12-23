@@ -681,8 +681,7 @@
 "read" = "đọc";
 "open" = "mở";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "Tệp này thuộc về %@ (chế độ %o) và chỉ chủ sở hữu của nó mới có thể %@ nó. WQ Files tiếp cận thư mục này, nhưng chạy dưới quyền mobile (uid %d), nên không ứng dụng nào có thể %@ tệp này.";
-"The archive would be larger than 4 GB, which isn't supported yet." = "Tệp nén sẽ lớn hơn 4 GB, điều này hiện chưa được hỗ trợ.";
-"Too many items for one ZIP (more than 65535)." = "Quá nhiều mục cho một ZIP (nhiều hơn 65535).";
+"Too many items for one ZIP (more than 100000)." = "Quá nhiều mục cho một ZIP (nhiều hơn 100000).";
 "Can't read %@ (%s)" = "Không thể đọc %@ (%s)";
 "Can't start compression" = "Không thể bắt đầu nén";
 "Compression failed" = "Nén thất bại";
@@ -1479,3 +1478,11 @@
 "Some items stayed in the original folder: %@" = "Một số mục vẫn ở thư mục ban đầu: %@";
 "Nothing was changed." = "Không có gì bị thay đổi.";
 "Disk Usage" = "Dung lượng đã dùng";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "Không tạo bản sao nào trong Bản sao lưu nên không thể hoàn tác. Các bản sao lưu trước đó vẫn còn.";
+"Not loaded yet. Pull down to load." = "Chưa tải. Kéo xuống để tải.";
+"Load Apps Automatically" = "Tự động tải ứng dụng";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "Tự động tải ứng dụng: khi tắt, “Ứng dụng” và “Dữ liệu ứng dụng” không đọc mọi ứng dụng khi bạn mở. Chúng hiển thị danh sách gần nhất, hoặc để trống, cho đến khi bạn kéo xuống.";
+"Parent Folder" = "Thư mục cha";
+"Search keys and values" = "Tìm khóa và giá trị";
+"%lu files were deleted, then:\n%@" = "%lu tệp đã bị xóa, sau đó:\n%@";
+"Stopped after %lu files were deleted." = "Đã dừng sau khi xóa %lu tệp.";

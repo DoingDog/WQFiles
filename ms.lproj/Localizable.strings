@@ -681,8 +681,7 @@
 "read" = "baca";
 "open" = "buka";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "Fail ini milik %@ (mod %o) dan hanya pemiliknya boleh %@ fail tersebut. WQ Files boleh mencapai folder itu tetapi berjalan sebagai mobile (uid %d), jadi tiada aplikasi boleh %@ fail ini.";
-"The archive would be larger than 4 GB, which isn't supported yet." = "Arkib akan melebihi 4 GB, yang belum disokong.";
-"Too many items for one ZIP (more than 65535)." = "Terlalu banyak item untuk satu ZIP (lebih daripada 65535).";
+"Too many items for one ZIP (more than 100000)." = "Terlalu banyak item untuk satu ZIP (lebih daripada 100000).";
 "Can't read %@ (%s)" = "Tidak dapat membaca %@ (%s)";
 "Can't start compression" = "Tidak dapat memulakan pemampatan";
 "Compression failed" = "Pemampatan gagal";
@@ -1479,3 +1478,11 @@
 "Some items stayed in the original folder: %@" = "Sesetengah item kekal dalam folder asal: %@";
 "Nothing was changed." = "Tiada apa-apa diubah.";
 "Disk Usage" = "Penggunaan Ruang";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "Tiada salinan dibuat dalam Sandaran, jadi ini tidak boleh dibatalkan. Sandaran terdahulu kekal.";
+"Not loaded yet. Pull down to load." = "Belum dimuatkan. Tarik ke bawah untuk memuatkan.";
+"Load Apps Automatically" = "Muatkan Aplikasi Secara Automatik";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "Muatkan Aplikasi Secara Automatik: apabila dimatikan, “Aplikasi” dan “Data Aplikasi” tidak membaca setiap aplikasi apabila dibuka. Senarai terakhir dipaparkan, atau kekal kosong, sehingga anda menarik ke bawah.";
+"Parent Folder" = "Folder Induk";
+"Search keys and values" = "Cari kunci dan nilai";
+"%lu files were deleted, then:\n%@" = "%lu fail dipadam, kemudian:\n%@";
+"Stopped after %lu files were deleted." = "Dihentikan selepas %lu fail dipadam.";

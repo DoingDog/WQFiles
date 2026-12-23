@@ -681,8 +681,7 @@
 "read" = "basahin";
 "open" = "buksan";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "Pag-aari ito ng %@ (mode %o) at ang may-ari lamang ang maaaring %@ dito. Naa-access ng WQ Files ang folder ngunit tumatakbo ito bilang mobile (uid %d), kaya walang app ang maaaring %@ sa file na ito.";
-"The archive would be larger than 4 GB, which isn't supported yet." = "Lalampas sa 4 GB ang archive, na hindi pa suportado.";
-"Too many items for one ZIP (more than 65535)." = "Napakaraming item para sa iisang ZIP (mahigit 65535).";
+"Too many items for one ZIP (more than 100000)." = "Napakaraming item para sa iisang ZIP (mahigit 100000).";
 "Can't read %@ (%s)" = "Hindi mabasa ang %@ (%s)";
 "Can't start compression" = "Hindi masimulan ang compression";
 "Compression failed" = "Nabigo ang compression";
@@ -1479,3 +1478,11 @@
 "Some items stayed in the original folder: %@" = "May mga item na naiwan sa orihinal na folder: %@";
 "Nothing was changed." = "Walang binago.";
 "Disk Usage" = "Paggamit ng Storage";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "Walang kopyang gagawin sa Mga Backup, kaya hindi na ito maibabalik. Mananatili ang mga naunang backup.";
+"Not loaded yet. Pull down to load." = "Hindi pa na-load. Hilahin pababa para mag-load.";
+"Load Apps Automatically" = "Awtomatikong I-load ang Mga App";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "Awtomatikong I-load ang Mga App: kapag naka-off, hindi binabasa ng “Mga App” at “Data ng App” ang bawat app kapag binuksan mo ang mga ito. Ipinapakita ng mga ito ang huling listahan, o nananatiling walang laman, hanggang hilahin mo pababa.";
+"Parent Folder" = "Folder sa Itaas";
+"Search keys and values" = "Maghanap ng mga key at value";
+"%lu files were deleted, then:\n%@" = "%lu file ang tinanggal, pagkatapos:\n%@";
+"Stopped after %lu files were deleted." = "Huminto matapos tanggalin ang %lu file.";

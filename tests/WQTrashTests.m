@@ -285,6 +285,16 @@ int main(void)
         }
         check(walItem && listed == 1 && walItem.unitFileCount == 3, @"listed once: the database, its unit holds all three");
         check(wq_restore_deleted(walItem, &error) && row_count(walDB) == 4, @"restored with every row its -wal held");
+        // Delete Permanently (#135): the whole set goes, and no unit is left.
+        NSString *permDB = [walDir stringByAppendingPathComponent:@"perm.sqlite"];
+        NSString *permWAL = [permDB stringByAppendingString:@"-wal"];
+        make_wal_db(permDB, 1, 3);
+        NSUInteger permUnits = [fm contentsOfDirectoryAtPath:wq_test_backup_root error:nil].count;
+        check(!wq_delete_set_permanently(permWAL, nil, NULL, &error) && file_size(permWAL) > 0,
+              @"a -wal holding rows isn't deleted permanently on its own either");
+        check(wq_delete_set_permanently(permDB, nil, &along, &error) && along.count >= 1 &&
+              ![fm fileExistsAtPath:permDB] && ![fm fileExistsAtPath:permWAL], @"a database and its -wal deleted permanently");
+        check([fm contentsOfDirectoryAtPath:wq_test_backup_root error:nil].count == permUnits, @"without a backup unit");
         // Review of build 142 (D1): the -wal's backup fails after the
         // database's worked. Nothing is deleted, and no unit is left that
         // Recently Deleted could offer without the -wal.

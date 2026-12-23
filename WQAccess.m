@@ -1189,6 +1189,9 @@ static NSString *wq_new_backup_stamp(void)
     return stamp;
 }
 
+// In place of a unit's stamp: Delete Permanently, which makes no backup.
+static NSString *const kWQNoBackupStamp = @"no-backup";
+
 // Backs up the open file into Backups/<stamp>/<original path>. `unitStamp`
 // puts several files into one unit (a deleted folder); nil makes a new one.
 static BOOL wq_backup_fd(NSString *path, int fd, NSString *unitStamp, NSString **backupPath, NSString **errorText)
@@ -1201,6 +1204,7 @@ static BOOL wq_backup_fd(NSString *path, int fd, NSString *unitStamp, NSString *
         if (errorText) *errorText = WQLocalized(@"The path is invalid or belongs to backup storage.");
         return NO;
     }
+    if (unitStamp == kWQNoBackupStamp) return YES;
     NSString *stamp = unitStamp ?: wq_new_backup_stamp();
     if (!stamp) {
         if (errorText) *errorText = WQLocalized(@"Cannot allocate a backup name.");
@@ -2831,8 +2835,8 @@ static BOOL wq_tree_remove(int parent, NSString *parentPath, const struct stat *
     return YES;
 }
 
-BOOL wq_delete_tree_expecting(NSString *path, NSDictionary<NSString *, NSNumber *> *identity, BOOL (^cancelled)(void),
-                              void (^progress)(NSUInteger deleted), NSUInteger *deleted, NSString **backupUnit, NSString **errorText)
+static BOOL wq_delete_tree_stamped(NSString *path, NSDictionary<NSString *, NSNumber *> *identity, NSString *stamp, BOOL (^cancelled)(void),
+                                   void (^progress)(NSUInteger deleted), NSUInteger *deleted, NSString **backupUnit, NSString **errorText)
 {
     if (deleted) *deleted = 0;
     if (backupUnit) *backupUnit = nil;
@@ -2844,7 +2848,7 @@ BOOL wq_delete_tree_expecting(NSString *path, NSDictionary<NSString *, NSNumber 
         if (errorText) *errorText = WQLocalized(@"This folder can't be deleted: it holds an app's or the system's data.");
         return NO;
     }
-    WQTreeDelete ctx = { .stamp = wq_new_backup_stamp(), .cancelled = cancelled, .progress = progress };
+    WQTreeDelete ctx = { .stamp = stamp, .cancelled = cancelled, .progress = progress };
     if (!ctx.stamp) { if (errorText) *errorText = WQLocalized(@"Cannot allocate a backup name."); return NO; }
     // Pin the parent, then the selected item inside it (no links followed).
     NSString *parentPath = path.stringByDeletingLastPathComponent;
@@ -2878,6 +2882,18 @@ BOOL wq_delete_tree_expecting(NSString *path, NSDictionary<NSString *, NSNumber 
            (unsigned long)ctx.deleted, ctx.stamp);
     if (!ok && errorText) *errorText = ctx.error;
     return ok;
+}
+
+BOOL wq_delete_tree_expecting(NSString *path, NSDictionary<NSString *, NSNumber *> *identity, BOOL (^cancelled)(void),
+                              void (^progress)(NSUInteger deleted), NSUInteger *deleted, NSString **backupUnit, NSString **errorText)
+{
+    return wq_delete_tree_stamped(path, identity, wq_new_backup_stamp(), cancelled, progress, deleted, backupUnit, errorText);
+}
+
+BOOL wq_delete_tree_permanently(NSString *path, NSDictionary<NSString *, NSNumber *> *identity, BOOL (^cancelled)(void),
+                                void (^progress)(NSUInteger deleted), NSUInteger *deleted, NSString **errorText)
+{
+    return wq_delete_tree_stamped(path, identity, kWQNoBackupStamp, cancelled, progress, deleted, NULL, errorText);
 }
 
 BOOL wq_delete_tree(NSString *path, BOOL (^cancelled)(void), void (^progress)(NSUInteger deleted),
@@ -2944,7 +2960,8 @@ WQTreeCount wq_tree_count(NSString *path, NSUInteger limit)
     return count;
 }
 
-BOOL wq_delete_expecting(NSString *path, NSDictionary<NSString *, NSNumber *> *identity, NSString **errorText)
+// `stamp`: nil for a new backup unit, or kWQNoBackupStamp.
+static BOOL wq_delete_one(NSString *path, NSDictionary<NSString *, NSNumber *> *identity, NSString *stamp, NSString **errorText)
 {
     if (wq_is_backup_storage_path(path)) {
         if (errorText) *errorText = WQLocalized(@"Backup storage cannot be overwritten or deleted through the file browser.");
@@ -2973,8 +2990,8 @@ BOOL wq_delete_expecting(NSString *path, NSDictionary<NSString *, NSNumber *> *i
     }
     if (S_ISREG(st.st_mode)) {
         close(parent);
-        BOOL ok = wq_delete_regular(path, &st, nil, errorText);
-        wq_log(@"delete: %@ -> %@", path, ok ? @"OK" : (errorText && *errorText ? *errorText : @"failed"));
+        BOOL ok = wq_delete_regular(path, &st, stamp, errorText);
+        wq_log(@"delete%@: %@ -> %@", stamp == kWQNoBackupStamp ? @" permanently" : @"", path, ok ? @"OK" : (errorText && *errorText ? *errorText : @"failed"));
         return ok;
     }
     int flags = S_ISDIR(st.st_mode) ? AT_REMOVEDIR : 0;
@@ -2998,6 +3015,11 @@ BOOL wq_delete_expecting(NSString *path, NSDictionary<NSString *, NSNumber *> *i
     return rc == 0;
 }
 
+BOOL wq_delete_expecting(NSString *path, NSDictionary<NSString *, NSNumber *> *identity, NSString **errorText)
+{
+    return wq_delete_one(path, identity, nil, errorText);
+}
+
 BOOL wq_delete(NSString *path, NSString **errorText)
 {
     return wq_delete_expecting(path, nil, errorText);
@@ -3018,8 +3040,8 @@ NSString *wq_sqlite_delete_refusal(NSString *path)
     return WQLocalizedFormat(@"Not deleted: %@ holds changes of the SQLite database %@ that aren't in it yet. Delete %@ instead: its files are deleted together and restored together.", name, base, base);
 }
 
-BOOL wq_delete_set_expecting(NSString *path, NSDictionary<NSString *, NSNumber *> *identity, NSArray<NSString *> **alsoDeleted,
-                             NSString **errorText)
+static BOOL wq_delete_set(NSString *path, NSDictionary<NSString *, NSNumber *> *identity, BOOL permanently,
+                          NSArray<NSString *> **alsoDeleted, NSString **errorText)
 {
     if (alsoDeleted) *alsoDeleted = @[];
     NSString *name = path.lastPathComponent;
@@ -3032,7 +3054,7 @@ BOOL wq_delete_set_expecting(NSString *path, NSDictionary<NSString *, NSNumber *
     struct stat st;
     if (wq_sqlite_is_companion(name) || wq_is_backup_storage_path(path) ||
         !wq_stat(path, &st) || !S_ISREG(st.st_mode))
-        return wq_delete_expecting(path, identity, errorText);
+        return wq_delete_one(path, identity, permanently ? kWQNoBackupStamp : nil, errorText);
     // A database with a -wal, -journal or -shm beside it: all go into one
     // backup unit, so Recently Deleted puts the database back with the
     // rows its -wal holds (review de650ed).
@@ -3043,12 +3065,12 @@ BOOL wq_delete_set_expecting(NSString *path, NSDictionary<NSString *, NSNumber *
         struct stat cs;
         if (wq_stat(companion, &cs) && S_ISREG(cs.st_mode)) [companions addObject:companion];
     }
-    if (!companions.count) return wq_delete_expecting(path, identity, errorText);
+    if (!companions.count) return wq_delete_one(path, identity, permanently ? kWQNoBackupStamp : nil, errorText);
     if (!wq_identity_matches(identity, &st)) {
         wq_log(@"delete: %@ -> changed since it was selected", path);
         return wq_selection_changed(errorText);
     }
-    NSString *stamp = wq_new_backup_stamp();
+    NSString *stamp = permanently ? kWQNoBackupStamp : wq_new_backup_stamp();
     if (!stamp) {
         if (errorText) *errorText = WQLocalized(@"Cannot allocate a backup name.");
         return NO;
@@ -3140,6 +3162,18 @@ BOOL wq_delete_set_expecting(NSString *path, NSDictionary<NSString *, NSNumber *
            [[gone valueForKey:@"lastPathComponent"] componentsJoinedByString:@", "], stamp);
     if (alsoDeleted) *alsoDeleted = gone;
     return YES;
+}
+
+BOOL wq_delete_set_expecting(NSString *path, NSDictionary<NSString *, NSNumber *> *identity, NSArray<NSString *> **alsoDeleted,
+                             NSString **errorText)
+{
+    return wq_delete_set(path, identity, NO, alsoDeleted, errorText);
+}
+
+BOOL wq_delete_set_permanently(NSString *path, NSDictionary<NSString *, NSNumber *> *identity, NSArray<NSString *> **alsoDeleted,
+                               NSString **errorText)
+{
+    return wq_delete_set(path, identity, YES, alsoDeleted, errorText);
 }
 
 // Source-identity guard for rename and move: `name` in `from` must be the

@@ -116,7 +116,7 @@ compile_run WQPlistEditorSupportTests tests/WQPlistEditorSupportTests.m
 compile_run WQThemeNamingTests tests/WQThemeNamingTests.m
 compile_run WQWindowsTests WQWindows.m tests/WQWindowsTests.m
 compile_run WQHexViewerHelpersTests tests/WQHexViewerHelpersTests.m
-compile_run WQArchiveTests WQArchive.m WQLocalization.m tests/WQArchiveTests.m -lz
+compile_run WQArchiveTests -DWQ_ARCHIVE_TESTING WQArchive.m WQLocalization.m tests/WQArchiveTests.m -lz
 compile_run WQSyntaxTests WQSyntax.m tests/WQSyntaxTests.m
 compile_run WQWebSupportTests tests/WQWebSupportTests.m
 compile_run WQMediaStreamTests WQMediaStream.m WQLocalization.m tests/WQMediaStreamTests.m -framework AVFoundation -framework UniformTypeIdentifiers

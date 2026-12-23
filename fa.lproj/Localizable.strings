@@ -681,8 +681,7 @@
 "read" = "خواندن";
 "open" = "باز کردن";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "این فایل متعلق به %@ است (حالت %o) و فقط مالک آن می‌تواند آن را %@ کند. WQ Files به پوشه دسترسی دارد، اما با کاربر mobile (شناسهٔ کاربر %d) اجرا می‌شود؛ بنابراین هیچ برنامه‌ای نمی‌تواند این فایل را %@ کند.";
-"The archive would be larger than 4 GB, which isn't supported yet." = "حجم بایگانی از ۴ گیگابایت بیشتر می‌شود؛ این اندازه هنوز پشتیبانی نمی‌شود.";
-"Too many items for one ZIP (more than 65535)." = "تعداد موارد برای یک فایل ZIP بیش از حد است (بیش از ۶۵۵۳۵ مورد).";
+"Too many items for one ZIP (more than 100000)." = "تعداد موارد برای یک فایل ZIP بیش از حد است (بیش از ۱۰۰۰۰۰ مورد).";
 "Can't read %@ (%s)" = "خواندن %@ ممکن نیست (%s)";
 "Can't start compression" = "شروع فشرده‌سازی ممکن نیست";
 "Compression failed" = "فشرده‌سازی ناموفق بود";
@@ -1479,3 +1478,11 @@
 "Some items stayed in the original folder: %@" = "برخی موارد در پوشهٔ اصلی ماندند: %@";
 "Nothing was changed." = "چیزی تغییر نکرد.";
 "Disk Usage" = "مصرف فضا";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "هیچ نسخه‌ای در نسخه‌های پشتیبان ساخته نمی‌شود، پس این کار قابل بازگشت نیست. پشتیبان‌های قبلی باقی می‌مانند.";
+"Not loaded yet. Pull down to load." = "هنوز بار نشده است. برای بارگیری به پایین بکشید.";
+"Load Apps Automatically" = "بارگیری خودکار برنامه‌ها";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "بارگیری خودکار برنامه‌ها: وقتی خاموش باشد، «برنامه‌ها» و «داده‌های برنامه» هنگام باز شدن همهٔ برنامه‌ها را نمی‌خوانند. تا وقتی به پایین نکشید، آخرین فهرست را نشان می‌دهند یا خالی می‌مانند.";
+"Parent Folder" = "پوشهٔ بالاتر";
+"Search keys and values" = "جستجوی کلیدها و مقادیر";
+"%lu files were deleted, then:\n%@" = "%lu فایل حذف شدند، سپس:\n%@";
+"Stopped after %lu files were deleted." = "پس از حذف %lu فایل متوقف شد.";

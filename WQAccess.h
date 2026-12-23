@@ -248,6 +248,10 @@ BOOL wq_delete_expecting(NSString *path, NSDictionary<NSString *, NSNumber *> *_
 NSString *_Nullable wq_sqlite_delete_refusal(NSString *path);
 BOOL wq_delete_set_expecting(NSString *path, NSDictionary<NSString *, NSNumber *> *_Nullable identity,
                              NSArray<NSString *> *_Nullable *_Nullable alsoDeleted, NSString *_Nullable *_Nullable errorText);
+// The same without a backup: for Delete Permanently, after its own question.
+// Every other check (changed since selected, locks, SQLite sets) stays.
+BOOL wq_delete_set_permanently(NSString *path, NSDictionary<NSString *, NSNumber *> *_Nullable identity,
+                               NSArray<NSString *> *_Nullable *_Nullable alsoDeleted, NSString *_Nullable *_Nullable errorText);
 // Deletes a file or a whole folder. Every regular file is backed up first, all
 // into one backup unit (*backupUnit), so Recently Deleted can restore them;
 // links and special files are removed without a backup. The folder is walked
@@ -261,6 +265,10 @@ BOOL wq_delete_tree_expecting(NSString *path, NSDictionary<NSString *, NSNumber 
                               BOOL (^_Nullable cancelled)(void), void (^_Nullable progress)(NSUInteger deleted),
                               NSUInteger *_Nullable deleted, NSString *_Nullable *_Nullable backupUnit,
                               NSString *_Nullable *_Nullable errorText);
+// The same without backups.
+BOOL wq_delete_tree_permanently(NSString *path, NSDictionary<NSString *, NSNumber *> *_Nullable identity,
+                                BOOL (^_Nullable cancelled)(void), void (^_Nullable progress)(NSUInteger deleted),
+                                NSUInteger *_Nullable deleted, NSString *_Nullable *_Nullable errorText);
 // Whether a folder delete refuses this path (container roots and above).
 BOOL wq_is_protected_folder(NSString *path);
 typedef NS_ENUM(NSInteger, WQTreeCountState) {

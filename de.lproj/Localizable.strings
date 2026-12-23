@@ -681,8 +681,7 @@
 "read" = "lesen";
 "open" = "öffnen";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "Diese Datei gehört %@ (Modus %o) und nur der Eigentümer darf sie %@. WQ Files erreicht den Ordner, läuft aber als mobile (UID %d), daher kann keine App diese Datei %@.";
-"The archive would be larger than 4 GB, which isn't supported yet." = "Das Archiv wäre größer als 4 GB, was noch nicht unterstützt wird.";
-"Too many items for one ZIP (more than 65535)." = "Zu viele Objekte für eine ZIP (mehr als 65535).";
+"Too many items for one ZIP (more than 100000)." = "Zu viele Objekte für eine ZIP (mehr als 100000).";
 "Can't read %@ (%s)" = "%@ kann nicht gelesen werden (%s)";
 "Can't start compression" = "Komprimierung kann nicht gestartet werden";
 "Compression failed" = "Komprimierung fehlgeschlagen";
@@ -1475,3 +1474,11 @@
 "Some items stayed in the original folder: %@" = "Einige Objekte sind im ursprünglichen Ordner geblieben: %@";
 "Nothing was changed." = "Es wurde nichts geändert.";
 "Disk Usage" = "Speicherbelegung";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "In „Backups“ wird keine Kopie angelegt, das kann also nicht rückgängig gemacht werden. Frühere Backups bleiben erhalten.";
+"Not loaded yet. Pull down to load." = "Noch nicht geladen. Zum Laden nach unten ziehen.";
+"Load Apps Automatically" = "Apps automatisch laden";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "Apps automatisch laden: Wenn aus, lesen „Apps“ und „App-Daten“ beim Öffnen nicht alle Apps ein. Sie zeigen die letzte Liste oder bleiben leer, bis du nach unten ziehst.";
+"Parent Folder" = "Übergeordneter Ordner";
+"Search keys and values" = "Schlüssel und Werte suchen";
+"%lu files were deleted, then:\n%@" = "%lu Dateien wurden gelöscht, dann:\n%@";
+"Stopped after %lu files were deleted." = "Gestoppt, nachdem %lu Dateien gelöscht wurden.";

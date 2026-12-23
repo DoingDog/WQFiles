@@ -9,6 +9,7 @@
 #import "../WQDir.h"
 #import "../WQWindows.h"
 #import "../WQWebServer.h"
+#import "../WQPlistEditor.h"
 #import <objc/message.h>
 #include <sys/stat.h>
 #import <ImageIO/ImageIO.h>
@@ -334,6 +335,156 @@ static void runWifiUploadTest(void)
                             UIAlertController *note = (UIAlertController *)folder.presentedViewController;
                             require([note isKindOfClass:UIAlertController.class] && [note.message containsString:@"1"], @"move-reports-replaced-files");
                             mark(@"move-done");
+                        });
+                    });
+                });
+            });
+        });
+        return;
+    }
+    if ([arguments containsObject:@"folder-actions"]) {
+        // The first-time Move note, Rename first in the menu, the Parent Folder
+        // button, Delete Permanently and App Data waiting for a pull (#135, #138).
+        NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+        NSFileManager *fm = NSFileManager.defaultManager;
+        [defaults removeObjectForKey:@"WQMoveHintShown"];
+        NSString *documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+        NSString *dir = [documents stringByAppendingPathComponent:@"Actions/Inner"], *file = [dir stringByAppendingPathComponent:@"gone.txt"];
+        [fm removeItemAtPath:dir error:nil];
+        [fm createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
+        [@"x" writeToFile:file atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        WQDirViewController *folder = [[WQDirViewController alloc] initWithPath:dir title:@"Inner"];
+        folder.offersParent = YES;
+        UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:folder];
+        self.window.rootViewController = nav;
+        [self.window makeKeyAndVisible];
+        void (^later)(double, dispatch_block_t) = ^(double seconds, dispatch_block_t block) {
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(seconds * NSEC_PER_SEC)), dispatch_get_main_queue(), block);
+        };
+        UIAlertAction *(^button)(UIViewController *, NSString *) = ^UIAlertAction *(UIViewController *alert, NSString *title) {
+            if (![alert isKindOfClass:UIAlertController.class]) return nil;
+            for (UIAlertAction *action in ((UIAlertController *)alert).actions) if ([action.title isEqualToString:WQLocalized(title)]) return action;
+            return nil;
+        };
+        void (^press)(UIAlertAction *) = ^(UIAlertAction *action) {
+            void (^handler)(UIAlertAction *) = [action valueForKey:@"handler"];
+            [folder dismissViewControllerAnimated:NO completion:^{ handler(action); }];
+        };
+        NSUInteger (^backups)(void) = ^NSUInteger { return [fm contentsOfDirectoryAtPath:wq_backup_root() error:nil].count; };
+        void (^move)(void) = ^{
+            ((void (*)(id, SEL, NSArray *, NSArray *))objc_msgSend)(folder, NSSelectorFromString(@"startMove:identities:"), @[file], @[wq_item_identity(file)]);
+        };
+        later(1.0, ^{
+            NSIndexPath *first = [NSIndexPath indexPathForRow:0 inSection:0];
+            UIContextMenuConfiguration *config = [folder tableView:folder.tableView contextMenuConfigurationForRowAtIndexPath:first point:CGPointZero];
+            UIMenu *(^provider)(NSArray *) = [config valueForKey:@"actionProvider"];
+            require([provider(@[]).children.firstObject.title isEqualToString:WQLocalized(@"Rename")], @"rename-is-first");
+            move();
+            later(1.0, ^{
+                require([folder.presentedViewController isKindOfClass:UIAlertController.class], @"move-explains-once");
+                [folder dismissViewControllerAnimated:NO completion:nil];
+                later(0.5, ^{
+                    move();
+                    later(0.7, ^{
+                        require(!folder.presentedViewController, @"move-says-it-only-once");
+                        ((void (*)(id, SEL))objc_msgSend)(folder, NSSelectorFromString(@"cancelMove"));
+                        NSUInteger before = backups();
+                        id item = [[folder valueForKey:@"_items"] firstObject];
+                        ((void (*)(id, SEL, id))objc_msgSend)(folder, NSSelectorFromString(@"confirmDelete:"), item);
+                        later(1.0, ^{
+                            UIAlertAction *permanent = button(folder.presentedViewController, @"Delete Permanently");
+                            require(permanent && button(folder.presentedViewController, @"Delete"), @"delete-offers-both");
+                            mark(@"delete-asked");
+                            later(3.0, ^{
+                                press(permanent);
+                                later(1.0, ^{
+                                    require([fm fileExistsAtPath:file], @"permanent-delete-asks-again");
+                                    UIAlertAction *sure = button(folder.presentedViewController, @"Delete Permanently");
+                                    require(sure != nil, @"permanent-delete-question");
+                                    mark(@"permanent-asked");
+                                    later(3.0, ^{
+                                        press(sure);
+                                        later(1.5, ^{
+                                            require(![fm fileExistsAtPath:file] && backups() == before, @"deleted-without-a-backup");
+                                            require(folder.navigationItem.rightBarButtonItems.count == 3, @"parent-button");
+                                            UIBarButtonItem *up = folder.navigationItem.rightBarButtonItems.lastObject;
+                                            ((void (*)(id, SEL))objc_msgSend)(up.target, up.action);
+                                            later(1.2, ^{
+                                                WQDirViewController *parent = (WQDirViewController *)nav.topViewController;
+                                                require(parent != folder && [[parent valueForKey:@"_path"] isEqualToString:dir.stringByDeletingLastPathComponent], @"parent-opens");
+                                                mark(@"parent-shown");
+                                                wq_set_load_apps_automatically(NO);
+                                                WQDirViewController *data = [[WQDirViewController alloc] initWithPath:@"/private/var/mobile/Containers/Data/Application" title:@"App Data"];
+                                                later(2.0, ^{
+                                                    [nav pushViewController:data animated:NO];
+                                                    later(1.0, ^{
+                                                        require([[data valueForKey:@"_error"] isEqualToString:WQLocalized(@"Not loaded yet. Pull down to load.")] &&
+                                                                ![[data valueForKey:@"_scanInFlight"] boolValue] && [[data valueForKey:@"_scanGeneration"] unsignedIntegerValue] == 0, @"app-data-waits");
+                                                        UITableViewCell *hint = [data.tableView cellForRowAtIndexPath:[NSIndexPath indexPathForRow:0 inSection:0]];
+                                                        require([((UIListContentConfiguration *)hint.contentConfiguration).text isEqualToString:WQLocalized(@"Not loaded yet. Pull down to load.")], @"app-data-waiting-is-no-error");
+                                                        mark(@"app-data-waiting");
+                                                        later(2.0, ^{
+                                                            ((void (*)(id, SEL))objc_msgSend)(data, NSSelectorFromString(@"userRefresh"));
+                                                            require([[data valueForKey:@"_scanGeneration"] unsignedIntegerValue] == 1, @"pull-loads-app-data");
+                                                            wq_set_load_apps_automatically(YES);
+                                                            mark(@"folder-actions-done");
+                                                        });
+                                                    });
+                                                });
+                                            });
+                                        });
+                                    });
+                                });
+                            });
+                        });
+                    });
+                });
+            });
+        });
+        return;
+    }
+    if ([arguments containsObject:@"plist-search"]) {
+        // Search in the plist editor: nested matches, and opening one (#126).
+        NSString *path = [NSTemporaryDirectory() stringByAppendingPathComponent:@"search.plist"];
+        NSMutableArray *list = [NSMutableArray new];
+        for (int i = 0; i < 60; i++) [list addObject:[NSString stringWithFormat:@"entry %d", i]];
+        list[50] = @"the needle";
+        [@{ @"Display": @{ @"Modes": list, @"NeedleCount": @3 }, @"Other": @"text", @"needle": @YES } writeToFile:path atomically:YES];
+        WQPlistEditorViewController *editor = [[WQPlistEditorViewController alloc] initWithPath:path readOnly:NO];
+        UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:[UIViewController new]];
+        [nav pushViewController:editor animated:NO];
+        self.window.rootViewController = nav;
+        [self.window makeKeyAndVisible];
+        void (^later)(double, dispatch_block_t) = ^(double seconds, dispatch_block_t block) {
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(seconds * NSEC_PER_SEC)), dispatch_get_main_queue(), block);
+        };
+        later(1.0, ^{
+            UISearchController *search = editor.navigationItem.searchController;
+            search.active = YES;
+            later(1.0, ^{
+                search.searchBar.text = @"NEEDLE";
+                later(1.0, ^{
+                    UITableViewController *results = (UITableViewController *)search.searchResultsController;
+                    require([results.tableView numberOfRowsInSection:0] == 3 && results.view.window, @"plist-search-finds-nested-matches");
+                    mark(@"plist-search-shown");
+                    later(3.0, ^{
+                        [results tableView:results.tableView didSelectRowAtIndexPath:[NSIndexPath indexPathForRow:0 inSection:0]];
+                        later(1.0, ^{
+                            UITableViewController *opened = (UITableViewController *)nav.topViewController;
+                            require(opened != editor && [opened.title isEqualToString:@"Modes"], @"plist-search-opens-the-container");
+                            require([opened.tableView.indexPathsForVisibleRows containsObject:[NSIndexPath indexPathForRow:50 inSection:0]], @"plist-search-scrolls-to-the-match");
+                            mark(@"plist-search-opened");
+                            later(3.0, ^{
+                                [nav popViewControllerAnimated:NO];
+                                later(1.0, ^{
+                                    require(search.active && [results.tableView numberOfRowsInSection:0] == 3, @"plist-search-is-kept");
+                                    [results tableView:results.tableView didSelectRowAtIndexPath:[NSIndexPath indexPathForRow:2 inSection:0]];
+                                    later(1.5, ^{
+                                        require(nav.topViewController == editor && !search.active, @"plist-search-own-level");
+                                        mark(@"plist-search-done");
+                                    });
+                                });
+                            });
                         });
                     });
                 });

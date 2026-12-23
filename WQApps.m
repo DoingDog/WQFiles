@@ -1761,7 +1761,8 @@ static BOOL wq_dir_size_cancellable(NSString *dir, NSString *taskID, WQScanCance
     _fraction = _scanning && !_scanTask.paused ? _scanTask.fraction : -1;
     if (!_mutating) _status = _scanning ? (_scanTask.paused ? WQLocalized(@"Scan paused") :
         (_scanTask.status.length ? WQLocalized(_scanTask.status) : WQLocalized(@"Scan queued; previous results kept"))) :
-        (_scanTask.status.length ? WQLocalized(_scanTask.status) : ([result[@"note"] isKindOfClass:NSString.class] && [result[@"note"] length] ? result[@"note"] : nil));
+        (_scanTask.status.length ? WQLocalized(_scanTask.status) : ([result[@"note"] isKindOfClass:NSString.class] && [result[@"note"] length] ? result[@"note"] :
+         !result && ![self loadsByItself] ? WQLocalized(@"Not loaded yet. Pull down to load.") : nil));
     NSString *prompt = nil;
     // While a scan runs, the date of the last one reads like this scan's:
     // the status row shows the scan instead. Paused, the old results (and
@@ -1842,7 +1843,7 @@ static BOOL wq_dir_size_cancellable(NSString *dir, NSString *taskID, WQScanCance
         }];
     }
     [self scanTaskChanged:nil];
-    if (!_scanTask.running && !_scanTask.userPaused && (!_scanTask.result || _scanTask.interrupted)) {
+    if (!_scanTask.running && !_scanTask.userPaused && (!_scanTask.result || _scanTask.interrupted) && [self loadsByItself]) {
         _resumeScan = _scanTask.interrupted;
         [self scan];
     }
@@ -1854,6 +1855,10 @@ static BOOL wq_dir_size_cancellable(NSString *dir, NSString *taskID, WQScanCance
     if (previous && previous.horizontalSizeClass != self.traitCollection.horizontalSizeClass)
         [self scanTaskChanged:nil];
 }
+
+// Load Apps Automatically off (#138): only pull to refresh reads the apps,
+// except when Apps was opened to restore one.
+- (BOOL)loadsByItself { return _restoreBundleID.length || wq_load_apps_automatically(); }
 
 // Pull to refresh: rescan the containers instead of reusing the shared scan,
 // and look for the app name database again if it wasn't found before.
@@ -1874,7 +1879,7 @@ static BOOL wq_dir_size_cancellable(NSString *dir, NSString *taskID, WQScanCance
     // A kept or restored list older than 10 minutes rescans on its own (the
     // old list stays visible meanwhile); pull to refresh rescans any time.
     NSDate *finished = _scanTask.finishedAt;
-    if (!_scanning && !_busy && !_scanTask.running && !_scanTask.userPaused && finished && -finished.timeIntervalSinceNow > 600.0) {
+    if ([self loadsByItself] && !_scanning && !_busy && !_scanTask.running && !_scanTask.userPaused && finished && -finished.timeIntervalSinceNow > 600.0) {
         [self scan];
         return;
     }

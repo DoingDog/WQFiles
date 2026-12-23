@@ -296,6 +296,26 @@ int main(void)
             check(wq_move_expecting(moveSrc, moveDir, wq_item_identity(moveSrc), &error) &&
                   has([moveDir stringByAppendingPathComponent:@"move-src"], @"late other"), @"move with a current identity succeeds");
 
+            // Delete Permanently (#135): gone without a backup, with the same checks.
+            NSArray *(^units)(void) = ^NSArray *{ return [fm contentsOfDirectoryAtPath:wq_backup_root() error:nil] ?: @[]; };
+            NSUInteger unitsBefore = units().count;
+            NSString *gone = [base stringByAppendingPathComponent:@"gone.txt"];
+            put(gone, @"old");
+            NSDictionary *goneOld = wq_item_identity(gone);
+            check([fm removeItemAtPath:gone error:nil], @"remove before replacing");
+            put([base stringByAppendingPathComponent:@"gone-spacer"], @"x");   // so the inode isn't reused
+            put(gone, @"new");
+            check(!wq_delete_set_permanently(gone, goneOld, NULL, &error) && has(gone, @"new"), @"permanent delete keeps a replaced file");
+            check(wq_delete_set_permanently(gone, wq_item_identity(gone), NULL, &error) && ![fm fileExistsAtPath:gone], @"permanent delete of a file");
+            NSString *goneDir = [base stringByAppendingPathComponent:@"gone-dir"];
+            mkdirs([goneDir stringByAppendingPathComponent:@"a/b"]);
+            put([goneDir stringByAppendingPathComponent:@"a/b/1.txt"], @"1");
+            put([goneDir stringByAppendingPathComponent:@"2.txt"], @"2");
+            NSUInteger goneCount = 0;
+            check(wq_delete_tree_permanently(goneDir, wq_item_identity(goneDir), nil, nil, &goneCount, &error) &&
+                  goneCount == 2 && ![fm fileExistsAtPath:goneDir], @"permanent delete of a folder");
+            check(units().count == unitsBefore, @"permanent deletes leave no backup");
+
             // Regular delete: the existing post-backup barrier still rejects a replacement.
             NSString *regular = [base stringByAppendingPathComponent:@"regular-delete"];
             NSString *regularAside = [base stringByAppendingPathComponent:@"regular-aside"];

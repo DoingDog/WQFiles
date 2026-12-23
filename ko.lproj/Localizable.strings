@@ -681,8 +681,7 @@
 "read" = "읽기";
 "open" = "열기";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "이 파일은 %@ 소유(모드 %o)이며 소유자만 이 파일을 %@할 수 있습니다. WQ Files가 폴더에 접근하지만 mobile(uid %d)(으)로 실행되므로 어떤 앱도 이 파일을 %@할 수 없습니다.";
-"The archive would be larger than 4 GB, which isn't supported yet." = "아카이브가 4 GB를 초과하게 되며 이는 아직 지원되지 않습니다.";
-"Too many items for one ZIP (more than 65535)." = "하나의 ZIP에 항목이 너무 많습니다(65,535개 초과).";
+"Too many items for one ZIP (more than 100000)." = "하나의 ZIP에 항목이 너무 많습니다(100,000개 초과).";
 "Can't read %@ (%s)" = "%@을(를) 읽을 수 없습니다 (%s)";
 "Can't start compression" = "압축을 시작할 수 없습니다";
 "Compression failed" = "압축 실패";
@@ -1479,3 +1478,11 @@
 "Some items stayed in the original folder: %@" = "일부 항목이 원래 폴더에 남았습니다: %@";
 "Nothing was changed." = "아무것도 변경되지 않았습니다.";
 "Disk Usage" = "디스크 사용량";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "백업에 사본을 만들지 않으므로 되돌릴 수 없습니다. 이전 백업은 그대로 남습니다.";
+"Not loaded yet. Pull down to load." = "아직 불러오지 않았습니다. 아래로 당겨 불러오세요.";
+"Load Apps Automatically" = "앱 자동으로 불러오기";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "앱 자동으로 불러오기: 끄면 ‘앱’과 ‘앱 데이터’를 열 때 모든 앱을 읽지 않습니다. 아래로 당길 때까지 마지막 목록을 표시하거나 비어 있습니다.";
+"Parent Folder" = "상위 폴더";
+"Search keys and values" = "키와 값 검색";
+"%lu files were deleted, then:\n%@" = "%lu개 파일을 삭제했습니다. 그다음:\n%@";
+"Stopped after %lu files were deleted." = "파일 %lu개를 삭제한 뒤 중지했습니다.";

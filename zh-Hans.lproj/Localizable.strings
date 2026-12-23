@@ -681,8 +681,7 @@
 "read" = "读取";
 "open" = "打开";
 "This file belongs to %@ (mode %o) and only its owner may %@ it. WQ Files reaches the folder, but runs as mobile (uid %d), so no app can %@ this file." = "此文件属于 %@（模式 %o），只有所有者才能对其执行“%@”操作。WQ Files 以 mobile 用户（uid %d）运行，因此任何应用都不能%@此文件。";
-"The archive would be larger than 4 GB, which isn't supported yet." = "压缩包将大于 4 GB，暂不支持。";
-"Too many items for one ZIP (more than 65535)." = "单个 ZIP 的项目过多（超过 65535 个）。";
+"Too many items for one ZIP (more than 100000)." = "单个 ZIP 的项目过多（超过 100000 个）。";
 "Can't read %@ (%s)" = "无法读取 %@（%s）";
 "Can't start compression" = "无法开始压缩";
 "Compression failed" = "压缩失败";
@@ -1479,3 +1478,11 @@
 "Some items stayed in the original folder: %@" = "部分项目仍留在原文件夹中：%@";
 "Nothing was changed." = "未更改任何内容。";
 "Disk Usage" = "磁盘占用";
+"No copy is made in Backups, so this can't be undone. Backups made earlier stay." = "不会在“备份”中保留副本，因此无法撤销。之前的备份会保留。";
+"Not loaded yet. Pull down to load." = "尚未载入。下拉即可载入。";
+"Load Apps Automatically" = "自动载入 App";
+"Load Apps Automatically: when off, Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down." = "自动载入 App：关闭后，打开“App”和“应用数据”时不会读取每个 App。在你下拉之前，会显示上次的列表或保持空白。";
+"Parent Folder" = "上级文件夹";
+"Search keys and values" = "搜索键和值";
+"%lu files were deleted, then:\n%@" = "已删除 %lu 个文件，随后：\n%@";
+"Stopped after %lu files were deleted." = "已在删除 %lu 个文件后停止。";
