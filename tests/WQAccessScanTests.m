@@ -305,6 +305,28 @@ static void testTokenCoveredParentListsDirectly(void)
     asked = nil;
     (void)wq_enumerate([appRoot stringByAppendingPathComponent:@"none"], 1, nil, nil);
     check(asked == nil, @"a bounded scan (maxInode > 0) is never replaced by the token");
+    // A wider root covers every parent under it: with the token root set to
+    // Containers, Shared/AppGroup (outside the three roots Facet and GestaltX
+    // issue) is listed through the hotd0g list function, asked for that path,
+    // and no scan starts.
+    NSString *appGroup = @"/private/var/mobile/Containers/Shared/AppGroup";
+    NSArray<NSString *> *groups = @[[appGroup stringByAppendingPathComponent:@"A"],
+                                    [appGroup stringByAppendingPathComponent:@"B"]];
+    __block _Atomic int scans = 0;
+    wq_test_shared_scan_runner = ^NSDictionary *(BOOL __unused inodeOnly) {
+        atomic_fetch_add(&scans, 1);
+        return @{};
+    };
+    wq_test_hotdog_set_token_roots(@[@"/private/var/mobile/Containers"]);
+    wq_test_set_hotdog_enumerator(^NSArray<NSString *> *(NSString *base) {
+        asked = [base copy];
+        return [base isEqualToString:appGroup] ? groups : nil;
+    });
+    asked = nil;
+    NSArray<NSString *> *listed = wq_enumerate(appGroup, 0, nil, nil);
+    check([asked isEqualToString:appGroup] && [listed isEqualToArray:groups] && atomic_load(&scans) == 0,
+          @"a parent under a wider token root is listed through hotd0g and no scan starts");
+    wq_test_shared_scan_runner = nil;
     // Without the token, Automatic does not list through hotd0g where
     // worse_query works (the Prefer hotd0g test asserts the same).
     wq_test_hotdog_set_token_roots(nil);

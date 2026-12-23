@@ -305,7 +305,7 @@ static void TestConnectSingleFlight(void)
     WQCheck(wq_hd_generation() != before);
 }
 
-#pragma mark - sandbox token (Facet)
+#pragma mark - sandbox token (Facet, GestaltX)
 
 // 按 sandbox_extension_issue_file 返回的形状构造的一行 token；解析器读取的字段只有
 // 扩展类和路径。
@@ -370,7 +370,7 @@ static void TestTokenPathParsing(void)
     WQCheck(wq_hd_token_path(@"a;b;c") == nil);
     WQCheck(wq_hd_token_path(@"") == nil);
     // 路径本身含有 ";" 的行：token 格式没有转义，取到的是最后一个 ";" 之后的那一段。这里
-    // 那一段是 "b"，不以 "/" 开头，所以返回 nil（Facet 签发的三个根都不含 ";"）。
+    // 那一段是 "b"，不以 "/" 开头，所以返回 nil（Facet 和 GestaltX 签发的三个根都不含 ";"）。
     WQCheck(wq_hd_token_path(@"a;b;/private/var/a;b") == nil);
     WQCheck([wq_hd_token_path(@"a;b; /private/var/mobile/Media/ ") isEqualToString:kTokenMediaRoot]);
 }
@@ -383,7 +383,9 @@ static void TestTokenClassDetection(void)
     WQCheck(!wq_hd_token_read_write(@"a;b;01;/private/var/mobile"));
 }
 
-// 粘贴的 token 只接受 Facet 的 helper 签发的范围：三个根本身或其中的文件夹，read-write。
+// 粘贴的 token 接受的是 hotd0g 自己能到达的范围（wq_hotdog_supports）：/private/var/mobile 本身，
+// 以及其下 Containers、Media、Library 之内的路径，read-write。Facet 和 GestaltX 的 helper 为其中
+// 的三个根（App Data、Media、Library）签发；/private/var/containers 下 hotd0g 到不了，不接受。
 static void TestTokenAcceptance(void)
 {
     WQCheck([wq_hd_token_acceptable_root(ReadWriteLine(kTokenAppRoot)) isEqualToString:kTokenAppRoot]);
@@ -393,17 +395,32 @@ static void TestTokenAcceptance(void)
              isEqualToString:@"/private/var/mobile/Library/Preferences"]);
     WQCheck([wq_hd_token_acceptable_root(ReadWriteLine([kTokenAppRoot stringByAppendingPathComponent:@"UUID"]))
              isEqualToString:[kTokenAppRoot stringByAppendingPathComponent:@"UUID"]]);
+    WQCheck([wq_hd_token_acceptable_root(ReadWriteLine(@"/private/var/mobile")) isEqualToString:@"/private/var/mobile"]);
+    WQCheck([wq_hd_token_acceptable_root(ReadWriteLine(@"/private/var/mobile/Containers"))
+             isEqualToString:@"/private/var/mobile/Containers"]);
+    WQCheck([wq_hd_token_acceptable_root(ReadWriteLine(@"/private/var/mobile/Containers/Data"))
+             isEqualToString:@"/private/var/mobile/Containers/Data"]);
+    WQCheck([wq_hd_token_acceptable_root(ReadWriteLine(@"/private/var/mobile/Containers/Shared/AppGroup/UUID"))
+             isEqualToString:@"/private/var/mobile/Containers/Shared/AppGroup/UUID"]);
+    WQCheck([wq_hd_token_acceptable_root(ReadWriteLine(@"/private/var/mobile/Containers/Data/PluginKitPlugin/UUID"))
+             isEqualToString:@"/private/var/mobile/Containers/Data/PluginKitPlugin/UUID"]);
+    WQCheck([wq_hd_token_acceptable_root(ReadWriteLine(@"/private/var/mobile/Containers/Data/InternalDaemon"))
+             isEqualToString:@"/private/var/mobile/Containers/Data/InternalDaemon"]);
     WQCheck(wq_hd_token_acceptable_root(TokenLine(@"com.apple.app-sandbox.read", kTokenAppRoot)) == nil);
-    WQCheck(wq_hd_token_acceptable_root(ReadWriteLine(@"/private/var/mobile")) == nil);
-    WQCheck(wq_hd_token_acceptable_root(ReadWriteLine(@"/private/var/mobile/Containers")) == nil);
-    WQCheck(wq_hd_token_acceptable_root(ReadWriteLine(@"/private/var/mobile/Containers/Data")) == nil);
     WQCheck(wq_hd_token_acceptable_root(ReadWriteLine(@"/private/var/containers/Data/System")) == nil);
-    WQCheck(wq_hd_token_acceptable_root(ReadWriteLine(@"/private/var/mobile/Containers/Shared/AppGroup/UUID")) == nil);
-    WQCheck(wq_hd_token_acceptable_root(ReadWriteLine(@"/private/var/mobile/Containers/Data/PluginKitPlugin/UUID")) == nil);
+    // GestaltX 为自己取到的 MobileGestalt 缓存 token 不是给 WQ Files 的：/private/var/containers 下
+    // 只有 worse_query 能到，hotd0g 到不了。
+    WQCheck(wq_hd_token_acceptable_root(ReadWriteLine(@"/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.mobilegestaltcache/Library/Caches")) == nil);
+    WQCheck(wq_hd_token_acceptable_root(ReadWriteLine(@"/private/var/containers/Bundle/Application")) == nil);
+    // 不在 hotd0g 的任何根之下。
+    WQCheck(wq_hd_token_acceptable_root(ReadWriteLine(@"/")) == nil);
     WQCheck(wq_hd_token_acceptable_root(ReadWriteLine(@"")) == nil);
     WQCheck(wq_hd_token_acceptable_root(@"") == nil);
-    // ".." 在匹配根之前就被解析，所以无法借它跳出根目录。
-    WQCheck(wq_hd_token_acceptable_root(ReadWriteLine([kTokenAppRoot stringByAppendingPathComponent:@"../../.."])) == nil);
+    // ".." 在匹配根之前就被解析，所以无法借它跳出 hotd0g 的根：这里解析成 /private/var/containers/Data/System。
+    WQCheck(wq_hd_token_acceptable_root(ReadWriteLine([kTokenAppRoot stringByAppendingPathComponent:@"../../../../containers/Data/System"])) == nil);
+    // 解析之后仍在范围之内的 ".." 被接受：这里解析成 /private/var/mobile/Containers，它在其中。
+    WQCheck([wq_hd_token_acceptable_root(ReadWriteLine([kTokenAppRoot stringByAppendingPathComponent:@"../.."]))
+             isEqualToString:@"/private/var/mobile/Containers"]);
 }
 
 static void TestTokenCoverage(void)
@@ -450,7 +467,7 @@ static void TestTokenCoverage(void)
     WQCheck(SavedTokenLines().count == 2);
     WQCheck(!wq_hotdog_token_covers(kTokenMediaRoot));
 
-    // 同一次开机内换了文本（Facet 重新激活）而根相同：Library 不 consume，文本里没有的
+    // 同一次开机内换了文本（Facet 或 GestaltX 重新激活）而根相同：Library 不 consume，文本里没有的
     // Application 释放 handle，保存的行换成文本里的这一行，Library 原来的行不再保留。
     tokenConsumed = 0;
     tokenReleased = 0;
@@ -468,7 +485,7 @@ static void TestTokenCoverage(void)
     tokenConsumed = 0;
     tokenReleased = 0;
     accepted = YES;
-    WQCheck(([wq_hotdog_token_import(@"not a token\ncom.apple.app-sandbox.read-write;01;/private/var/mobile", &accepted)
+    WQCheck(([wq_hotdog_token_import(@"not a token\ncom.apple.app-sandbox.read-write;01;/private/var/containers/Data/System", &accepted)
               isEqualToArray:@[kTokenLibraryRoot]]));
     WQCheck(!accepted);
     WQCheck(tokenConsumed == 0);
@@ -642,6 +659,105 @@ static void TestTokenRefusedImport(void)
     TokenTestTearDown();
 }
 
+// Facet 和 GestaltX 的三个根之外的根（整个 Containers、/private/var/mobile、Shared/AppGroup）
+// 由同一套 import、restore、clear 处理：一行被接受的条件是路径在 hotd0g 的范围之内
+// （wq_hotdog_supports），覆盖判定按路径前缀比较，所以祖先根覆盖它之下的 App Groups、
+// Extension Data 和 Internal Daemons；/private/var/containers 不在其中。
+static void TestTokenWideRoots(void)
+{
+    NSString *containers = @"/private/var/mobile/Containers";
+    NSString *appGroup = @"/private/var/mobile/Containers/Shared/AppGroup";
+    NSString *mobile = @"/private/var/mobile";
+    BOOL accepted = NO;
+
+    wq_hotdog_token_clear();
+    TokenTestSetUp([NSSet set]);
+
+    // a. 只有一行 Containers：返回它自己；Application 及其下的容器、App Groups、Extension
+    // Data、Internal Daemons 都被覆盖；Media、Library 和 /private/var/containers 不被覆盖。
+    WQCheck(([wq_hotdog_token_import(ReadWriteLine(containers), &accepted) isEqualToArray:@[containers]]));
+    WQCheck(accepted);
+    WQCheck(tokenConsumed == 1 && tokenReleased == 0);
+    WQCheck(([SavedTokenLines() isEqualToArray:@[ReadWriteLine(containers)]]));
+    WQCheck(wq_hotdog_token_covers(containers));
+    WQCheck(wq_hotdog_token_covers(kTokenAppRoot));
+    WQCheck(wq_hotdog_token_covers([kTokenAppRoot stringByAppendingPathComponent:@"0072C909-3063-4578-B0BA-387B4EBBCE06"]));
+    WQCheck(wq_hotdog_token_covers([appGroup stringByAppendingPathComponent:@"UUID"]));
+    WQCheck(wq_hotdog_token_covers(@"/private/var/mobile/Containers/Data/PluginKitPlugin/UUID"));
+    WQCheck(wq_hotdog_token_covers(@"/private/var/mobile/Containers/Data/InternalDaemon"));
+    WQCheck(!wq_hotdog_token_covers(@"/private/var/mobile/Media/DCIM"));
+    WQCheck(!wq_hotdog_token_covers(kTokenLibraryRoot));
+    WQCheck(!wq_hotdog_token_covers(@"/private/var/containers/Data/System"));
+    // clear 释放这一个 handle，之后不覆盖任何路径。
+    tokenReleased = 0;
+    wq_hotdog_token_clear();
+    WQCheck(tokenReleased == 1);
+    WQCheck(wq_hotdog_token_roots().count == 0);
+    WQCheck(SavedTokenLines().count == 0);
+
+    // b. 只有一行 /private/var/mobile：覆盖它自己、Containers、Media、Library；不覆盖
+    // /private/var/containers 下的 App Bundles。
+    tokenConsumed = 0;
+    tokenReleased = 0;
+    accepted = NO;
+    WQCheck(([wq_hotdog_token_import(ReadWriteLine(mobile), &accepted) isEqualToArray:@[mobile]]));
+    WQCheck(accepted);
+    WQCheck(tokenConsumed == 1 && tokenReleased == 0);
+    WQCheck(wq_hotdog_token_covers(mobile));
+    WQCheck(wq_hotdog_token_covers(containers));
+    WQCheck(wq_hotdog_token_covers(kTokenMediaRoot));
+    WQCheck(wq_hotdog_token_covers(kTokenLibraryRoot));
+    WQCheck(!wq_hotdog_token_covers(@"/private/var/containers/Bundle/Application"));
+    wq_hotdog_token_clear();
+    WQCheck(wq_hotdog_token_roots().count == 0);
+
+    // c. 父根和子根在同一段文本里（Containers 和 Data/Application）：两个路径不相同，子根不算
+    // 已被父根覆盖，所以两行都被 consume；返回按 compare 排序的两个根，保存两行；clear 释放
+    // 两个 handle。
+    tokenConsumed = 0;
+    tokenReleased = 0;
+    accepted = NO;
+    NSString *parentAndChild = [@[ReadWriteLine(containers), ReadWriteLine(kTokenAppRoot)] componentsJoinedByString:@"\n"];
+    WQCheck(([wq_hotdog_token_import(parentAndChild, &accepted) isEqualToArray:@[containers, kTokenAppRoot]]));
+    WQCheck(accepted);
+    WQCheck(tokenConsumed == 2 && tokenReleased == 0);
+    WQCheck(([SavedTokenLines() isEqualToArray:@[ReadWriteLine(containers), ReadWriteLine(kTokenAppRoot)]]));
+    tokenReleased = 0;
+    wq_hotdog_token_clear();
+    WQCheck(tokenReleased == 2);
+    WQCheck(wq_hotdog_token_roots().count == 0);
+
+    // d. 文本只有 Containers 的 read-only 一行：没有一行被接受，什么都不 consume，什么都不覆盖。
+    tokenConsumed = 0;
+    tokenReleased = 0;
+    accepted = YES;
+    WQCheck(wq_hotdog_token_import(TokenLine(@"com.apple.app-sandbox.read-only", containers), &accepted).count == 0);
+    WQCheck(!accepted);
+    WQCheck(tokenConsumed == 0 && tokenReleased == 0);
+    WQCheck(!wq_hotdog_token_covers(containers));
+    WQCheck(SavedTokenLines().count == 0);
+
+    // e. restore：经 import 保存一行 Shared/AppGroup（在 Facet 和 GestaltX 的三个根之外），新进程
+    // 之后重新 consume 它，AppGroup 及其下的 UUID 被覆盖；第二次调用不再 consume。
+    tokenConsumed = 0;
+    accepted = NO;
+    WQCheck(([wq_hotdog_token_import(ReadWriteLine(appGroup), &accepted) isEqualToArray:@[appGroup]]));
+    WQCheck(accepted);
+    WQCheck(tokenConsumed == 1);
+    WQCheck(([SavedTokenLines() isEqualToArray:@[ReadWriteLine(appGroup)]]));
+    wq_hd_test_forget_token_roots();
+    WQCheck(!wq_hotdog_token_active() && wq_hotdog_token_saved());
+    tokenConsumed = 0;
+    WQCheck(([wq_hotdog_token_restore() isEqualToArray:@[appGroup]]));
+    WQCheck(tokenConsumed == 1 && tokenReleased == 0);
+    WQCheck(wq_hotdog_token_covers(appGroup));
+    WQCheck(wq_hotdog_token_covers([appGroup stringByAppendingPathComponent:@"UUID"]));
+    tokenConsumed = 0;
+    WQCheck(([wq_hotdog_token_restore() isEqualToArray:@[appGroup]]));
+    WQCheck(tokenConsumed == 0);
+    TokenTestTearDown();
+}
+
 // import、restore、clear 由 wq_hd_token_operation_lock 串行化：consume 期间不持有
 // wq_hd_lock（主线程的读取照常回答），同时开始的 clear 等 import 写回之后才清，所以
 // import 返回的 handle 被 release 恰好一次，不会两边各自处理同一个 handle。
@@ -717,6 +833,7 @@ int main(void)
         Run("TestTokenAcceptance", ^{ TestTokenAcceptance(); });
         Run("TestTokenCoverage", ^{ TestTokenCoverage(); });
         Run("TestTokenRefusedImport", ^{ TestTokenRefusedImport(); });
+        Run("TestTokenWideRoots", ^{ TestTokenWideRoots(); });
         Run("TestTokenOperationsSerialized", ^{ TestTokenOperationsSerialized(); });
         if (failures) {
             fprintf(stderr, "WQHotdogTests: %d failure(s)\n", failures);
