@@ -163,10 +163,10 @@ NSArray<WQHealthCheck *> *wq_health_run(void (^stage)(NSString *))
     // Shortcuts 服务的状态与此无关。没有保存过 token 时，后面的分支与文案和原来一样。
     // (a) 保存过 token，但启动时没有一行 consume 成功（设备重启后通常如此）。
     else if (!containers && wq_hotdog_token_saved() && !wq_hotdog_token_active())
-        folders = wq_check(@"Other apps' folders", WQHealthFailed, WQLocalized(@"The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)."));
-    // (b) token 生效，但没有一行覆盖应用容器所在的根（Facet 逐个根签发，可能只签了一部分）。
+        folders = wq_check(@"Other apps' folders", WQHealthFailed, WQLocalized(@"The saved sandbox token no longer works (this happens after a device restart). Copy a new one from Facet or GestaltX (About → Sandbox Token (blobswap) → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token (see Log)."));
+    // (b) token 生效，但没有一行覆盖应用容器所在的根（Facet 和 GestaltX 逐个根签发，可能只签了一部分）。
     else if (!containers && wq_hotdog_token_active() && !wq_hotdog_token_covers(@"/private/var/mobile/Containers/Data/Application"))
-        folders = wq_check(@"Other apps' folders", WQHealthFailed, WQLocalized(@"The sandbox token doesn't cover the app folders. Copy the whole token from Facet again (About → Sandbox Token → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token."));
+        folders = wq_check(@"Other apps' folders", WQHealthFailed, WQLocalized(@"The sandbox token doesn't cover the app folders. Copy the whole token from Facet or GestaltX again (About → Sandbox Token (blobswap) → Activate & Copy Token) and paste it in Settings → Troubleshooting → Sandbox Token."));
     else if (!containers && !wq_worse_query_available() && wq_hotdog_identity_problem())
         folders = wq_check(@"Other apps' folders", WQHealthFailed, wq_hotdog_identity_problem());
     else if (!containers && !wq_worse_query_available() && wq_hotdog_service_refused())
