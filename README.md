@@ -308,6 +308,9 @@ state can be read). Long-press an app to copy its bundle ID or container path.
     that moment may then be incomplete; the copy is labelled "taken while the
     app was writing".
 - **Clear Data**: deletes Documents, Library and tmp.
+- **Rename Backup…**: gives a backup a name, shown with its date (also
+  long-press a backup in **App Backups** → **Rename**). Its folder keeps the
+  date as its name, and a shared backup keeps the name when it is imported.
 - **Share**: the latest backup, or any of them when there are several, as a
   ZIP over AirDrop, Files, Mail and so on.
 - **Import as Backup…** (tap an app, then **File** or **Folder**): turns a
@@ -411,24 +414,35 @@ between them.
   shows a grid. **Thumbnails** (on by default) shows
   pictures and videos by their content in all of them, and in search results.
   Pictures over 40 MB keep their icon.
+- **Delete Permanently** (next to Delete) keeps no copy in Backups. It asks a
+  second time, because it can't be undone. Earlier backups stay.
 - **Select** (top right) several items to move, compress or delete them
   together.
+- After **Show in Folder**, the arrow at the top right opens the folder above;
+  Back leads to the results.
 - **Move** and **Copy to Folder…** work across apps: pick the items, open the
   target folder in any app's data, tap **Move Here**. Existing items are never
-  replaced.
+  replaced without asking: where a folder of that name exists, **Merge and
+  Replace** moves the folder into it by the same rules as for Import Folder.
 - **Long-press menu**: **Duplicate**, **Copy to Folder…** and **Get Info**
   (size, dates, owner, permissions, inode and a file's SHA-256; tap a row to
-  copy it, or tap **Permissions** to change them).
+  copy it, or tap **Permissions** to change them). Tap **Locked** to lock a
+  file: nothing can change, replace, rename or delete it until you unlock it,
+  not even iOS unless it removes the lock itself. iOS may refuse to lock some
+  files. Copies and backups of a locked file aren't locked, and the Cache
+  Cleaner still removes locked files.
 - **••• menu**: **Search Inside Folders…** (names in all subfolders; tap
   **Select** in the results to move or delete several at once),
   **Largest Files** (the 100 biggest below the folder), **Disk Usage** (a
   pie chart of what takes up the space; tap a slice or row to go deeper, small
   items are grouped as Other) and **Add to Favorites**. Favorites are listed on the start screen, at the top on new
   installations; the Favorites header's ••• menu moves them under Tools
-  (classic design: under Tools).
+  (classic design: under Tools). Long-press a Favorite → **Rename** gives it a
+  name of your own; the folder keeps its name.
 - **ZIP**: **Compress** creates a ZIP next to the items. **Extract**
   (long-press a .zip, or tap it → **Extract and Open**) unpacks it into a new
-  folder. Entries that would land outside that folder, encrypted ZIPs and
+  folder. ZIPs and the files in them can be larger than 4 GB, with up to
+  100,000 items. Entries that would land outside that folder, encrypted ZIPs and
   symbolic links are refused or left out.
 - **Recent**: the clock button on the start screen lists the last folders and
   files you opened, with their app. **Show All** has long-press actions (Add
@@ -437,7 +451,8 @@ between them.
 
 ### Viewers and editors
 
-- **Plist editor**: browse dictionaries and arrays, edit values by type
+- **Plist editor**: search keys and values at every level (the first 500
+  matches), browse dictionaries and arrays, edit values by type
   (switches for booleans, numbers, text, dates, data as hex), add, delete,
   rename and reorder. Saves in the file's own format (binary or XML).
 - **Hex viewer and editor**: any file size (read in pages), go to offset,
@@ -494,6 +509,7 @@ Log in an issue if you want the cause looked at.
 
 | Setting | Default | What it does |
 |---|---|---|
+| **Load Apps Automatically** | On | Off: Apps and App Data don't read every app when you open them. They show the last list, or stay empty, until you pull down. |
 | **Allow Deleting** | On | Off: nothing can be deleted, cleared or cleaned. Saving, moving and restoring still work. |
 | **Allow Shortcuts to Read Files** | Off | Lets shortcuts list folders and backups and get files from any app's data. Copy and Move need it too. See [Shortcuts](#shortcuts). |
 | **Allow Shortcuts to Change Files** | Off | Lets shortcuts copy, move, rename, save and delete files, clean caches, and back up and restore apps. See [Shortcuts](#shortcuts). |
@@ -679,7 +695,8 @@ Colors are `#RRGGBB` or `#RRGGBBAA`. Unknown keys are ignored, files over 64 KB 
 ## Safety
 
 Before a regular file is overwritten or deleted, its contents are copied to
-**Backups** inside the app (also reachable in the Files app). Long-press a
+**Backups** inside the app (also reachable in the Files app), unless you
+choose **Delete Permanently** and confirm it a second time. Long-press a
 backup to restore it to its original location. **Recently Deleted** (in the
 Backups tab, or under Tools in the classic design) lists the backed-up files whose original is gone,
 newest first: restore one to where it was (missing folders are created), or

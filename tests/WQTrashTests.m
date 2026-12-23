@@ -285,6 +285,16 @@ int main(void)
         }
         check(walItem && listed == 1 && walItem.unitFileCount == 3, @"listed once: the database, its unit holds all three");
         check(wq_restore_deleted(walItem, &error) && row_count(walDB) == 4, @"restored with every row its -wal held");
+        // Delete Permanently (#135): the whole set goes, and no unit is left.
+        NSString *permDB = [walDir stringByAppendingPathComponent:@"perm.sqlite"];
+        NSString *permWAL = [permDB stringByAppendingString:@"-wal"];
+        make_wal_db(permDB, 1, 3);
+        NSUInteger permUnits = [fm contentsOfDirectoryAtPath:wq_test_backup_root error:nil].count;
+        check(!wq_delete_set_permanently(permWAL, nil, NULL, &error) && file_size(permWAL) > 0,
+              @"a -wal holding rows isn't deleted permanently on its own either");
+        check(wq_delete_set_permanently(permDB, nil, &along, &error) && along.count >= 1 &&
+              ![fm fileExistsAtPath:permDB] && ![fm fileExistsAtPath:permWAL], @"a database and its -wal deleted permanently");
+        check([fm contentsOfDirectoryAtPath:wq_test_backup_root error:nil].count == permUnits, @"without a backup unit");
         // Review of build 142 (D1): the -wal's backup fails after the
         // database's worked. Nothing is deleted, and no unit is left that
         // Recently Deleted could offer without the -wal.
@@ -488,6 +498,105 @@ int main(void)
         close(holder);
         check(!wq_merge_tree(into, into, NULL, &error) && !wq_merge_tree(at(base, @"app"), into, NULL, &error) &&
               !wq_merge_tree(into, at(base, @"app"), NULL, &error), @"a folder is not merged with itself, its parent or its child");
+
+        // Move Here → Merge and Replace (issue #134): the same merge, but the
+        // source is gone afterwards.
+        NSString *app = at(base, @"app");
+        NSArray<NSString *> *(^listing)(NSString *) = ^NSArray<NSString *> *(NSString *dir) {
+            return [[fm subpathsOfDirectoryAtPath:dir error:nil] sortedArrayUsingSelector:@selector(compare:)];
+        };
+        void (^moveFixture)(void) = ^{
+            fixture();
+            // These two always stay in the source; see below.
+            [fm removeItemAtPath:at(from, @"pipe") error:nil]; [fm removeItemAtPath:at(from, kWQMetadataPlistName) error:nil];
+        };
+        BOOL left = YES;
+        moveFixture();
+        struct stat was, now;
+        check(wq_stat(at(from, @"mods"), &was), @"the new folder is there before the move");
+        backupsBefore = unitCount();
+        error = nil;
+        check(wq_move_merging(from, app, wq_item_identity(from), &replacedCount, &left, &error) && replacedCount == 3 && !left,
+              @"a folder is moved into the one of the same name");
+        check(has(at(into, @"saves/slot1"), @"new save") && has(at(into, @"config"), @"new config") && has(at(into, @"added.txt"), @"added") &&
+              has(at(into, @"mods/deep/mod"), @"mod") && has(at(into, @"saves/slot2"), @"only here") &&
+              [wq_link_target(at(into, @"link")) isEqualToString:@"added.txt"] && row_count(at(into, @"game.db")) == 5, @"... merged like an import");
+        check(wq_stat(at(into, @"mods"), &now) && now.st_ino == was.st_ino, @"... new items are moved, not copied");
+        check(![fm fileExistsAtPath:from], @"... and the old folder is gone");
+        check(unitCount() == backupsBefore + 1, @"... with one backup, and none of the moved files");
+
+        // A database whose newest rows are only in its -wal moves with them.
+        moveFixture();
+        [fm removeItemAtPath:at(from, @"game.db") error:nil];
+        make_wal_db(at(from, @"game.db"), 4, 3);
+        error = nil;
+        check(wq_move_merging(from, app, nil, NULL, &left, &error) && !left && row_count(at(into, @"game.db")) == 7 && ![fm fileExistsAtPath:from],
+              @"a database moves together with the rows in its -wal");
+
+        // A failure half way puts both folders back.
+        for (NSString *stopAfter in @[@"game.db-wal", @"config", @"game.db", @"added.txt", @"mods"]) {
+            moveFixture();
+            NSArray *sourceBefore = listing(from), *targetBefore = listing(into);
+            wq_test_tree_hook = ^(NSString *stage, NSString *path) {
+                // Written to by its app after the plan was made.
+                if ([stage isEqual:@"merged"] && [path.lastPathComponent isEqual:stopAfter]) put(at(from, @"saves/slot1"), @"newer save");
+            };
+            error = nil;
+            BOOL moved = wq_move_merging(from, app, nil, &replacedCount, &left, &error);
+            wq_test_tree_hook = nil;
+            check(!moved && !replacedCount && [error containsString:@"The move stopped, and everything was put back"] && untouched(),
+                  [NSString stringWithFormat:@"a move that fails after %@ puts the destination back", stopAfter]);
+            check([listing(from) isEqual:sourceBefore] && [listing(into) isEqual:targetBefore] && has(at(from, @"saves/slot1"), @"newer save") &&
+                  has(at(from, @"mods/deep/mod"), @"mod") && has(at(from, @"config"), @"new config") && row_count(at(from, @"game.db")) == 5,
+                  @"... and the source, with what was written meanwhile");
+        }
+
+        // Changed, or new, while the source is cleared: it stays.
+        moveFixture();
+        wq_test_tree_hook = ^(NSString *stage, NSString *path) {
+            if ([stage isEqual:@"mergeClear"] && [path.lastPathComponent isEqual:@"slot1"]) {
+                put(path, @"newer save"); put(at(from, @"late"), @"late");
+            }
+        };
+        error = nil;
+        BOOL finished = wq_move_merging(from, app, nil, NULL, &left, &error);
+        wq_test_tree_hook = nil;
+        check(finished && left && [listing(from) isEqual:(@[@"late", @"saves", @"saves/slot1"])] && has(at(from, @"saves/slot1"), @"newer save"),
+              @"what changed at the last moment stays in the source, and it is said so");
+        fixture();
+        check(wq_move_merging(from, app, nil, NULL, &left, &error) && left && [listing(from) isEqual:([@[kWQMetadataPlistName, @"pipe"] sortedArrayUsingSelector:@selector(compare:)])],
+              @"pipes and iOS's metadata file stay in the source");
+
+        // Refused before the first change.
+        void (^moveRefused)(NSDictionary *, NSString *) = ^(NSDictionary *identity, NSString *name) {
+            NSArray *sourceBefore = listing(from), *targetBefore = listing(into);
+            NSUInteger units = unitCount();
+            check(!wq_move_merging(from, app, identity, NULL, NULL, NULL) && [listing(from) isEqual:sourceBefore] &&
+                  [listing(into) isEqual:targetBefore] && unitCount() == units && has(at(into, @"config"), @"old config"), name);
+        };
+        moveFixture(); moveRefused(wq_item_identity(into), @"a folder replaced since it was selected is not moved");
+        moveFixture(); [fm removeItemAtPath:at(from, @"saves") error:nil]; put(at(from, @"saves"), @"a file");
+        moveRefused(nil, @"a file is not moved over a folder");
+        moveFixture();
+        holder = open(at(from, @"game.db").fileSystemRepresentation, O_RDONLY);
+        check(flock(holder, LOCK_SH) == 0, @"another holder locks the source database");
+        moveRefused(nil, @"a source database in use refuses the move up front");
+        close(holder);
+        check(!wq_move_merging(from, from.stringByDeletingLastPathComponent, nil, NULL, NULL, &error) && !wq_move_merging(app, into, nil, NULL, NULL, &error) &&
+              [fm fileExistsAtPath:at(from, @"config")], @"a folder is not merged into itself or a folder inside it");
+
+        // Several items: only the folders that were asked about are merged.
+        moveFixture();
+        NSString *other = at(base, @"picked/other.txt");
+        put(other, @"other");
+        NSMutableArray<NSString *> *stayed = [NSMutableArray new];
+        check(wq_move_batch(@[from, other], nil, app, &error) == 1 && [error containsString:@"already there"] && untouched() && has(at(app, @"other.txt"), @"other"),
+              @"without the answer, an existing folder is still refused");
+        check(wq_move_batch_merging(@[from], nil, app, [NSSet setWithObject:from], &replacedCount, stayed, &error) == 0 && replacedCount == 3 && !stayed.count &&
+              ![fm fileExistsAtPath:from], @"with it, the folder is merged");
+        moveFixture(); [fm removeItemAtPath:into error:nil];
+        check(wq_move_merging(from, app, nil, &replacedCount, &left, &error) && !left && !replacedCount && has(at(into, @"config"), @"new config") &&
+              ![fm fileExistsAtPath:from], @"a destination folder that went meanwhile makes it a plain move");
         [fm removeItemAtPath:base error:nil];
         puts("All Recently Deleted tests passed.");
     }

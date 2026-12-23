@@ -1062,7 +1062,7 @@ static NSString *WQWebDisposition(NSString *kind, NSString *name)
 - (void)sendZip:(int)fd path:(NSString *)path components:(NSArray<NSString *> *)components head:(BOOL)head
 {
     // HEAD: the headers only, without a length. Building the whole archive
-    // (up to 4 GB of temporary storage) just to learn its size and drop it
+    // (in temporary storage) just to learn its size and drop it
     // is not worth it.
     if (head) {
         static const char reply[] = "HTTP/1.1 200 OK\r\nContent-Type: application/zip\r\nConnection: close\r\n"
@@ -1097,8 +1097,7 @@ static NSString *WQWebDisposition(NSString *kind, NSString *name)
     if (!components.count && _entries) paths = [_entries.allValues valueForKey:@"path"];
     NSString *error = nil;
     __weak typeof(self) weakSelf = self;
-    // One archive at a time: each is built in temporary storage first (up
-    // to 4 GB), so a few requests at once could fill the device.
+    // One archive at a time: each is built in temporary storage first, so a few requests at once could fill the device.
     static dispatch_semaphore_t oneZip;
     static dispatch_once_t once;
     dispatch_once(&once, ^{ oneZip = dispatch_semaphore_create(1); });

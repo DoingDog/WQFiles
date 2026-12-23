@@ -31,6 +31,10 @@ UIViewController *wq_presentation_host(UIViewController *host);
 // Settings → Allow Deleting (on by default). When off, every delete, clear and
 // clean action is hidden or refused.
 BOOL wq_deleting_allowed(void);
+// Settings → Load Apps Automatically (on by default, #138). Off: Apps and App
+// Data wait for pull to refresh.
+BOOL wq_load_apps_automatically(void);
+void wq_set_load_apps_automatically(BOOL on);
 void wq_set_deleting_allowed(BOOL allowed);
 // Settings → Keep Data Before Restore (on by default). When off, the safety
 // backup an app restore makes first is deleted once the restore succeeded.
@@ -162,5 +166,9 @@ void wq_set_tab_busy(UIViewController *tabRoot, NSString *title, WQTabBusy state
 // then throws "folder import is not supported" (#122): that is caught, and
 // explained in an alert, instead of crashing. NO when it wasn't shown.
 BOOL wq_present_folder_picker(UIViewController *host, id<UIDocumentPickerDelegate> delegate, BOOL multiple);
+
+// Diagnostic, defined only in -DWQ_SPLORK_PROBE builds: tries every icon API
+// on a few common App Store apps and logs real vs generic. Read-only.
+void wq_probe_icon_apis(void);
 
 NS_ASSUME_NONNULL_END

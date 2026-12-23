@@ -14,6 +14,7 @@
 #import <ImageIO/ImageIO.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import <objc/message.h>
+#import <dlfcn.h>
 #import <sys/sysctl.h>
 #import <sys/utsname.h>
 #import "WQCore.h"
@@ -238,6 +239,125 @@ static void wq_icon_note(NSString *bundleID, NSString *what)
     }
     wq_log(@"icon: %@: %@", bundleID, what);
 }
+
+#if defined(WQ_SPLORK_PROBE)
+// Read-only diagnostic (WQ_SPLORK_PROBE builds only): for a handful of common
+// App Store apps, ask every icon API iOS offers an unentitled app, across
+// iconDataForVariant variants and IconServices at several sizes, and report
+// whether each returns the real artwork or only the system's generic
+// placeholder. It answers whether a sideloaded app can get the icons that are
+// currently missing, without touching the (ownership-blocked) on-disk cache.
+// IconServices' private initialisers are declared so ARC does not over-release
+// a nil return; they are never used outside this probe.
+@interface NSObject (WQIconProbePrivate)
+- (instancetype)initWithBundleIdentifier:(NSString *)bundleID;
+- (instancetype)initWithBundleURL:(NSURL *)url;
+- (instancetype)initWithSize:(CGSize)size scale:(CGFloat)scale;
+@end
+
+// Classify an icon against a placeholder fingerprint: REAL, generic (matches
+// the placeholder), blank (flat grey with no placeholder to compare), or nil.
+static NSString *wq_probe_icon_verdict(UIImage *image, NSData *placeholder)
+{
+    if (!image || !image.CGImage) return @"nil";
+    NSData *fp = wq_icon_fingerprint(image);
+    if (!fp) return @"nil";
+    if (placeholder && wq_icon_fingerprints_match(fp, placeholder)) return @"generic";
+    if (!placeholder && wq_icon_fingerprint_looks_blank(fp)) return @"blank";
+    return @"REAL";
+}
+
+// -[LSApplicationProxy iconDataForVariant:] for one variant; nil unless it
+// returns a decodable image of at least 64 bytes.
+static UIImage *wq_probe_ls_variant(id proxy, int variant, NSUInteger *bytesOut)
+{
+    if (bytesOut) *bytesOut = 0;
+    SEL plain = NSSelectorFromString(@"iconDataForVariant:");
+    if (!proxy || ![proxy respondsToSelector:plain]) return nil;
+    id data = nil;
+    @try { data = ((id (*)(id, SEL, int))objc_msgSend)(proxy, plain, variant); }
+    @catch (NSException *__unused ex) { return nil; }
+    if (![data isKindOfClass:NSData.class] || [data length] < 64) return nil;
+    if (bytesOut) *bytesOut = [data length];
+    return [UIImage imageWithData:data];
+}
+
+// IconServices render: ISBundleIdentifierIcon (by id) or ISBundleIcon (by
+// bundle URL), drawn through ISImageDescriptor at the given size. nil when the
+// framework or classes are absent or the render times out.
+static UIImage *wq_probe_is_render(Class iconClass, id initArg, BOOL urlInit, CGSize size, CGFloat scale)
+{
+    if (!iconClass) return nil;
+    id icon = urlInit ? [(NSObject *)[iconClass alloc] initWithBundleURL:initArg]
+                      : [(NSObject *)[iconClass alloc] initWithBundleIdentifier:initArg];
+    Class descClass = NSClassFromString(@"ISImageDescriptor");
+    SEL descInit = NSSelectorFromString(@"initWithSize:scale:");
+    SEL getImage = NSSelectorFromString(@"getImageForImageDescriptor:completion:");
+    if (!icon || !descClass || ![descClass instancesRespondToSelector:descInit] || ![icon respondsToSelector:getImage]) return nil;
+    id descriptor = [(NSObject *)[descClass alloc] initWithSize:size scale:scale];
+    if (!descriptor) return nil;
+    dispatch_semaphore_t sem = dispatch_semaphore_create(0);
+    __block id result = nil;
+    @try {
+        ((void (*)(id, SEL, id, id))objc_msgSend)(icon, getImage, descriptor, ^(id image) { result = image; dispatch_semaphore_signal(sem); });
+    } @catch (NSException *__unused ex) { return nil; }
+    if (dispatch_semaphore_wait(sem, dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2 * NSEC_PER_SEC))) != 0) return nil;
+    SEL cg = NSSelectorFromString(@"CGImage");
+    if (![result respondsToSelector:cg]) return nil;
+    CGImageRef cgImage = ((CGImageRef (*)(id, SEL))objc_msgSend)(result, cg);
+    return cgImage ? [UIImage imageWithCGImage:cgImage] : nil;
+}
+
+void wq_probe_icon_apis(void)
+{
+    @autoreleasepool {
+        (void)dlopen("/System/Library/PrivateFrameworks/IconServices.framework/IconServices", RTLD_LAZY);
+        Class isIdent = NSClassFromString(@"ISBundleIdentifierIcon");
+        Class isBundle = NSClassFromString(@"ISBundleIcon");
+        Class lsProxyCls = NSClassFromString(@"LSApplicationProxy");
+        SEL proxyFactory = NSSelectorFromString(@"applicationProxyForIdentifier:");
+        SEL bundleURLSel = NSSelectorFromString(@"bundleURL");
+
+        NSString *fake = @"cz.kolbi.wqfiles.no-such-app";
+        NSData *phUIKit = wq_icon_fingerprint(wq_raw_icon(fake));
+        NSData *phIdent = wq_icon_fingerprint(wq_probe_is_render(isIdent, fake, NO, CGSizeMake(120, 120), 1.0));
+        NSURL *fakeURL = [NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:@"NoSuch.app"] isDirectory:YES];
+        NSData *phBundle = wq_icon_fingerprint(wq_probe_is_render(isBundle, fakeURL, YES, CGSizeMake(120, 120), 1.0));
+        wq_log(@"icon-api probe: start (read-only); IconServices ident=%@ bundle=%@ LSApplicationProxy=%@; placeholders uikit=%@ isIdent=%@ isBundle=%@",
+               isIdent ? @"yes" : @"no", isBundle ? @"yes" : @"no", lsProxyCls ? @"yes" : @"no",
+               phUIKit ? @"got" : @"nil", phIdent ? @"got" : @"nil", phBundle ? @"got" : @"nil");
+
+        NSArray<NSString *> *targets = @[@"com.google.chrome.ios", @"com.burbn.instagram", @"net.whatsapp.WhatsApp",
+            @"com.zhiliaoapp.musically", @"com.spotify.client", @"com.facebook.Facebook", @"com.google.ios.youtube",
+            @"com.netflix.Netflix", @"com.openai.chat", @"mega.ios", @"com.linkedin.LinkedIn"];
+        for (NSString *bid in targets) {
+            id proxy = (lsProxyCls && [lsProxyCls respondsToSelector:proxyFactory])
+                ? ((id (*)(id, SEL, id))objc_msgSend)(lsProxyCls, proxyFactory, bid) : nil;
+            if (!proxy) continue;   // not installed on this device
+
+            NSURL *bundleURL = [proxy respondsToSelector:bundleURLSel] ? ((id (*)(id, SEL))objc_msgSend)(proxy, bundleURLSel) : nil;
+
+            NSString *uikit = wq_probe_icon_verdict(wq_raw_icon(bid), phUIKit);
+
+            NSMutableString *lsResult = [NSMutableString new];
+            for (int v = 0; v <= 3; v++) {
+                NSUInteger bytes = 0;
+                NSString *ver = wq_probe_icon_verdict(wq_probe_ls_variant(proxy, v, &bytes), phUIKit);
+                if (![ver isEqualToString:@"nil"]) [lsResult appendFormat:@"%@v%d=%@(%lub)", lsResult.length ? @" " : @"", v, ver, (unsigned long)bytes];
+            }
+            if (!lsResult.length) [lsResult setString:@"nil"];
+
+            NSString *isIdentSmall = wq_probe_icon_verdict(wq_probe_is_render(isIdent, bid, NO, CGSizeMake(60, 60), 3.0), phIdent);
+            NSString *isIdentBig = wq_probe_icon_verdict(wq_probe_is_render(isIdent, bid, NO, CGSizeMake(1024, 1024), 1.0), phIdent);
+            NSString *isBundleVer = bundleURL ? wq_probe_icon_verdict(wq_probe_is_render(isBundle, bundleURL, YES, CGSizeMake(120, 120), 1.0), phBundle) : @"no-url";
+
+            wq_log(@"icon-api probe: %@ uikit=%@ lsData=[%@] isIdent=%@/%@ isBundleURL=%@",
+                   bid, uikit, lsResult, isIdentSmall, isIdentBig, isBundleVer);
+        }
+        wq_log(@"icon-api probe: done");
+    }
+}
+#endif
 
 static UIImage *wq_bundle_icon(NSString *bundleID)
 {
@@ -1143,6 +1263,10 @@ void wq_scan_read(void (^work)(void))
 }
 
 static NSString *const kWQDeletingDisabledPref = @"WQDeletingDisabled";
+
+static NSString *const kWQLoadAppsOffPref = @"WQLoadAppsAutomaticallyOff";
+BOOL wq_load_apps_automatically(void) { return ![NSUserDefaults.standardUserDefaults boolForKey:kWQLoadAppsOffPref]; }
+void wq_set_load_apps_automatically(BOOL on) { [NSUserDefaults.standardUserDefaults setBool:!on forKey:kWQLoadAppsOffPref]; }
 
 BOOL wq_deleting_allowed(void)
 {

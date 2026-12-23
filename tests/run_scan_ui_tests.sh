@@ -55,6 +55,18 @@ xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" windows-relaunch
 wait_marker windows-passed
 xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/windows-relaunched.png"
 xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
+# A bottom bar that went missing comes back (#128).
+xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" bottom-bar
+wait_marker bottom-bar-passed
+xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/bottom-bar.png"
+xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
+# Names for backups (#139) and Favorites (#136).
+xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" names
+wait_marker backup-named
+xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/backup-named.png"
+wait_marker favorite-named
+xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/favorite-named.png"
+xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
 # Minimal Home with Favorites as rows (issue #123), for a look.
 xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" minimal-home
 wait_marker minimal-home-shown
@@ -73,6 +85,37 @@ xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" merge-folder
 wait_marker merge-asked
 xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/merge-folder.png"
 wait_marker merge-done
+xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
+# Moving a folder where one of that name exists asks and merges (#134).
+xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" move-folder
+wait_marker move-asked
+xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/move-folder.png"
+wait_marker move-done
+xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
+# Move's first-time note, Rename first, Delete Permanently, Parent Folder, and
+# App Data that waits for a pull (#135, #138).
+xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" folder-actions
+for shot in delete-asked permanent-asked parent-shown app-data-waiting; do
+    wait_marker "$shot"
+    xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/$shot.png"
+done
+wait_marker folder-actions-done
+xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
+# Search in the plist editor (#126).
+xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" plist-search
+wait_marker plist-search-shown
+xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/plist-search.png"
+wait_marker plist-search-opened
+xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/plist-search-opened.png"
+wait_marker plist-search-done
+xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
+# Get Info locks and unlocks a file (#101).
+xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" lock-file
+wait_marker lock-asked
+xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/lock-file.png"
+wait_marker lock-locked
+xcrun simctl io "$WQ_SIMULATOR_UDID" screenshot "$OUT/lock-locked.png"
+wait_marker lock-done
 xcrun simctl terminate "$WQ_SIMULATOR_UDID" "$BUNDLE"
 # WebP opens as a picture and GIFs play (#129).
 xcrun simctl launch "$WQ_SIMULATOR_UDID" "$BUNDLE" pictures

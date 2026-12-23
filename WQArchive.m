@@ -14,6 +14,11 @@
 
 static const size_t kWQZipChunk = 256 * 1024;
 static const uint32_t kWQZipMax32 = 0xFFFFFFFFu;
+// Sizes and offsets from here on don't fit the plain fields: ZIP64.
+static uint64_t gWQZip64From = 0xFFFFFFFFu;
+#ifdef WQ_ARCHIVE_TESTING
+void wq_zip_test_zip64_from(uint64_t value) { gWQZip64From = value; }
+#endif
 
 @implementation WQArchiveIO
 @end
@@ -118,6 +123,7 @@ static time_t wq_from_dos_time(uint16_t dosTime, uint16_t dosDate)
 @interface WQZipEntry : NSObject
 @property (nonatomic) NSData *name;
 @property (nonatomic) BOOL dir;
+@property (nonatomic) BOOL wide;   // its local header has room for 64-bit sizes
 @property (nonatomic) uint16_t method, time, date;
 @property (nonatomic) uint32_t crc, mode;
 @property (nonatomic) uint64_t csize, usize, offset;
@@ -143,27 +149,34 @@ static BOOL wq_zip_fail(WQZipWriter *w, NSString *message)
     return NO;
 }
 
-static BOOL wq_zip_too_big(WQZipWriter *w)
+static void wq_put64(NSMutableData *d, uint64_t v)
 {
-    return wq_zip_fail(w, WQLocalized(@"The archive would be larger than 4 GB, which isn't supported yet."));
+    wq_put32(d, (uint32_t)v);
+    wq_put32(d, (uint32_t)(v >> 32));
 }
+
+static uint32_t wq_zip_field32(uint64_t v) { return v >= gWQZip64From ? kWQZipMax32 : (uint32_t)v; }
 
 static BOOL wq_zip_local_header(WQZipWriter *w, WQZipEntry *e)
 {
-    if (w->offset >= kWQZipMax32) return wq_zip_too_big(w);
-    if (w->entries.count >= 0xFFFF) return wq_zip_fail(w, WQLocalized(@"Too many items for one ZIP (more than 65535)."));
+    if (w->entries.count >= kWQZipMaxEntries) return wq_zip_fail(w, WQLocalized(@"Too many items for one ZIP (more than 100000)."));
     e.offset = w->offset;
     NSMutableData *h = [NSMutableData dataWithCapacity:30 + e.name.length];
     wq_put32(h, 0x04034b50);
-    wq_put16(h, 20);               // version needed
+    wq_put16(h, e.wide ? 45 : 20);  // version needed
     wq_put16(h, 0x0800);           // UTF-8 names
     wq_put16(h, e.method);
     wq_put16(h, e.time);
     wq_put16(h, e.date);
-    wq_put32(h, 0); wq_put32(h, 0); wq_put32(h, 0);   // crc and sizes, patched later
+    uint32_t size = e.wide ? kWQZipMax32 : 0;
+    wq_put32(h, 0); wq_put32(h, size); wq_put32(h, size);   // crc and sizes, patched later
     wq_put16(h, (uint16_t)e.name.length);
-    wq_put16(h, 0);
+    wq_put16(h, e.wide ? 20 : 0);
     [h appendData:e.name];
+    if (e.wide) {   // ZIP64 extra field: both sizes, patched later
+        wq_put16(h, 0x0001); wq_put16(h, 16);
+        wq_put64(h, 0); wq_put64(h, 0);
+    }
     if (!wq_write_fd(w->out, h.bytes, h.length)) return wq_zip_fail(w, @(strerror(errno)));
     w->offset += h.length;
     [w->entries addObject:e];
@@ -172,8 +185,6 @@ static BOOL wq_zip_local_header(WQZipWriter *w, WQZipEntry *e)
 
 static BOOL wq_zip_add_file(WQZipWriter *w, NSString *path, NSString *name, const struct stat *st)
 {
-    // Known before a byte is read: not after compressing 4 GB of it.
-    if (st && (uint64_t)st->st_size >= kWQZipMax32) return wq_zip_too_big(w);
     int in = w->io.openRead(path);
     if (in < 0 && w->io.skipUnreadable && (errno == EACCES || errno == EPERM)) {
         if ([w->io.expectedUnreadableNames containsObject:path.lastPathComponent]) w->io.expectedUnreadable++;
@@ -185,6 +196,9 @@ static BOOL wq_zip_add_file(WQZipWriter *w, NSString *path, NSString *name, cons
     e.name = [name dataUsingEncoding:NSUTF8StringEncoding];
     e.method = 8;
     e.mode = st->st_mode & 0777;
+    // Decided before the sizes are known, so with room to spare: the file may
+    // grow meanwhile, and what doesn't compress gets slightly larger.
+    e.wide = (uint64_t)st->st_size >= gWQZip64From - gWQZip64From / 16;
     uint16_t t, d; wq_dos_time(st->st_mtimespec.tv_sec, &t, &d); e.time = t; e.date = d;
     if (!wq_zip_local_header(w, e)) { close(in); return NO; }
 
@@ -206,7 +220,11 @@ static BOOL wq_zip_add_file(WQZipWriter *w, NSString *path, NSString *name, cons
         crc = crc32(crc, inBuf, (uInt)n);
         usize += (uint64_t)n;
         w->bytesRead += (unsigned long long)n;
-        if (usize >= kWQZipMax32) { ok = wq_zip_too_big(w); break; }
+        // Grew past what its header has room for while it was read.
+        if (!e.wide && MAX(usize, csize) >= kWQZipMax32 - 2 * kWQZipChunk) {
+            ok = wq_zip_fail(w, WQLocalizedFormat(@"Can't read %@ (%s)", name, strerror(EFBIG)));
+            break;
+        }
         z.next_in = inBuf; z.avail_in = (uInt)n;
         int flush = eof ? Z_FINISH : Z_NO_FLUSH;
         int rc;
@@ -225,11 +243,16 @@ static BOOL wq_zip_add_file(WQZipWriter *w, NSString *path, NSString *name, cons
     close(in);
     if (!ok) return NO;
     w->offset += csize;
-    if (w->offset >= kWQZipMax32) return wq_zip_too_big(w);
     e.crc = (uint32_t)crc; e.csize = csize; e.usize = usize;
-    NSMutableData *patch = [NSMutableData dataWithCapacity:12];
-    wq_put32(patch, e.crc); wq_put32(patch, (uint32_t)csize); wq_put32(patch, (uint32_t)usize);
-    if (pwrite(w->out, patch.bytes, 12, (off_t)e.offset + 14) != 12) return wq_zip_fail(w, @(strerror(errno)));
+    NSMutableData *patch = [NSMutableData dataWithCapacity:16];
+    wq_put32(patch, e.crc);
+    if (!e.wide) { wq_put32(patch, (uint32_t)csize); wq_put32(patch, (uint32_t)usize); }
+    if (pwrite(w->out, patch.bytes, patch.length, (off_t)e.offset + 14) != (ssize_t)patch.length) return wq_zip_fail(w, @(strerror(errno)));
+    if (e.wide) {
+        patch.length = 0;
+        wq_put64(patch, usize); wq_put64(patch, csize);
+        if (pwrite(w->out, patch.bytes, 16, (off_t)(e.offset + 30 + e.name.length + 4)) != 16) return wq_zip_fail(w, @(strerror(errno)));
+    }
     return YES;
 }
 
@@ -269,31 +292,54 @@ static BOOL wq_zip_central_directory(WQZipWriter *w)
     uint64_t cdStart = w->offset;
     NSMutableData *cd = [NSMutableData new];
     for (WQZipEntry *e in w->entries) {
+        // ZIP64 extra field: the values that don't fit, in this order.
+        NSMutableData *extra = [NSMutableData new];
+        if (e.usize >= gWQZip64From) wq_put64(extra, e.usize);
+        if (e.csize >= gWQZip64From) wq_put64(extra, e.csize);
+        if (e.offset >= gWQZip64From) wq_put64(extra, e.offset);
+        uint16_t version = e.wide || extra.length ? 45 : 20;
         wq_put32(cd, 0x02014b50);
-        wq_put16(cd, (3 << 8) | 20);   // made by Unix, ZIP 2.0
-        wq_put16(cd, 20);
+        wq_put16(cd, (3 << 8) | version);   // made by Unix
+        wq_put16(cd, version);
         wq_put16(cd, 0x0800);
         wq_put16(cd, e.method);
         wq_put16(cd, e.time);
         wq_put16(cd, e.date);
         wq_put32(cd, e.crc);
-        wq_put32(cd, (uint32_t)e.csize);
-        wq_put32(cd, (uint32_t)e.usize);
+        wq_put32(cd, wq_zip_field32(e.csize));
+        wq_put32(cd, wq_zip_field32(e.usize));
         wq_put16(cd, (uint16_t)e.name.length);
-        wq_put16(cd, 0); wq_put16(cd, 0); wq_put16(cd, 0); wq_put16(cd, 0);
+        wq_put16(cd, extra.length ? (uint16_t)(extra.length + 4) : 0); wq_put16(cd, 0); wq_put16(cd, 0); wq_put16(cd, 0);
         uint32_t type = e.dir ? S_IFDIR : S_IFREG;
         wq_put32(cd, ((type | e.mode) << 16) | (e.dir ? 0x10 : 0));
-        wq_put32(cd, (uint32_t)e.offset);
+        wq_put32(cd, wq_zip_field32(e.offset));
         [cd appendData:e.name];
+        if (extra.length) {
+            wq_put16(cd, 0x0001); wq_put16(cd, (uint16_t)extra.length);
+            [cd appendData:extra];
+        }
     }
-    uint32_t cdLength = (uint32_t)cd.length;
-    if (cdStart + cd.length >= kWQZipMax32) return wq_zip_too_big(w);
+    uint64_t cdLength = cd.length, count = w->entries.count;
+    if (count >= 0xFFFF || cdLength >= gWQZip64From || cdStart >= gWQZip64From) {
+        uint64_t recordAt = cdStart + cdLength;
+        wq_put32(cd, 0x06064b50);      // ZIP64 end record
+        wq_put64(cd, 44);
+        wq_put16(cd, (3 << 8) | 45); wq_put16(cd, 45);
+        wq_put32(cd, 0); wq_put32(cd, 0);
+        wq_put64(cd, count); wq_put64(cd, count);
+        wq_put64(cd, cdLength);
+        wq_put64(cd, cdStart);
+        wq_put32(cd, 0x07064b50);      // and its locator
+        wq_put32(cd, 0);
+        wq_put64(cd, recordAt);
+        wq_put32(cd, 1);
+    }
     wq_put32(cd, 0x06054b50);
     wq_put16(cd, 0); wq_put16(cd, 0);
-    wq_put16(cd, (uint16_t)w->entries.count);
-    wq_put16(cd, (uint16_t)w->entries.count);
-    wq_put32(cd, cdLength);
-    wq_put32(cd, (uint32_t)cdStart);
+    wq_put16(cd, (uint16_t)MIN(count, 0xFFFFull));
+    wq_put16(cd, (uint16_t)MIN(count, 0xFFFFull));
+    wq_put32(cd, wq_zip_field32(cdLength));
+    wq_put32(cd, wq_zip_field32(cdStart));
     wq_put16(cd, 0);
     if (!wq_write_fd(w->out, cd.bytes, cd.length)) return wq_zip_fail(w, @(strerror(errno)));
     return YES;

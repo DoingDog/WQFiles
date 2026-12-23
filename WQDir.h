@@ -12,6 +12,8 @@ NS_ASSUME_NONNULL_BEGIN
 // Show in Folder: the item with this name is scrolled to and highlighted
 // once the folder has been listed.
 @property (nonatomic, copy, nullable) NSString *revealName;
+// Opened by Show in Folder: a button leads to the folder above (#135).
+@property (nonatomic) BOOL offersParent;
 - (instancetype)initWithPath:(NSString *)path title:(NSString *_Nullable)title;
 @end
 

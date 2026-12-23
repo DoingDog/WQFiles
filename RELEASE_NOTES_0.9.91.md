@@ -1,0 +1,45 @@
+> **Requires:** iOS 15.0 or later (Shortcuts actions: iOS 16). iOS 26 and iOS 27 up to 27.3 beta 1 use worse_query when the signature has an App Group, and hotd0g otherwise; iOS 15 to 18 and iOS 27.3 beta 2+ use hotd0g.
+> **hotd0g needs:** no special entitlement, but the signature must have an application-identifier (needed at least on iOS 16 and 17): with TrollStore or TrollStore Lite, install **WQFiles-trollstore.tipa**, not WQFiles.ipa. On iOS 18 and iOS 27 it needs a FileProvider carrier. See [Signing: hotd0g](https://github.com/kolbicz/WQFiles#signing-hotd0g-ios-161718).
+
+
+# Worse Query Files 0.9.91
+
+ZIPs and shared backups can be larger than 4 GB. Moving a folder can merge it into one with the same name. You can lock a file so nothing changes it, delete files without keeping a copy, search in plist files, and give backups and Favorites your own names.
+
+## New
+
+- **Merge folders when moving (#134):** when a folder with the same name is already there, **Move Here** now asks. Before, it refused the move.
+  - **Merge and Replace** works as in Import Folder: new files are added, files with the same name are replaced, and everything else stays.
+  - Replaced files are backed up first, together in one backup.
+  - The move is checked before anything changes. If it fails later, everything is put back as it was.
+  - The files of a SQLite database move together. A database that's in use isn't moved.
+  - Close the app that uses the files first.
+- **Lock a file (#101):** touch and hold a file, choose **Get Info** and tap **Locked**. Until you unlock it, the file can't be changed, replaced, renamed or deleted, not even by iOS unless it removes the lock.
+  - A tester's locked file in Library/Caches kept its changes after a restart on iOS 27.3.1.
+  - It works for files, not folders. iOS may refuse to lock some files.
+  - The app or iOS service that uses the file may stop working correctly.
+  - Copies and backups of a locked file aren't locked. Cache Cleaner still removes locked files.
+- **Delete Permanently (#135):** next to **Delete**. It keeps no copy in Backups, so it asks a second time. Backups made earlier stay.
+- **Search in plist files (#126):** the search field in the plist editor finds keys and values at every level below the one you're in, up to 500 matches. Tap a match to go to it.
+- **Names for backups (#139):** tap an app in Apps and choose **Rename Backup…**, or touch and hold a backup in App Backups and choose **Rename**. The name is shown with the date, so backups of several accounts are easy to tell apart.
+  - The name stays with the backup when you share it and import it on another device with this version.
+  - Backups from old versions without a backup manifest can't be named.
+- **Names for Favorites (#136):** touch and hold a Favorite and choose **Rename**. The folder itself isn't renamed. Leave the name empty to show the original one again.
+- **Load Apps Automatically (#138):** turn it off in Settings and Apps and App Data no longer read every app when you open them. They show the last list, or stay empty, until you pull down. It's on by default.
+
+## Improved
+
+- **ZIPs over 4 GB (#137):** Compress and sharing a backup or folder no longer stop at 4 GB, and single files can be larger too. A ZIP can hold up to 100,000 items instead of 65,535. The ZIP needs enough free space on the device.
+- **Show in Folder (#135):** an arrow at the top right opens the folder above. Back still leads to the results.
+- **Move and Copy (#135):** the note on how to continue appears only the first time.
+- **Rename (#138)** is first in the touch and hold menu.
+
+## Translations
+
+- Everything new is translated in every language.
+
+## Credit
+
+TEKHD asked for ZIPs over 4 GB ([#137](https://github.com/kolbicz/WQFiles/issues/137)). whatthesigmafeinfin asked to merge folders when moving, and tested it ([#134](https://github.com/kolbicz/WQFiles/issues/134)). jhzhang09 asked for locking files, and tested it ([#101](https://github.com/kolbicz/WQFiles/issues/101)). Bionicblood asked for permanent delete, the button to the folder above and fewer notes ([#135](https://github.com/kolbicz/WQFiles/issues/135)). heinekenpsx asked for search in plist files ([#126](https://github.com/kolbicz/WQFiles/issues/126)). wcn666 asked for names for backups ([#139](https://github.com/kolbicz/WQFiles/issues/139)). 001-001haha asked for names for Favorites ([#136](https://github.com/kolbicz/WQFiles/issues/136)). yakknn asked for Rename at the top and for optional app loading ([#138](https://github.com/kolbicz/WQFiles/issues/138)).
+
+Sandbox escapes: worse_query by forcequit ([@forcequitOS](https://x.com/forcequitOS)) and hotd0g by lost ([@lost_fnm](https://x.com/lost_fnm)), both GPL-3.0-or-later.

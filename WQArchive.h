@@ -6,8 +6,8 @@
 //  read through a small I/O table, so the same code works on other apps'
 //  containers (through WQAccess) and on plain files in host tests.
 //
-//  Writing: ZIP files up to 4 GB with at most 65535 entries. Reading also
-//  understands ZIP64. Extraction never creates symbolic links, refuses entry
+//  Reading and writing use ZIP64 where the plain format ends (4 GB, 65535
+//  entries), up to kWQZipMaxEntries entries. Extraction never creates symbolic links, refuses entry
 //  names that would leave the target folder, checks every entry's size and
 //  CRC, and writes only into the (local, empty) folder it is given.
 //
@@ -52,7 +52,8 @@ WQArchiveIO *wq_archive_posix_io(void);
 // The POSIX error behind a Foundation file error (EIO when there is none).
 int wq_archive_errno(NSError *_Nullable error);
 
-// Extraction limits, checked before anything is written: number of entries,
+// Extraction limits, checked before anything is written (the number of entries
+// also when writing, so WQ Files can open its own ZIPs): number of entries,
 // path components and bytes of one entry's relative path.
 enum { kWQZipMaxEntries = 100000, kWQZipMaxPathDepth = 128, kWQZipMaxPathBytes = 1024 };
 
@@ -67,6 +68,11 @@ typedef void (^WQArchiveProgress)(unsigned long long bytes);
 BOOL wq_zip_write(NSArray<NSString *> *paths, NSString *zipPath, WQArchiveIO *io,
                   WQArchiveCancelled _Nullable cancelled, WQArchiveProgress _Nullable progress,
                   NSUInteger *_Nullable skipped, NSString *_Nullable *_Nullable errorText);
+
+#ifdef WQ_ARCHIVE_TESTING
+// Sizes and offsets from `value` on use ZIP64 fields (normally 0xFFFFFFFF).
+void wq_zip_test_zip64_from(uint64_t value);
+#endif
 
 // Extracts the ZIP at zipPath (read through io) into the existing local folder
 // outDir. Refuses archives that would unpack to more than maxBytes, encrypted

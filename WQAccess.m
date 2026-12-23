@@ -26,6 +26,7 @@
 #import <string.h>
 #import <stdatomic.h>
 #import <sys/attr.h>
+#import <fts.h>
 #import <sys/clonefile.h>
 #import <sys/stat.h>
 #import <sys/mount.h>
@@ -135,7 +136,17 @@ typedef struct __SecTask *SecTaskRef;
 extern SecTaskRef SecTaskCreateFromSelf(CFAllocatorRef allocator);
 extern CFTypeRef SecTaskCopyValueForEntitlement(SecTaskRef task, CFStringRef entitlement, CFErrorRef *error);
 
-static int64_t wq_query_token_ex(NSString *group, BOOL altFlags, BOOL consumeIt, NSString **covered);
+// worse_query's query flags. The legacy extended probe adds includePath too
+// (the class-7 Caches symlink then resolves to the target, as Splork/Gester
+// describe).
+static const uint64_t kWQTokenFlagsStandard = 0x0000008000000000ULL;
+static const uint64_t kWQTokenFlagsAlt = 0x0000000800000000ULL;
+static const uint64_t kWQTokenFlagsIncludePath = 0x0000008100000000ULL;
+// The 27.3+ root-swap route adds includeInfo and includeCreator on top of
+// type3 + includePath (Splork). Used only by the opt-in Stage 2 probe.
+static const uint64_t kWQTokenFlagsRootSwap = 0x000000A300000000ULL;
+
+static int64_t wq_query_token_ex(NSString *group, uint64_t flags, BOOL consumeIt, NSString **covered);
 
 // The App Group folder a token is issued for, read from an unused token
 // (its last field is ".../AppGroup/<UUID>/Library/Caches"). Under
@@ -145,7 +156,7 @@ static NSString *wq_token_group_root(NSString *group)
 {
     for (int alt = 0; alt < 2; alt++) {
         NSString *covered = nil;
-        (void)wq_query_token_ex(group, alt == 1, NO, &covered);
+        (void)wq_query_token_ex(group, alt ? kWQTokenFlagsAlt : kWQTokenFlagsStandard, NO, &covered);
         NSString *root = WQGroupRootFromTokenPath(covered);
         if (root) return root;
     }
@@ -303,14 +314,9 @@ typedef const char *(*co_get_id_fn)(void *);
 
 static void wq_release_handle(int64_t handle);
 
-static int64_t wq_query_token(NSString *group, BOOL altFlags)
-{
-    return wq_query_token_ex(group, altFlags, YES, NULL);
-}
-
 // `consumeIt` NO: only ask, for *covered (the path the token is issued for,
 // its last field) without using the token.
-static int64_t wq_query_token_ex(NSString *group, BOOL altFlags, BOOL consumeIt, NSString **covered)
+static int64_t wq_query_token_ex(NSString *group, uint64_t flags, BOOL consumeIt, NSString **covered)
 {
     if (covered) *covered = nil;
     static void *mgr;
@@ -346,7 +352,7 @@ static int64_t wq_query_token_ex(NSString *group, BOOL altFlags, BOOL consumeIt,
         xpc_object_t ident = xpc_string_create(group.UTF8String);
         setGroups(query, ident);
         setPart(query, 3);   // Library/Caches
-        setFlags(query, altFlags ? 0x0000000800000000ULL : 0x0000008000000000ULL);
+        setFlags(query, flags);
         void *result = single(query);
         // Once, for the Log: the container the token is issued for. It must
         // be the folder whose Library/Caches was swapped (LiveContainer, #65).
@@ -364,7 +370,9 @@ static int64_t wq_query_token_ex(NSString *group, BOOL altFlags, BOOL consumeIt,
             described++;
             NSString *text = @(token) ?: @"";
             NSRange cut = [text rangeOfString:@";"];
-            wq_log(@"grant: token (%@ flags) covers: %@", altFlags ? @"other" : @"standard",
+            NSString *which = flags == kWQTokenFlagsStandard ? @"standard" :
+                              flags == kWQTokenFlagsAlt ? @"other" : @"includePath";
+            wq_log(@"grant: token (%@ flags 0x%llx) covers: %@", which, (unsigned long long)flags,
                    cut.location == NSNotFound ? @"(unreadable)" : [text substringFromIndex:NSMaxRange(cut)]);
         }
         if (token && covered) {
@@ -457,8 +465,9 @@ static void wq_log_recovery_failure(NSString *libraryPath, int error, NSString *
     wq_log(@"token cache recovery failed: %@; preserved contents retained. Every folder outside WQ Files is refused until this is repaired: Settings → Reset Access Cache.", line);
 }
 
-static int64_t wq_query(NSString *target, BOOL altFlags)
+static int64_t wq_query_flags_covered(NSString *target, uint64_t flags, NSString **covered)
 {
+    if (covered) *covered = nil;
     // worse_query does not exist before iOS 26. Never touch its App Group
     // cache swap there: on iOS 17/18 hotd0g is the only route.
     if (NSProcessInfo.processInfo.operatingSystemVersion.majorVersion < 26) return -1;
@@ -487,7 +496,7 @@ static int64_t wq_query(NSString *target, BOOL altFlags)
         // Keep the exact Caches swap point required by worse_query, but preserve
         // its original inode and nested contents. Next acquisition recovers an
         // interrupted swap from the durable marker, before doing another query.
-        if (WQCacheSwapBegin(library, target)) handle = wq_query_token(group, altFlags);
+        if (WQCacheSwapBegin(library, target)) handle = wq_query_token_ex(group, flags, YES, covered);
         else {
             // Library/Caches isn't in a state a query can start from, e.g. a
             // link another worse_query app sharing the App Group left behind
@@ -516,6 +525,11 @@ static int64_t wq_query(NSString *target, BOOL altFlags)
         close(library);
     }
     return handle;
+}
+
+static int64_t wq_query(NSString *target, BOOL altFlags)
+{
+    return wq_query_flags_covered(target, altFlags ? kWQTokenFlagsAlt : kWQTokenFlagsStandard, NULL);
 }
 
 BOOL wq_reset_access_cache(NSString **errorText)
@@ -962,6 +976,378 @@ static BOOL wq_grant_unchecked(NSString *path)
     return NO;
 }
 
+#pragma mark - Stage 0 extended-scope probe
+
+static int wq_probe_count_entries(NSString *path, int *outError)
+{
+    DIR *dir = opendir(path.fileSystemRepresentation);
+    if (!dir) { if (outError) *outError = errno ?: EIO; return -1; }
+    int count = 0;
+    struct dirent *entry;
+    while ((entry = readdir(dir))) {
+        if (!strcmp(entry->d_name, ".") || !strcmp(entry->d_name, "..")) continue;
+        count++;
+    }
+    int error = errno;
+    closedir(dir);
+    if (outError) *outError = error;
+    return count;
+}
+
+// One probe target: ask with the given flags, then open/list only. No target
+// content is read or written; the temporary App Group Caches swap is the one
+// the existing worse_query path already performs.
+static void wq_probe_one(NSString *target, uint64_t flags, NSString *kind)
+{
+    struct stat st;
+    BOOL exists = lstat(target.fileSystemRepresentation, &st) == 0;
+    int statError = exists ? 0 : errno;
+    NSString *covered = nil;
+    [gGrantAcquireLock lock];
+    int64_t handle = wq_query_flags_covered(target, flags, &covered);
+    [gGrantAcquireLock unlock];
+
+    int openError = 0;
+    int fd = open(target.fileSystemRepresentation, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
+    if (fd >= 0) close(fd); else openError = errno ?: EIO;
+
+    int listError = 0;
+    int entries = -1;
+    if (handle >= 0 || fd >= 0) entries = wq_probe_count_entries(target, &listError);
+    NSString *listSuffix = entries >= 0 ? @""
+        : (handle < 0 && fd < 0) ? @" (no token)" : [NSString stringWithFormat:@" (%@)", wq_errno(listError)];
+    wq_log(@"extended probe: [%@] %@ flags=0x%llx exists=%d%@ handle=%lld covered=%@ open=%d%@ entries=%d%@",
+           kind, target, (unsigned long long)flags, exists,
+           exists ? @"" : [NSString stringWithFormat:@" (%@)", wq_errno(statError)],
+           (long long)handle, covered.length ? covered : @"-", fd >= 0,
+           fd >= 0 ? @"" : [NSString stringWithFormat:@" (%@)", wq_errno(openError)],
+           entries, listSuffix);
+    if (handle >= 0) wq_release_handle(handle);
+}
+
+#pragma mark - Stage 2 extended-scope probe (iOS 27.3+ App Group root swap)
+
+// Where the probe records an in-progress root swap, so a crash is
+// recoverable. In the app's own Documents, which stays writable whatever the
+// group container is doing.
+static NSString *wq_rootswap_record_path(void)
+{
+    NSString *docs = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+    return docs.length ? [docs stringByAppendingPathComponent:@".wq-rootswap-recover.plist"] : nil;
+}
+
+// Restore a root swap left behind by an interrupted earlier run. Needs write
+// access to the App Group parent, which on 27.3+ is a hotd0g grant. Safe to
+// call when there is nothing to recover.
+static void wq_rootswap_recover(void)
+{
+    NSString *recordPath = wq_rootswap_record_path();
+    NSData *data = recordPath ? [NSData dataWithContentsOfFile:recordPath] : nil;
+    if (!data.length) return;
+    id record = [NSPropertyListSerialization propertyListWithData:data options:0 format:NULL error:nil];
+    NSString *parent = [record isKindOfClass:NSDictionary.class] ? record[@"Parent"] : nil;
+    NSString *uuid = [record isKindOfClass:NSDictionary.class] ? record[@"GroupID"] : nil;
+    NSString *backup = [record isKindOfClass:NSDictionary.class] ? record[@"Backup"] : nil;
+    if (![parent isKindOfClass:NSString.class] || ![uuid isKindOfClass:NSString.class] || ![backup isKindOfClass:NSString.class]) {
+        [NSFileManager.defaultManager removeItemAtPath:recordPath error:nil];
+        return;
+    }
+    int64_t grant = wq_hotdog_grant_handle(parent);
+    int dir = WQOpenDirectoryNoLinks(parent);
+    if (dir >= 0) {
+        BOOL ok = WQRootSwapRestore(dir, uuid, backup);
+        wq_log(@"root-swap probe: startup recovery of %@ in %@: %@", uuid, parent, ok ? @"restored" : wq_errno(errno));
+        if (ok) [NSFileManager.defaultManager removeItemAtPath:recordPath error:nil];
+        close(dir);
+    } else {
+        wq_log(@"root-swap probe: startup recovery could not open %@ (%@); the real container is kept as the backup", parent, wq_errno(errno));
+    }
+    if (grant >= 0) wq_release_handle(grant);
+}
+
+// One 27.3+ probe: point the group root at `container`, ask for a class-7
+// part-3 token with the root-swap flags, then restore the group root. Opens
+// and lists the target's Library/Caches read-only; never writes to it.
+static void wq_rootswap_probe_one(NSString *parent, NSString *uuid, NSString *group, NSString *container, NSString *kind)
+{
+    NSString *recordPath = wq_rootswap_record_path();
+    NSString *cachesPath = [container stringByAppendingPathComponent:@"Library/Caches"];
+    struct stat st;
+    BOOL exists = lstat(container.fileSystemRepresentation, &st) == 0;
+
+    int64_t handle = -1;
+    NSString *covered = nil, *backup = nil;
+    BOOL swapped = NO, restored = NO;
+    int dirError = 0, beginError = 0;
+    [gGrantAcquireLock lock];
+    // The swap renames the app's own group root, which needs write access to
+    // the App Group parent. On 27.3+ worse_query is patched, so that write
+    // comes from hotd0g: grant the parent first and hold it across the swap.
+    int64_t parentGrant = wq_hotdog_grant_handle(parent);
+    int dir = WQOpenDirectoryNoLinks(parent);
+    if (dir < 0) dirError = errno;
+    if (dir >= 0) {
+        backup = [uuid stringByAppendingString:[NSString stringWithUTF8String:WQRootSwapSuffix]];
+        (void)WQRootSwapRestore(dir, uuid, backup);   // clear any stale swap first
+        NSDictionary *record = @{ @"Format": @1, @"Parent": parent, @"GroupID": uuid, @"Backup": backup, @"Container": container };
+        NSData *recordData = [NSPropertyListSerialization dataWithPropertyList:record format:NSPropertyListBinaryFormat_v1_0 options:0 error:nil];
+        if (recordPath && recordData) [recordData writeToFile:recordPath options:NSDataWritingAtomic error:nil];
+        swapped = WQRootSwapBegin(dir, uuid, container, &backup);
+        if (!swapped) beginError = errno;
+        if (swapped) {
+            handle = wq_query_token_ex(group, kWQTokenFlagsRootSwap, YES, &covered);
+            restored = WQRootSwapRestore(dir, uuid, backup);
+            if (!restored)
+                wq_log(@"root-swap probe: COULD NOT RESTORE the group root %@ in %@ (%@); the real container is preserved as %@. Reset Access Cache or reinstall the probe build.",
+                       uuid, parent, wq_errno(errno), backup);
+        }
+        if ((restored || !swapped) && recordPath) [NSFileManager.defaultManager removeItemAtPath:recordPath error:nil];
+        close(dir);
+    }
+    if (parentGrant >= 0) wq_release_handle(parentGrant);
+    [gGrantAcquireLock unlock];
+
+    // Try to open and list the target's Caches whether or not a token was
+    // issued: some system groups (the lsd icon cache) are already reachable
+    // without one, and that is worth recording too.
+    int openError = 0;
+    int fd = open(cachesPath.fileSystemRepresentation, O_RDONLY | O_DIRECTORY | O_NONBLOCK | O_CLOEXEC);
+    if (fd >= 0) close(fd); else openError = errno ?: EIO;
+    int listError = 0, entries = -1;
+    if (fd >= 0 || handle >= 0) entries = wq_probe_count_entries(cachesPath, &listError);
+    if (handle >= 0) wq_release_handle(handle);
+
+    NSString *swapSuffix = swapped ? @"" : (dir < 0 ? [NSString stringWithFormat:@" (parent %@)", wq_errno(dirError)]
+                                                     : [NSString stringWithFormat:@" (begin %@)", wq_errno(beginError)]);
+    wq_log(@"root-swap probe: [%@] %@ exists=%d swap=%d%@ restore=%d handle=%lld covered=%@ cachesOpen=%d%@ entries=%d%@",
+           kind, container, exists, swapped, swapSuffix, restored, (long long)handle,
+           covered.length ? covered : @"-", fd >= 0,
+           fd >= 0 ? @"" : [NSString stringWithFormat:@" (%@)", wq_errno(openError)],
+           entries, entries >= 0 ? @"" : [NSString stringWithFormat:@" (%@)", wq_errno(listError)]);
+}
+
+// A short guess at a file's type from its first bytes, for the icon-cache
+// walk: enough to tell a SQLite store, a plist, a PNG or an asset catalog
+// apart so we know how the icon cache is laid out.
+static NSString *wq_sniff_magic(const unsigned char *b, ssize_t n)
+{
+    if (n <= 0) return @"empty";
+    if (n >= 15 && memcmp(b, "SQLite format 3", 15) == 0) return @"sqlite";
+    if (n >= 6 && memcmp(b, "bplist", 6) == 0) return @"bplist";
+    if (n >= 5 && memcmp(b, "<?xml", 5) == 0) return @"xml";
+    if (n >= 8 && memcmp(b, "\x89PNG\r\n\x1a\n", 8) == 0) return @"png";
+    if (n >= 8 && memcmp(b, "BOMStore", 8) == 0) return @"car/bom";
+    if (n >= 4 && memcmp(b, "\xfa\xde\x0c", 3) == 0) return @"signature";
+    NSMutableString *hex = [NSMutableString stringWithString:@"bytes "];
+    for (ssize_t i = 0; i < n && i < 8; i++) [hex appendFormat:@"%02x", b[i]];
+    return hex;
+}
+
+// Read-only walk of the LaunchServices icon cache, which is reachable on
+// 27.3.1 without any token (the extended probe shows open=1). Logs the tree,
+// file sizes and magic bytes so we can see how app icons are stored, without
+// swapping anything or writing. Bounded in entries and depth.
+static void wq_probe_icon_cache(void)
+{
+    NSString *root = @"/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.lsd.iconscache";
+    wq_log(@"icon-cache probe: walking %@ (read-only, no token)", root);
+    NSMutableArray<NSArray *> *stack = [NSMutableArray arrayWithObject:@[root, @0]];
+    int logged = 0;
+    const int kMaxEntries = 250, kMaxDepth = 5, kMaxChildren = 80;
+    while (stack.count && logged < kMaxEntries) {
+        NSArray *item = stack.lastObject;
+        [stack removeLastObject];
+        NSString *path = item[0];
+        int depth = [item[1] intValue];
+        struct stat st;
+        if (lstat(path.fileSystemRepresentation, &st) != 0) continue;
+        NSString *rel = path.length > root.length ? [path substringFromIndex:root.length + 1] : @".";
+        if (S_ISLNK(st.st_mode)) {
+            char link[1024];
+            ssize_t n = readlink(path.fileSystemRepresentation, link, sizeof(link) - 1);
+            link[n > 0 ? n : 0] = 0;
+            wq_log(@"icon-cache probe: [link] %@ -> %s", rel, link);
+            logged++;
+        } else if (S_ISDIR(st.st_mode)) {
+            // A refusal distinguishes the two walls: EPERM (sandbox), which a
+            // grant may lift, from EACCES (Unix permissions), which it cannot.
+            // Request the app's normal grant and retry, and say whether it got
+            // in, so we know if the icon files are reachable at all.
+            NSString *note = @"";
+            DIR *dir = opendir(path.fileSystemRepresentation);
+            if (!dir && (errno == EPERM || errno == EACCES)) {
+                int first = errno;
+                BOOL granted = wq_grant(path);
+                dir = opendir(path.fileSystemRepresentation);
+                note = dir ? @" (opened after grant)"
+                           : [NSString stringWithFormat:@" (%@; grant %@)", wq_errno(first), granted ? @"did not help" : @"refused"];
+            }
+            if (!dir) {
+                wq_log(@"icon-cache probe: [dir] %@%@", rel, note.length ? note : [NSString stringWithFormat:@" (%@)", wq_errno(errno)]);
+                logged++;
+                // Listing a folder needs read permission; opening a file inside
+                // it by name needs only search. A mode-711 cache folder blocks
+                // the list above yet may still hand over store.index/.isdata by
+                // name, which is how the icon-cache reader gets third-party
+                // icons. Test that directly with the names the reader uses.
+                for (NSString *known in @[@"store.index", @"store-source-registry.map"]) {
+                    NSString *child = [path stringByAppendingPathComponent:known];
+                    unsigned char head[16] = {0};
+                    int cfd = open(child.fileSystemRepresentation, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+                    if (cfd < 0 && (errno == EPERM || errno == EACCES) && wq_grant(child))
+                        cfd = open(child.fileSystemRepresentation, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+                    struct stat cst;
+                    BOOL haveSize = cfd >= 0 && fstat(cfd, &cst) == 0;
+                    ssize_t got = cfd >= 0 ? read(cfd, head, sizeof(head)) : -1;
+                    if (cfd >= 0) close(cfd);
+                    if (got >= 0)
+                        wq_log(@"icon-cache probe: [named] %@/%@ %lld bytes %@", rel, known, haveSize ? (long long)cst.st_size : -1LL, wq_sniff_magic(head, got));
+                    else
+                        wq_log(@"icon-cache probe: [named] %@/%@ (%@)", rel, known, wq_errno(errno));
+                    logged++;
+                }
+                continue;
+            }
+            NSMutableArray<NSString *> *children = [NSMutableArray new];
+            struct dirent *e;
+            while ((e = readdir(dir))) {
+                if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..")) continue;
+                [children addObject:@(e->d_name)];
+            }
+            closedir(dir);
+            wq_log(@"icon-cache probe: [dir] %@ (%lu entries)%@", rel, (unsigned long)children.count, note);
+            logged++;
+            if (depth < kMaxDepth) {
+                NSUInteger pushed = MIN(children.count, (NSUInteger)kMaxChildren);
+                for (NSUInteger i = 0; i < pushed; i++)
+                    [stack addObject:@[[path stringByAppendingPathComponent:children[i]], @(depth + 1)]];
+            }
+        } else if (S_ISREG(st.st_mode)) {
+            unsigned char head[16] = {0};
+            NSString *note = @"";
+            int fd = open(path.fileSystemRepresentation, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+            if (fd < 0 && (errno == EPERM || errno == EACCES)) {
+                int first = errno;
+                BOOL granted = wq_grant(path);
+                fd = open(path.fileSystemRepresentation, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+                note = fd >= 0 ? @" (read after grant)"
+                               : [NSString stringWithFormat:@" (%@; grant %@)", wq_errno(first), granted ? @"did not help" : @"refused"];
+            }
+            ssize_t got = fd >= 0 ? read(fd, head, sizeof(head)) : -1;
+            if (fd >= 0) close(fd);
+            NSString *kind = got >= 0 ? wq_sniff_magic(head, got) : (note.length ? @"-" : wq_errno(errno));
+            wq_log(@"icon-cache probe: [file] %@ %lld bytes %@%@", rel, (long long)st.st_size, kind, note);
+            logged++;
+        }
+    }
+    wq_log(@"icon-cache probe: done (%d entries logged%@)", logged, logged >= kMaxEntries ? @", truncated" : @"");
+}
+
+// Stage 0/2 diagnostic. Compile with -DWQ_SPLORK_PROBE and launch; Health
+// calls this once. The legacy includePath probes cover iOS 26-27.2; on 27.3+
+// those are expected to fail and the Stage 2 App Group root swap is tried
+// instead. Read-only throughout: it never writes to any probed target.
+void wq_probe_extended_scopes(NSArray<NSString *> *extraTargets)
+{
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        NSOperatingSystemVersion os = NSProcessInfo.processInfo.operatingSystemVersion;
+        wq_log(@"extended probe: start iOS %ld.%ld.%ld; legacy class-7/part-3 includePath=0x%llx, read-only",
+               (long)os.majorVersion, (long)os.minorVersion, (long)os.patchVersion,
+               (unsigned long long)kWQTokenFlagsIncludePath);
+        if (os.majorVersion < 26) {
+            wq_log(@"extended probe: skipped (the probe covers iOS 26 and later)");
+            return;
+        }
+        NSString *group = wq_app_group();
+        if (!group.length) {
+            wq_log(@"extended probe: skipped (no App Group)");
+            return;
+        }
+        wq_log(@"extended probe: App Group %@", group);
+        if (os.majorVersion == 27 && os.minorVersion >= 3)
+            wq_log(@"extended probe: iOS 27.3+ canonicalizes the legacy Caches symlink; this only records the legacy result");
+        wq_grants_init();
+
+        // Controls: the same query with the existing standard flags, then
+        // with includePath. If includePath breaks these, the probe flags are
+        // not the issue; a failure only on the system targets is the result.
+        NSString *appData = @"/private/var/mobile/Containers/Data/Application";
+        NSString *appGroups = @"/private/var/mobile/Containers/Shared/AppGroup";
+        wq_probe_one(appData, kWQTokenFlagsStandard, @"control standard");
+        wq_probe_one(appData, kWQTokenFlagsIncludePath, @"control includePath");
+        wq_probe_one(appGroups, kWQTokenFlagsStandard, @"control standard");
+        wq_probe_one(appGroups, kWQTokenFlagsIncludePath, @"control includePath");
+
+        // The targets Stage 1 would add. The bundle parent is the useful
+        // one; a real bundle below it tells us whether a child path works
+        // when the parent does not.
+        wq_probe_one(@"/private/var/containers/Bundle/Application", kWQTokenFlagsIncludePath, @"app bundles");
+        for (NSString *target in extraTargets) {
+            if (![target isKindOfClass:NSString.class]) continue;
+            NSString *normalized = wq_norm(target);
+            if ([normalized hasPrefix:@"/private/var/containers/Bundle/Application/"])
+                wq_probe_one(normalized, kWQTokenFlagsIncludePath, @"bundle child");
+        }
+
+        wq_probe_one(@"/private/var/containers/Data/System", kWQTokenFlagsIncludePath, @"system data");
+        wq_probe_one(@"/private/var/containers/Shared/SystemGroup", kWQTokenFlagsIncludePath, @"system groups");
+
+        NSArray<NSString *> *groupRoot = @[
+            @"systemgroup.com.apple.lsd.iconscache",
+            @"systemgroup.com.apple.osanalytics",
+            @"systemgroup.com.apple.configurationprofiles",
+            @"systemgroup.com.apple.mobilegestaltcache",
+            @"systemgroup.com.apple.ManagedSettings",
+            @"systemgroup.com.apple.lsd.identifiers",
+        ];
+        for (NSString *name in groupRoot) {
+            NSString *target = [@"/private/var/containers/Shared/SystemGroup" stringByAppendingPathComponent:name];
+            wq_probe_one(target, kWQTokenFlagsIncludePath, @"system group child");
+        }
+        wq_probe_one(@"/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.mobilegestaltcache/Library/Caches",
+                    kWQTokenFlagsIncludePath, @"mobilegestalt caches");
+        wq_probe_one(@"/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.lsd.iconscache/Library/Caches",
+                    kWQTokenFlagsIncludePath, @"lsd icon caches");
+        wq_probe_one(@"/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.osanalytics/Library/Logs/CrashReporter",
+                    kWQTokenFlagsIncludePath, @"crash logs");
+
+        // The LaunchServices icon cache opens without a token (open=1 above),
+        // so walk it directly to see how app icons are stored.
+        wq_probe_icon_cache();
+
+        // Stage 2: the iOS 27.3+ App Group root swap. The legacy probes above
+        // fail there (the Caches symlink is canonicalized away), so this is
+        // the only route that can reach a system group's Caches on 27.3+. It
+        // briefly replaces WQ Files' own group root, so it never runs under
+        // LiveContainer (whose active group must not be swapped) and recovers
+        // any interrupted earlier run first.
+        if (os.majorVersion == 27 && os.minorVersion >= 3) {
+            wq_rootswap_recover();
+            NSString *root = WQCanonicalVarPath(wq_group_root(group));
+            NSString *parent = root.stringByDeletingLastPathComponent;
+            NSString *uuid = root.lastPathComponent;
+            if (getenv("LC_HOME_PATH")) {
+                wq_log(@"root-swap probe: skipped under LiveContainer (the active App Group must not be swapped)");
+            } else if (!root.length || ![parent hasSuffix:@"/Containers/Shared/AppGroup"] || uuid.length < 1) {
+                wq_log(@"root-swap probe: skipped (group root %@ is not a plain App Group container)", root ?: @"(none)");
+            } else {
+                wq_log(@"root-swap probe: start iOS %ld.%ld.%ld; class-7/part-3 flags=0x%llx, read-only; group root %@",
+                       (long)os.majorVersion, (long)os.minorVersion, (long)os.patchVersion,
+                       (unsigned long long)kWQTokenFlagsRootSwap, root);
+                for (NSString *name in @[@"systemgroup.com.apple.mobilegestaltcache",
+                                         @"systemgroup.com.apple.lsd.iconscache",
+                                         @"systemgroup.com.apple.osanalytics",
+                                         @"systemgroup.com.apple.configurationprofiles"]) {
+                    NSString *container = [@"/private/var/containers/Shared/SystemGroup" stringByAppendingPathComponent:name];
+                    wq_rootswap_probe_one(parent, uuid, group, container, name);
+                }
+            }
+        }
+        wq_log(@"extended probe: done");
+    });
+}
+
 static BOOL wq_is_denied(int err) { return err == EPERM || err == EACCES; }
 
 #pragma mark - Backups
@@ -1026,6 +1412,9 @@ static BOOL wq_holds_backup_storage(NSString *path)
     return NO;
 }
 
+// The flags with which an owner locks a file: changed or removed by nobody.
+static const uint32_t kWQUserLocks = UF_IMMUTABLE | UF_APPEND;
+
 static int wq_open(NSString *path, int flags, mode_t mode);
 static int wq_open_directory_flags(NSString *path, int flags);
 
@@ -1077,6 +1466,9 @@ static NSString *wq_new_backup_stamp(void)
     return stamp;
 }
 
+// In place of a unit's stamp: Delete Permanently, which makes no backup.
+static NSString *const kWQNoBackupStamp = @"no-backup";
+
 // Backs up the open file into Backups/<stamp>/<original path>. `unitStamp`
 // puts several files into one unit (a deleted folder); nil makes a new one.
 static BOOL wq_backup_fd(NSString *path, int fd, NSString *unitStamp, NSString **backupPath, NSString **errorText)
@@ -1089,6 +1481,7 @@ static BOOL wq_backup_fd(NSString *path, int fd, NSString *unitStamp, NSString *
         if (errorText) *errorText = WQLocalized(@"The path is invalid or belongs to backup storage.");
         return NO;
     }
+    if (unitStamp == kWQNoBackupStamp) return YES;
     NSString *stamp = unitStamp ?: wq_new_backup_stamp();
     if (!stamp) {
         if (errorText) *errorText = WQLocalized(@"Cannot allocate a backup name.");
@@ -1122,6 +1515,8 @@ static BOOL wq_backup_fd(NSString *path, int fd, NSString *unitStamp, NSString *
         int cloned = openat(parent, name, O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
         struct stat clonedStat = {0}, sourceStat = {0};
         BOOL opened = cloned >= 0 && fstat(cloned, &clonedStat) == 0 && fstat(fd, &sourceStat) == 0;
+        // A clone keeps the original's lock; a locked backup could not be removed.
+        if (opened && (clonedStat.st_flags & kWQUserLocks)) fchflags(cloned, clonedStat.st_flags & ~kWQUserLocks);
         if (!opened) error = wq_errno(errno);
         else if (clonedStat.st_size != sourceStat.st_size) error = WQLocalized(@"Backup copy failed.");   // no errno to report
         else if (fsync(cloned) != 0) error = wq_errno(errno);
@@ -1189,6 +1584,15 @@ NSString *wq_backup_original_path(NSString *backupPath)
 }
 
 #pragma mark - File operations
+
+// Why a locked file can't be changed, replaced, moved or deleted, or nil. The
+// kernel refuses all of that with a bare EPERM, for its owner too.
+static NSString *wq_lock_refusal(NSString *path)
+{
+    struct stat st;
+    if (lstat(path.fileSystemRepresentation, &st) != 0 || !S_ISREG(st.st_mode) || !(st.st_flags & UF_IMMUTABLE)) return nil;
+    return WQLocalizedFormat(@"“%@” is locked. Unlock it in Get Info first.", path.lastPathComponent);
+}
 
 static NSDictionary<NSString *, NSNumber *> *wq_version_for_stat(const struct stat *st)
 {
@@ -1430,6 +1834,14 @@ static BOOL wq_mutation_open_set(NSString *path, NSDictionary *expected, WQMutat
     if (!WQAbsolutePathGrammar(WQCanonicalVarPath(path))) { if (errorText) *errorText = WQLocalized(@"Invalid file path"); return NO; }
     if (wq_is_backup_storage_path(path)) {
         if (errorText) *errorText = WQLocalized(@"Backup storage cannot be overwritten or deleted through the file browser.");
+        return NO;
+    }
+    // First: opening a locked file for writing fails with a bare EPERM, and a
+    // delete would back it up before it fails.
+    NSString *locked = wq_lock_refusal(path);
+    if (locked) {
+        wq_log(@"%@: locked", path);
+        if (errorText) *errorText = locked;
         return NO;
     }
     NSString *parent = path.stringByDeletingLastPathComponent;
@@ -2043,7 +2455,7 @@ NSString *wq_permission_hint(NSString *path, BOOL forWriting)
 
 NSString *wq_write_refusal(NSString *path)
 {
-    NSString *permissionHint = wq_permission_hint(path, YES);
+    NSString *permissionHint = wq_lock_refusal(path) ?: wq_permission_hint(path, YES);
     if (permissionHint) return permissionHint;
     if (wq_is_backup_storage_path(path)) return nil;   // the editors refuse those themselves
     int parent = wq_open_directory_flags(path.stringByDeletingLastPathComponent, O_SEARCH);
@@ -2477,7 +2889,7 @@ static BOOL wq_delete_regular_at(int dir, NSString *path, const struct stat *st,
         if (errorText) *errorText = wq_errno(err);
         return NO;
     }
-    NSString *refusal = wq_sqlite_family_refusal(path);
+    NSString *refusal = wq_lock_refusal(path) ?: wq_sqlite_family_refusal(path);
     if (refusal) {
         wq_mutation_close(&mutation);
         if (errorText) *errorText = refusal;
@@ -2700,8 +3112,8 @@ static BOOL wq_tree_remove(int parent, NSString *parentPath, const struct stat *
     return YES;
 }
 
-BOOL wq_delete_tree_expecting(NSString *path, NSDictionary<NSString *, NSNumber *> *identity, BOOL (^cancelled)(void),
-                              void (^progress)(NSUInteger deleted), NSUInteger *deleted, NSString **backupUnit, NSString **errorText)
+static BOOL wq_delete_tree_stamped(NSString *path, NSDictionary<NSString *, NSNumber *> *identity, NSString *stamp, BOOL (^cancelled)(void),
+                                   void (^progress)(NSUInteger deleted), NSUInteger *deleted, NSString **backupUnit, NSString **errorText)
 {
     if (deleted) *deleted = 0;
     if (backupUnit) *backupUnit = nil;
@@ -2713,7 +3125,7 @@ BOOL wq_delete_tree_expecting(NSString *path, NSDictionary<NSString *, NSNumber 
         if (errorText) *errorText = WQLocalized(@"This folder can't be deleted: it holds an app's or the system's data.");
         return NO;
     }
-    WQTreeDelete ctx = { .stamp = wq_new_backup_stamp(), .cancelled = cancelled, .progress = progress };
+    WQTreeDelete ctx = { .stamp = stamp, .cancelled = cancelled, .progress = progress };
     if (!ctx.stamp) { if (errorText) *errorText = WQLocalized(@"Cannot allocate a backup name."); return NO; }
     // Pin the parent, then the selected item inside it (no links followed).
     NSString *parentPath = path.stringByDeletingLastPathComponent;
@@ -2747,6 +3159,18 @@ BOOL wq_delete_tree_expecting(NSString *path, NSDictionary<NSString *, NSNumber 
            (unsigned long)ctx.deleted, ctx.stamp);
     if (!ok && errorText) *errorText = ctx.error;
     return ok;
+}
+
+BOOL wq_delete_tree_expecting(NSString *path, NSDictionary<NSString *, NSNumber *> *identity, BOOL (^cancelled)(void),
+                              void (^progress)(NSUInteger deleted), NSUInteger *deleted, NSString **backupUnit, NSString **errorText)
+{
+    return wq_delete_tree_stamped(path, identity, wq_new_backup_stamp(), cancelled, progress, deleted, backupUnit, errorText);
+}
+
+BOOL wq_delete_tree_permanently(NSString *path, NSDictionary<NSString *, NSNumber *> *identity, BOOL (^cancelled)(void),
+                                void (^progress)(NSUInteger deleted), NSUInteger *deleted, NSString **errorText)
+{
+    return wq_delete_tree_stamped(path, identity, kWQNoBackupStamp, cancelled, progress, deleted, NULL, errorText);
 }
 
 BOOL wq_delete_tree(NSString *path, BOOL (^cancelled)(void), void (^progress)(NSUInteger deleted),
@@ -2813,7 +3237,8 @@ WQTreeCount wq_tree_count(NSString *path, NSUInteger limit)
     return count;
 }
 
-BOOL wq_delete_expecting(NSString *path, NSDictionary<NSString *, NSNumber *> *identity, NSString **errorText)
+// `stamp`: nil for a new backup unit, or kWQNoBackupStamp.
+static BOOL wq_delete_one(NSString *path, NSDictionary<NSString *, NSNumber *> *identity, NSString *stamp, NSString **errorText)
 {
     if (wq_is_backup_storage_path(path)) {
         if (errorText) *errorText = WQLocalized(@"Backup storage cannot be overwritten or deleted through the file browser.");
@@ -2842,8 +3267,8 @@ BOOL wq_delete_expecting(NSString *path, NSDictionary<NSString *, NSNumber *> *i
     }
     if (S_ISREG(st.st_mode)) {
         close(parent);
-        BOOL ok = wq_delete_regular(path, &st, nil, errorText);
-        wq_log(@"delete: %@ -> %@", path, ok ? @"OK" : (errorText && *errorText ? *errorText : @"failed"));
+        BOOL ok = wq_delete_regular(path, &st, stamp, errorText);
+        wq_log(@"delete%@: %@ -> %@", stamp == kWQNoBackupStamp ? @" permanently" : @"", path, ok ? @"OK" : (errorText && *errorText ? *errorText : @"failed"));
         return ok;
     }
     int flags = S_ISDIR(st.st_mode) ? AT_REMOVEDIR : 0;
@@ -2867,6 +3292,11 @@ BOOL wq_delete_expecting(NSString *path, NSDictionary<NSString *, NSNumber *> *i
     return rc == 0;
 }
 
+BOOL wq_delete_expecting(NSString *path, NSDictionary<NSString *, NSNumber *> *identity, NSString **errorText)
+{
+    return wq_delete_one(path, identity, nil, errorText);
+}
+
 BOOL wq_delete(NSString *path, NSString **errorText)
 {
     return wq_delete_expecting(path, nil, errorText);
@@ -2887,8 +3317,8 @@ NSString *wq_sqlite_delete_refusal(NSString *path)
     return WQLocalizedFormat(@"Not deleted: %@ holds changes of the SQLite database %@ that aren't in it yet. Delete %@ instead: its files are deleted together and restored together.", name, base, base);
 }
 
-BOOL wq_delete_set_expecting(NSString *path, NSDictionary<NSString *, NSNumber *> *identity, NSArray<NSString *> **alsoDeleted,
-                             NSString **errorText)
+static BOOL wq_delete_set(NSString *path, NSDictionary<NSString *, NSNumber *> *identity, BOOL permanently,
+                          NSArray<NSString *> **alsoDeleted, NSString **errorText)
 {
     if (alsoDeleted) *alsoDeleted = @[];
     NSString *name = path.lastPathComponent;
@@ -2901,7 +3331,7 @@ BOOL wq_delete_set_expecting(NSString *path, NSDictionary<NSString *, NSNumber *
     struct stat st;
     if (wq_sqlite_is_companion(name) || wq_is_backup_storage_path(path) ||
         !wq_stat(path, &st) || !S_ISREG(st.st_mode))
-        return wq_delete_expecting(path, identity, errorText);
+        return wq_delete_one(path, identity, permanently ? kWQNoBackupStamp : nil, errorText);
     // A database with a -wal, -journal or -shm beside it: all go into one
     // backup unit, so Recently Deleted puts the database back with the
     // rows its -wal holds (review de650ed).
@@ -2912,12 +3342,12 @@ BOOL wq_delete_set_expecting(NSString *path, NSDictionary<NSString *, NSNumber *
         struct stat cs;
         if (wq_stat(companion, &cs) && S_ISREG(cs.st_mode)) [companions addObject:companion];
     }
-    if (!companions.count) return wq_delete_expecting(path, identity, errorText);
+    if (!companions.count) return wq_delete_one(path, identity, permanently ? kWQNoBackupStamp : nil, errorText);
     if (!wq_identity_matches(identity, &st)) {
         wq_log(@"delete: %@ -> changed since it was selected", path);
         return wq_selection_changed(errorText);
     }
-    NSString *stamp = wq_new_backup_stamp();
+    NSString *stamp = permanently ? kWQNoBackupStamp : wq_new_backup_stamp();
     if (!stamp) {
         if (errorText) *errorText = WQLocalized(@"Cannot allocate a backup name.");
         return NO;
@@ -3011,6 +3441,18 @@ BOOL wq_delete_set_expecting(NSString *path, NSDictionary<NSString *, NSNumber *
     return YES;
 }
 
+BOOL wq_delete_set_expecting(NSString *path, NSDictionary<NSString *, NSNumber *> *identity, NSArray<NSString *> **alsoDeleted,
+                             NSString **errorText)
+{
+    return wq_delete_set(path, identity, NO, alsoDeleted, errorText);
+}
+
+BOOL wq_delete_set_permanently(NSString *path, NSDictionary<NSString *, NSNumber *> *identity, NSArray<NSString *> **alsoDeleted,
+                               NSString **errorText)
+{
+    return wq_delete_set(path, identity, YES, alsoDeleted, errorText);
+}
+
 // Source-identity guard for rename and move: `name` in `from` must be the
 // selected object before the no-replace rename, and the renamed entry must
 // be that same object afterwards. A replacement that slipped in between is
@@ -3070,7 +3512,7 @@ BOOL wq_rename_expecting(NSString *path, NSString *newName, NSDictionary<NSStrin
     }
     // As for delete and write: renaming one file of a database another app
     // has open leaves its committed -wal rows behind.
-    NSString *sourceRefusal = wq_sqlite_family_refusal(path) ?: wq_sqlite_family_pending_refusal(path);
+    NSString *sourceRefusal = wq_lock_refusal(path) ?: wq_sqlite_family_refusal(path) ?: wq_sqlite_family_pending_refusal(path);
     if (sourceRefusal) { if (errorText) *errorText = sourceRefusal; return NO; }
     NSString *parentPath = path.stringByDeletingLastPathComponent;
     int parent = wq_open_directory_flags(parentPath, O_SEARCH);
@@ -3135,6 +3577,12 @@ BOOL wq_chmod_expecting(NSString *path, mode_t mode, NSDictionary<NSString *, NS
         if (errorText) *errorText = WQLocalized(@"Only the permissions of files and folders can be changed.");
         return NO;
     }
+    NSString *locked = wq_lock_refusal(path);
+    if (locked) {
+        close(parent);
+        if (errorText) *errorText = locked;
+        return NO;
+    }
     // setuid, setgid and sticky stay as they are.
     mode_t wanted = (before.st_mode & 07000) | mode;
     // Through a descriptor of the checked item where it can be opened: by
@@ -3180,8 +3628,58 @@ BOOL wq_chmod_expecting(NSString *path, mode_t mode, NSDictionary<NSString *, NS
     return ok;
 }
 
+BOOL wq_set_locked_expecting(NSString *path, BOOL locked, NSDictionary<NSString *, NSNumber *> *identity, NSString **errorText)
+{
+    NSString *name = path.lastPathComponent;
+    if (!WQAbsolutePathGrammar(WQCanonicalVarPath(path)) || !name.length || [name isEqualToString:@"/"]) {
+        if (errorText) *errorText = WQLocalized(@"Invalid path");
+        return NO;
+    }
+    if (wq_is_backup_storage_path(path)) {
+        if (errorText) *errorText = WQLocalized(@"Backup storage cannot be changed through the file browser.");
+        return NO;
+    }
+    NSString *parentPath = path.stringByDeletingLastPathComponent;
+    int parent = wq_open_directory_flags(parentPath, O_SEARCH);
+    if (parent < 0) { if (errorText) *errorText = wq_errno(errno); return NO; }
+    // Only through a descriptor of the checked file, never by name.
+    int fd = WQOpenRegularAt(parent, name.fileSystemRepresentation, O_RDONLY, 0);
+    if (fd < 0 && wq_is_denied(errno) && wq_grant(path)) fd = WQOpenRegularAt(parent, name.fileSystemRepresentation, O_RDONLY, 0);
+    int err = errno;
+    close(parent);
+    struct stat before, after;
+    if (fd < 0 || fstat(fd, &before) != 0) {
+        if (fd >= 0) { err = errno; close(fd); }
+        if (errorText) *errorText = err == EINVAL || err == ELOOP ? WQLocalized(@"Not a regular file") : wq_errno(err);
+        return NO;
+    }
+    if (!wq_identity_matches(identity, &before)) {
+        close(fd);
+        wq_log(@"lock: %@: changed since it was selected", path);
+        return wq_selection_changed(errorText);
+    }
+    uint32_t wanted = locked ? before.st_flags | UF_IMMUTABLE : before.st_flags & ~(uint32_t)UF_IMMUTABLE;
+    int rc = fchflags(fd, wanted);
+    // Readable without a grant, as many files in Library are: ask for one.
+    if (rc != 0 && wq_is_denied(errno) && wq_grant(path)) rc = fchflags(fd, wanted);
+    err = errno;
+    // Success is what the file says afterwards, not what the call returned.
+    if (rc == 0 && (fstat(fd, &after) != 0 || (after.st_flags & UF_IMMUTABLE) != (wanted & UF_IMMUTABLE))) { rc = -1; err = ENOTSUP; }
+    close(fd);
+    wq_log(@"lock: %@ %@ (flags 0x%x -> 0x%x): %@", locked ? @"lock" : @"unlock", path, before.st_flags, wanted, rc == 0 ? @"OK" : wq_errno(err));
+    if (rc != 0 && errorText) *errorText = (wq_is_denied(err) ? wq_permission_hint(path, YES) : nil) ?: wq_errno(err);
+    return rc == 0;
+}
+
 NSUInteger wq_move_batch(NSArray<NSString *> *paths, NSArray *identities, NSString *destDir, NSString **firstError)
 {
+    return wq_move_batch_merging(paths, identities, destDir, nil, NULL, nil, firstError);
+}
+
+NSUInteger wq_move_batch_merging(NSArray<NSString *> *paths, NSArray *identities, NSString *destDir, NSSet<NSString *> *merge,
+                                 NSUInteger *replaced, NSMutableArray<NSString *> *kept, NSString **firstError)
+{
+    if (replaced) *replaced = 0;
     NSUInteger failed = 0;
     NSString *first = nil;
     // Databases whose move already failed, by folder and base name.
@@ -3194,7 +3692,16 @@ NSUInteger wq_move_batch(NSArray<NSString *> *paths, NSArray *identities, NSStri
         NSString *family = [path.stringByDeletingLastPathComponent stringByAppendingPathComponent:
                             wq_sqlite_family_base(path.lastPathComponent)].lowercaseString;
         NSString *error = stopped[family];
-        BOOL moved = !error && wq_move_expecting(path, destDir, identity, &error);
+        BOOL moved = NO;
+        if (!error && [merge containsObject:path]) {
+            NSUInteger files = 0;
+            BOOL left = NO;
+            moved = wq_move_merging(path, destDir, identity, &files, &left, &error);
+            if (replaced) *replaced += files;
+            if (left) [kept addObject:path];
+        } else if (!error) {
+            moved = wq_move_expecting(path, destDir, identity, &error);
+        }
         if (moved) continue;
         if (!stopped[family]) {
             stopped[family] = error ?: WQLocalized(@"failed");
@@ -3274,58 +3781,59 @@ NSUInteger wq_copy_batch(NSArray<NSString *> *sources, NSArray *identities, NSSt
     return failed;
 }
 
-BOOL wq_move_expecting(NSString *path, NSString *destDir, NSDictionary<NSString *, NSNumber *> *identity, NSString **errorText)
+// Why `source` may not be moved into the folder `target` at all, or nil.
+static NSString *wq_move_refusal(NSString *source, NSString *target)
 {
-    NSString *source = WQCanonicalVarPath(path), *target = WQCanonicalVarPath(destDir);
     NSString *name = source.lastPathComponent;
-    if (!WQAbsolutePathGrammar(source) || !WQAbsolutePathGrammar(target) || !name.length) {
-        if (errorText) *errorText = WQLocalized(@"Invalid path");
-        return NO;
-    }
-    NSString *sourceParent = source.stringByDeletingLastPathComponent;
-    if ([sourceParent isEqualToString:target]) {
-        if (errorText) *errorText = WQLocalized(@"It is already in this folder");
-        return NO;
-    }
-    if ([target isEqualToString:source] || [target hasPrefix:[source stringByAppendingString:@"/"]]) {
-        if (errorText) *errorText = WQLocalized(@"A folder can't be moved into itself");
-        return NO;
-    }
-    if (wq_is_backup_storage_path(source) || wq_is_backup_storage_path([target stringByAppendingPathComponent:name])) {
-        if (errorText) *errorText = WQLocalized(@"Backup storage cannot be changed through the file browser.");
-        return NO;
-    }
-    if (wq_is_protected_folder(source) || wq_holds_backup_storage(source)) {
-        if (errorText) *errorText = WQLocalized(@"This folder can't be moved or renamed: it holds an app's or the system's data.");
-        return NO;
-    }
+    if (!WQAbsolutePathGrammar(source) || !WQAbsolutePathGrammar(target) || !name.length) return WQLocalized(@"Invalid path");
+    if ([source.stringByDeletingLastPathComponent isEqualToString:target]) return WQLocalized(@"It is already in this folder");
+    if ([target isEqualToString:source] || [target hasPrefix:[source stringByAppendingString:@"/"]])
+        return WQLocalized(@"A folder can't be moved into itself");
+    if (wq_is_backup_storage_path(source) || wq_is_backup_storage_path([target stringByAppendingPathComponent:name]))
+        return WQLocalized(@"Backup storage cannot be changed through the file browser.");
+    if (wq_is_protected_folder(source) || wq_holds_backup_storage(source))
+        return WQLocalized(@"This folder can't be moved or renamed: it holds an app's or the system's data.");
     if (wq_sqlite_is_companion(name)) {
         NSString *refusal = wq_sqlite_family_refusal([target stringByAppendingPathComponent:name]);
-        if (refusal) { if (errorText) *errorText = refusal; return NO; }
+        if (refusal) return refusal;
     }
     // As for delete and write: moving one file of a database another app has
     // open leaves its committed -wal rows behind.
-    NSString *sourceRefusal = wq_sqlite_family_refusal(source) ?: wq_sqlite_family_pending_refusal(source);
-    if (sourceRefusal) { if (errorText) *errorText = sourceRefusal; return NO; }
+    return wq_lock_refusal(source) ?: wq_sqlite_family_refusal(source) ?: wq_sqlite_family_pending_refusal(source);
+}
+
+// The rename behind every move: `source` becomes `destination` (same volume),
+// never over an existing item and only while it is the item `identity` names.
+static BOOL wq_move_entry(NSString *source, NSString *destination, NSDictionary<NSString *, NSNumber *> *identity, NSString **errorText)
+{
+    NSString *sourceParent = source.stringByDeletingLastPathComponent, *target = destination.stringByDeletingLastPathComponent;
     int from = wq_open_directory_flags(sourceParent, O_SEARCH);
     if (from < 0) { if (errorText) *errorText = wq_errno(errno); return NO; }
     int to = wq_open_directory_flags(target, O_SEARCH);
     if (to < 0) { if (errorText) *errorText = wq_errno(errno); close(from); return NO; }
-    const char *n = name.fileSystemRepresentation;
     BOOL changed = NO;
-    BOOL ok = wq_rename_checked(from, n, to, n, source, @[sourceParent, target, source], identity, @"moveReady", source, &changed);
+    BOOL ok = wq_rename_checked(from, source.lastPathComponent.fileSystemRepresentation, to, destination.lastPathComponent.fileSystemRepresentation,
+                                source, @[sourceParent, target, source], identity, @"moveReady", source, &changed);
     int err = errno;
     if (ok) { fsync(to); fsync(from); }
     close(from);
     close(to);
-    wq_log(@"move: %@ -> %@: %@", path, destDir, ok ? @"OK" : changed ? @"changed since it was selected" : wq_errno(err));
+    wq_log(@"move: %@ -> %@: %@", source, target, ok ? @"OK" : changed ? @"changed since it was selected" : wq_errno(err));
     if (!ok && changed) return wq_selection_changed(errorText);
     if (!ok && errorText) {
-        *errorText = err == EEXIST ? WQLocalizedFormat(@"An item named \"%@\" is already there", name)
+        *errorText = err == EEXIST ? WQLocalizedFormat(@"An item named \"%@\" is already there", destination.lastPathComponent)
                    : err == EXDEV ? WQLocalized(@"Items can't be moved to another volume")
                    : wq_errno(err);
     }
     return ok;
+}
+
+BOOL wq_move_expecting(NSString *path, NSString *destDir, NSDictionary<NSString *, NSNumber *> *identity, NSString **errorText)
+{
+    NSString *source = WQCanonicalVarPath(path), *target = WQCanonicalVarPath(destDir);
+    NSString *refusal = wq_move_refusal(source, target);
+    if (refusal) { if (errorText) *errorText = refusal; return NO; }
+    return wq_move_entry(source, [target stringByAppendingPathComponent:source.lastPathComponent], identity, errorText);
 }
 
 BOOL wq_move(NSString *path, NSString *destDir, NSString **errorText)
@@ -5037,7 +5545,7 @@ static BOOL wq_remove_entry(int parent, NSString *name, NSString *path, unsigned
     // flags, so clear them and try once more. System flags stay untouched.
     if (rc != 0 && errno == EPERM &&
         fstatat(parent, item, &current, AT_SYMLINK_NOFOLLOW) == 0 && WQSameObject(&before, &current)) {
-        const uint32_t userLocks = UF_IMMUTABLE | UF_APPEND;
+        const uint32_t userLocks = kWQUserLocks;
         struct stat parentStat = {0};
         BOOL cleared = NO;
         if (fstat(parent, &parentStat) == 0 && (parentStat.st_flags & userLocks))
@@ -5209,6 +5717,22 @@ static BOOL wq_error_is_refusal(NSError *error)
 
 // `replace`: a same-named destination item is swapped out (restore callers);
 // otherwise installation is RENAME_EXCL and such an item fails the copy.
+// NSFileManager copies the lock flags too. A locked copy could not be renamed
+// into place, nor could the staging folders and app backups it lands in be
+// cleared away again, so copies are never locked.
+static void wq_unlock_copy(NSString *path)
+{
+    char *const roots[] = { (char *)path.fileSystemRepresentation, NULL };
+    FTS *walk = fts_open(roots, FTS_PHYSICAL | FTS_NOCHDIR, NULL);
+    if (!walk) return;
+    FTSENT *entry;
+    while ((entry = fts_read(walk))) {
+        if (entry->fts_info == FTS_DP || entry->fts_info == FTS_NS || entry->fts_info == FTS_ERR || entry->fts_info == FTS_DNR) continue;
+        if (entry->fts_statp->st_flags & kWQUserLocks) lchflags(entry->fts_accpath, entry->fts_statp->st_flags & ~kWQUserLocks);
+    }
+    fts_close(walk);
+}
+
 static BOOL wq_copy_contents_mode(NSString *srcDir, NSString *dstDir, BOOL replace,
                                   BOOL (^cancelled)(void), NSString **errorText)
 {
@@ -5278,6 +5802,7 @@ static BOOL wq_copy_contents_mode(NSString *srcDir, NSString *dstDir, BOOL repla
                 if (!ok) copyError = retryError ?: copyError;
             }
         }
+        if (ok) wq_unlock_copy(newPath);
         if (ok) ok = wq_sync_entry(stage, @"New") && fsync(stage) == 0;
         WQ_TREE_HOOK(@"copyStaged", dst);
         if (ok) ok = wq_directory_current(srcDir, source) && wq_directory_current(dstDir, destination) && wq_directory_current(stagePath, stage);
@@ -5351,7 +5876,7 @@ BOOL wq_copy_tree_new(NSString *srcDir, NSString *dstDir, BOOL (^cancelled)(void
     return ok;
 }
 
-#pragma mark - Merging a folder (issue #132)
+#pragma mark - Merging a folder (issues #132, #134)
 
 // What a merge will do, worked out before the first write.
 @interface WQMergePlan : NSObject
@@ -5362,6 +5887,12 @@ BOOL wq_copy_tree_new(NSString *srcDir, NSString *dstDir, BOOL (^cancelled)(void
 @property (nonatomic, readonly) NSMutableArray<NSArray *> *emptied;               // [destination, version]
 @property (nonatomic) unsigned long long bytes;      // imported and backed-up data together
 @property (nonatomic) NSUInteger skipped;            // sockets, pipes, iOS's metadata file
+// Moving only: what is new here is renamed into place, not copied, and what
+// was replaced leaves the source once everything else is done.
+@property (nonatomic) BOOL moving;
+@property (nonatomic, readonly) NSMutableArray<NSArray *> *renames;               // [source, destination, identity]
+@property (nonatomic, readonly) NSMutableArray<NSArray *> *spent;                 // [source, version], files and links also here
+@property (nonatomic, readonly) NSMutableArray<NSArray *> *spentFolders;          // [source, identity], innermost first
 @end
 
 @implementation WQMergePlan
@@ -5370,6 +5901,7 @@ BOOL wq_copy_tree_new(NSString *srcDir, NSString *dstDir, BOOL (^cancelled)(void
     if ((self = [super init])) {
         _folders = [NSMutableArray new]; _files = [NSMutableArray new]; _links = [NSMutableArray new];
         _replacements = [NSMutableArray new]; _emptied = [NSMutableArray new];
+        _renames = [NSMutableArray new]; _spent = [NSMutableArray new]; _spentFolders = [NSMutableArray new];
     }
     return self;
 }
@@ -5384,7 +5916,7 @@ static NSString *wq_link_target(NSString *path)
 }
 
 // Fills `plan` for one folder and the folders below it that exist on both
-// sides. Returns why the import can't go ahead, or nil. Changes nothing.
+// sides. Returns why the merge can't go ahead, or nil. Changes nothing.
 static NSString *wq_merge_plan_folder(NSString *srcDir, NSString *dstDir, WQMergePlan *plan)
 {
     NSString *listError = nil;
@@ -5402,17 +5934,30 @@ static NSString *wq_merge_plan_folder(NSString *srcDir, NSString *dstDir, WQMerg
         if (!wq_stat(src, &ss)) return [NSString stringWithFormat:@"%@: %@", name, wq_errno(errno)];
         if ([name isEqualToString:kWQMetadataPlistName] ||
             !(S_ISREG(ss.st_mode) || S_ISDIR(ss.st_mode) || S_ISLNK(ss.st_mode))) { plan.skipped++; continue; }
+        if (plan.moving && (wq_is_backup_storage_path(src) || wq_is_backup_storage_path(dst)))
+            return WQLocalized(@"Backup storage cannot be changed through the file browser.");
         BOOL here = wq_stat(dst, &ds);
-        NSString *mismatch = WQLocalizedFormat(@"Not imported: %@ is not the same kind of item here as in the import (file, folder or link).", dst);
+        NSString *mismatch = plan.moving
+            ? WQLocalizedFormat(@"Not moved: %@ is not the same kind of item in both folders (file, folder or link).", dst)
+            : WQLocalizedFormat(@"Not imported: %@ is not the same kind of item here as in the import (file, folder or link).", dst);
         if (here && (ss.st_mode & S_IFMT) != (ds.st_mode & S_IFMT)) return mismatch;
         if (S_ISLNK(ss.st_mode)) {
             NSString *target = wq_link_target(src);
             if (!target) return [NSString stringWithFormat:@"%@: %@", name, wq_errno(errno)];
-            if (!here) [plan.links addObject:@[target, dst]];
-            else if (![target isEqualToString:wq_link_target(dst)]) return mismatch;   // links are never replaced
+            if (here && ![target isEqualToString:wq_link_target(dst)]) return mismatch;   // links are never replaced
+            if (plan.moving) {
+                if (here) [plan.spent addObject:@[src, wq_version_for_stat(&ss)]];
+                else [plan.renames addObject:@[src, dst, wq_identity_for_stat(&ss)]];
+            } else if (!here) {
+                [plan.links addObject:@[target, dst]];
+            }
             continue;
         }
         if (S_ISDIR(ss.st_mode)) {
+            if (!here && plan.moving) {
+                [plan.renames addObject:@[src, dst, wq_identity_for_stat(&ss)]];
+                continue;
+            }
             if (!here) {
                 [plan.folders addObject:@[src, dst]];
                 unsigned long long size = 0;
@@ -5422,7 +5967,18 @@ static NSString *wq_merge_plan_folder(NSString *srcDir, NSString *dstDir, WQMerg
             }
             NSString *problem = wq_merge_plan_folder(src, dst, plan);
             if (problem) return problem;
+            if (plan.moving) [plan.spentFolders addObject:@[src, wq_identity_for_stat(&ss)]];
             continue;
+        }
+        if (plan.moving) {
+            // The files of a database move together, rows in its -wal
+            // included, but not while an app has it open.
+            NSString *refusal = wq_lock_refusal(src) ?: wq_sqlite_family_refusal(src);
+            if (refusal) return [NSString stringWithFormat:@"%@: %@", name, refusal];
+            if (here && WQSameObject(&ss, &ds)) {   // two names of one file
+                [plan.spent addObject:@[src, wq_version_for_stat(&ss)]];
+                continue;
+            }
         }
         if (wq_sqlite_is_companion(name)) {
             // A -wal without its database would join the one that is here.
@@ -5441,25 +5997,32 @@ static NSString *wq_merge_plan_folder(NSString *srcDir, NSString *dstDir, WQMerg
                 plan.bytes += (unsigned long long)cs.st_size;
             }
         }
+        if (!here && plan.moving) { [plan.renames addObject:@[src, dst, wq_identity_for_stat(&ss)]]; continue; }
         plan.bytes += (unsigned long long)ss.st_size;
         if (!here) { [plan.files addObject:@[src, dst]]; continue; }
         NSString *refusal = wq_sqlite_family_refusal(dst) ?: wq_write_refusal(dst);
         if (refusal) return [NSString stringWithFormat:@"%@: %@", name, refusal];
         [plan.replacements addObject:@[src, dst, wq_version_for_stat(&ds)]];
+        if (plan.moving) [plan.spent addObject:@[src, wq_version_for_stat(&ss)]];
         plan.bytes += (unsigned long long)ds.st_size;
     }
     return nil;
 }
 
 // Takes back what an unfinished merge did, newest first. Each entry is
-// [path, identity] for an item it created or [path, version, backup] for a
-// file it wrote over. NO when something could not be put back.
+// [path, identity] for an item it created, [path, version, backup] for a file
+// it wrote over or [path, identity, source, @YES] for an item it moved here.
+// NO when something could not be put back.
 static BOOL wq_merge_undo(NSArray<NSArray *> *done)
 {
     BOOL all = YES;
     unsigned long long freed = 0;
     // What was added goes first: it frees the space the rest may need.
     for (NSArray *entry in done.reverseObjectEnumerator) {
+        if (entry.count == 4 && !wq_move_entry(entry[0], entry[2], entry[1], NULL)) {
+            all = NO;
+            wq_log(@"merge: %@ could not be moved back to %@", entry[0], entry[2]);
+        }
         if (entry.count != 2) continue;
         NSString *path = entry[0];
         struct stat st;
@@ -5529,12 +6092,63 @@ static BOOL wq_merge_apply(WQMergePlan *plan, NSString *empty, NSMutableArray<NS
         if (parent >= 0) close(parent);
         if (!created(entry[1], ok, error)) return NO;
     }
+    for (NSArray *entry in plan.renames) @autoreleasepool {
+        NSString *error = nil;
+        if (!wq_move_entry(entry[0], entry[1], entry[2], &error)) {
+            *errorText = [NSString stringWithFormat:@"%@: %@", [entry[1] lastPathComponent], error ?: WQLocalized(@"failed")];
+            return NO;
+        }
+        [done addObject:@[entry[1], entry[2], entry[0], @YES]];
+        WQ_TREE_HOOK(@"merged", entry[1]);
+    }
+    // Last look before the source goes: a file written to since the plan was
+    // made is not (all) in the copy here.
+    for (NSArray *entry in plan.spent) {
+        struct stat st;
+        if (wq_stat(entry[0], &st) && [wq_version_for_stat(&st) isEqualToDictionary:entry[1]]) continue;
+        NSString *error = nil;
+        wq_selection_changed(&error);
+        *errorText = [NSString stringWithFormat:@"%@: %@", [entry[0] lastPathComponent], error];
+        return NO;
+    }
     return YES;
 }
 
-BOOL wq_merge_tree(NSString *srcDir, NSString *dstDir, NSUInteger *replaced, NSString **errorText)
+// Removes from the source what a finished move left there: files whose
+// contents are now at the destination (so no backup of them), and the folders
+// that are empty then. Only what is unchanged goes. NO when something stays.
+static BOOL wq_merge_clear_source(WQMergePlan *plan)
+{
+    BOOL all = YES;
+    NSMutableSet<NSString *> *stopped = [NSMutableSet new];   // databases with a file that stays: the rest stays too
+    for (NSArray *entry in plan.spent) @autoreleasepool {
+        NSString *path = entry[0], *parentPath = path.stringByDeletingLastPathComponent;
+        NSString *family = [parentPath stringByAppendingPathComponent:wq_sqlite_family_base(path.lastPathComponent)].lowercaseString;
+        const char *name = path.lastPathComponent.fileSystemRepresentation;
+        WQ_TREE_HOOK(@"mergeClear", path);
+        struct stat st;
+        int parent = [stopped containsObject:family] ? -1 : wq_open_directory_flags(parentPath, O_SEARCH);
+        BOOL ok = parent >= 0 && fstatat(parent, name, &st, AT_SYMLINK_NOFOLLOW) == 0 &&
+            [wq_version_for_stat(&st) isEqualToDictionary:entry[1]] && wq_unlinkat_granted(parent, name, 0, path) == 0;
+        if (parent >= 0) close(parent);
+        if (ok) continue;
+        all = NO;
+        [stopped addObject:family];
+        wq_log(@"merge: %@ stays in the source", path);
+    }
+    for (NSArray *entry in plan.spentFolders) @autoreleasepool {
+        if (!wq_delete_expecting(entry[0], entry[1], NULL)) all = NO;   // only removes empty folders
+    }
+    return all;
+}
+
+// `identity` and `kept` are for moving: the folder that was selected, and
+// whether anything stayed in it.
+static BOOL wq_merge_run(NSString *srcDir, NSString *dstDir, BOOL moving, NSDictionary<NSString *, NSNumber *> *identity,
+                         NSUInteger *replaced, BOOL *kept, NSString **errorText)
 {
     if (replaced) *replaced = 0;
+    if (kept) *kept = NO;
     srcDir = WQCanonicalVarPath(srcDir);
     dstDir = WQCanonicalVarPath(dstDir);
     NSString *problem = nil;
@@ -5546,9 +6160,15 @@ BOOL wq_merge_tree(NSString *srcDir, NSString *dstDir, NSUInteger *replaced, NSS
         problem = WQLocalized(@"Source and destination trees overlap or have invalid paths");
     } else if (!wq_stat(srcDir, &ss) || !wq_stat(dstDir, &ds) || !S_ISDIR(ss.st_mode) || !S_ISDIR(ds.st_mode) || WQSameObject(&ss, &ds)) {
         problem = WQLocalized(@"Cannot safely open distinct source and destination folders");
+    } else if (!wq_identity_matches(identity, &ss)) {
+        wq_selection_changed(&problem);
+    } else if (moving && ss.st_dev != ds.st_dev) {
+        problem = WQLocalized(@"Items can't be moved to another volume");
     }
     WQMergePlan *plan = [WQMergePlan new];
+    plan.moving = moving;
     if (!problem) problem = wq_merge_plan_folder(srcDir, dstDir, plan);
+    if (!problem && moving) [plan.spentFolders addObject:@[srcDir, wq_identity_for_stat(&ss)]];
     struct statfs space;
     if (!problem && statfs(dstDir.fileSystemRepresentation, &space) == 0 &&
         plan.bytes > (unsigned long long)space.f_bavail * space.f_bsize) problem = WQLocalized(@"Not enough space on this device.");
@@ -5569,16 +6189,40 @@ BOOL wq_merge_tree(NSString *srcDir, NSString *dstDir, NSUInteger *replaced, NSS
     if (plan.emptied.count) [NSFileManager.defaultManager removeItemAtPath:scratch error:nil];
     if (ok) {
         if (replaced) *replaced = plan.replacements.count;
+        if (moving && !wq_merge_clear_source(plan) && kept) *kept = YES;
     } else {
         BOOL undone = wq_merge_undo(done);
-        if (errorText) *errorText = [NSString stringWithFormat:@"%@\n\n%@", error ?: WQLocalized(@"Copying failed."),
-            undone ? WQLocalized(@"The import stopped, and everything was put back as it was.")
-                   : WQLocalized(@"The import stopped, and some items could not be put back. The previous versions are in Backups.")];
+        NSString *outcome = moving
+            ? (undone ? WQLocalized(@"The move stopped, and everything was put back as it was.")
+                      : WQLocalized(@"The move stopped, and some items could not be put back. The previous versions are in Backups."))
+            : (undone ? WQLocalized(@"The import stopped, and everything was put back as it was.")
+                      : WQLocalized(@"The import stopped, and some items could not be put back. The previous versions are in Backups."));
+        if (errorText) *errorText = [NSString stringWithFormat:@"%@\n\n%@", error ?: WQLocalized(@"Copying failed."), outcome];
     }
-    wq_log(@"merge: %@ -> %@: %@ (%lu replaced, %lu files, %lu folders and %lu links added, %lu -wal/-journal emptied, %lu skipped)",
+    wq_log(@"merge: %@ -> %@: %@ (%lu replaced, %lu files, %lu folders and %lu links added, %lu items moved, %lu -wal/-journal emptied, %lu skipped)",
            srcDir, dstDir, ok ? @"OK" : error, (unsigned long)plan.replacements.count, (unsigned long)plan.files.count,
-           (unsigned long)plan.folders.count, (unsigned long)plan.links.count, (unsigned long)plan.emptied.count, (unsigned long)plan.skipped);
+           (unsigned long)plan.folders.count, (unsigned long)plan.links.count, (unsigned long)plan.renames.count,
+           (unsigned long)plan.emptied.count, (unsigned long)plan.skipped);
     return ok;
+}
+
+BOOL wq_merge_tree(NSString *srcDir, NSString *dstDir, NSUInteger *replaced, NSString **errorText)
+{
+    return wq_merge_run(srcDir, dstDir, NO, nil, replaced, NULL, errorText);
+}
+
+BOOL wq_move_merging(NSString *path, NSString *destDir, NSDictionary<NSString *, NSNumber *> *identity,
+                     NSUInteger *replaced, BOOL *kept, NSString **errorText)
+{
+    if (replaced) *replaced = 0;
+    if (kept) *kept = NO;
+    NSString *source = WQCanonicalVarPath(path), *target = WQCanonicalVarPath(destDir);
+    NSString *refusal = wq_move_refusal(source, target);
+    if (refusal) { if (errorText) *errorText = refusal; return NO; }
+    NSString *destination = [target stringByAppendingPathComponent:source.lastPathComponent];
+    struct stat st;
+    if (!wq_stat(destination, &st) && errno == ENOENT) return wq_move_entry(source, destination, identity, errorText);   // gone meanwhile
+    return wq_merge_run(source, destination, YES, identity, replaced, kept, errorText);
 }
 
 // Container-manager enumeration is a second, permission-independent way to

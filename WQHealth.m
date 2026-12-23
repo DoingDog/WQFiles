@@ -250,6 +250,18 @@ NSArray<WQHealthCheck *> *wq_health_run(void (^stage)(NSString *))
         : patched ? WQLocalizedFormat(@"iOS %@ (%@): Apple patched worse_query in iOS 27.3 beta 2, so WQ Files uses hotd0g here.", osText, build)
         : WQLocalizedFormat(@"iOS %@ hasn't been tested with this version of WQ Files.", osText))];
 
+#if defined(WQ_SPLORK_PROBE)
+    // Stage 0 only: diagnostics for the Splork/Gester includePath scope, kept
+    // out of normal builds. It logs, adds no health row, and changes no UI.
+    {
+        NSArray<NSString *> *probeBundles = wq_ls_bundle_containers();
+        NSArray<NSString *> *extra = probeBundles.firstObject ? @[probeBundles.firstObject] : @[];
+        wq_probe_extended_scopes(extra);
+        extern void wq_probe_icon_apis(void);   // WQUI.m, probe builds only
+        wq_probe_icon_apis();
+    }
+#endif
+
     NSMutableArray *summary = [NSMutableArray new];
     for (WQHealthCheck *c in checks) [summary addObject:[NSString stringWithFormat:@"%@=%@", c.key,
         @[@"ok", @"skipped", @"warning", @"FAILED"][(NSUInteger)c.state]]];

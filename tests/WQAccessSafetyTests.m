@@ -301,6 +301,52 @@ int main(void)
                   !WQUpdateVersionInSource(utf8(@"{\"apps\":[{\"version\":\"1.2.3.4.5.6.7.8.9.10.11\"}]}")), @"anything else in source.json gives no version");
             check(WQVersionIsNewer(@"0.9.20", @"0.9.9") && !WQVersionIsNewer(@"0.9.9", @"0.9.20") && !WQVersionIsNewer(@"1.0", @"1.0") &&
                   !WQVersionIsNewer(nil, @"1.0") && !WQVersionIsNewer(@"", @"1.0"), @"versions compare by number, not as text");
+
+            // Diagnostic App Group root swap (WQRootSwapBegin/Restore): the
+            // group root is renamed aside to a backup and a symlink stands in
+            // for it, then restored. Interruptions must leave the real
+            // container recoverable, and a real uuid beside a backup refuses.
+            {
+                NSString *swapBase = [base stringByAppendingPathComponent:@"rootswap"];
+                NSString *parentPath = [swapBase stringByAppendingPathComponent:@"AppGroup"];
+                NSString *uuid = @"68DE34E0-0D38-483C-84A5-EC2D585F7DDB";
+                NSString *backupName = [uuid stringByAppendingString:@".wq-rootswap-backup"];
+                NSString *groupRoot = [parentPath stringByAppendingPathComponent:uuid];
+                NSString *sentinel = [groupRoot stringByAppendingPathComponent:@"Library/Preferences/app.plist"];
+                NSString *targetDir = [swapBase stringByAppendingPathComponent:@"target"];
+                check([fm createDirectoryAtPath:[sentinel stringByDeletingLastPathComponent] withIntermediateDirectories:YES attributes:nil error:nil] &&
+                      [@"x" writeToFile:sentinel atomically:YES encoding:NSUTF8StringEncoding error:nil] &&
+                      [fm createDirectoryAtPath:targetDir withIntermediateDirectories:YES attributes:nil error:nil], @"root-swap fixture");
+                int parent = WQOpenDirectoryNoLinks(parentPath);
+                check(parent >= 0, @"open the App Group parent");
+                struct stat ls;
+                NSString *got = nil;
+
+                check(WQRootSwapBegin(parent, uuid, targetDir, &got) && [got isEqualToString:backupName], @"begin root swap");
+                check(lstat(groupRoot.fileSystemRepresentation, &ls) == 0 && S_ISLNK(ls.st_mode), @"group root is now a symlink");
+                check([fm fileExistsAtPath:[[parentPath stringByAppendingPathComponent:backupName] stringByAppendingPathComponent:@"Library/Preferences/app.plist"]],
+                      @"the real container is preserved in the backup");
+                check(WQRootSwapRestore(parent, uuid, backupName), @"restore root swap");
+                check(lstat(groupRoot.fileSystemRepresentation, &ls) == 0 && S_ISDIR(ls.st_mode) &&
+                      [fm fileExistsAtPath:sentinel] && !S_ISLNK(ls.st_mode), @"group root is the real container again");
+                check(lstat([parentPath stringByAppendingPathComponent:backupName].fileSystemRepresentation, &ls) != 0 && errno == ENOENT, @"the backup is gone after restore");
+                check(WQRootSwapRestore(parent, uuid, backupName), @"restore is idempotent");
+
+                // Crash between the rename-aside and the symlink: uuid absent,
+                // backup present. Recovery restores it.
+                check(WQRootSwapBegin(parent, uuid, targetDir, NULL) && unlinkat(parent, uuid.fileSystemRepresentation, 0) == 0, @"interrupt before the symlink");
+                check(WQRootSwapRestore(parent, uuid, backupName) && [fm fileExistsAtPath:sentinel], @"recover an interruption before the symlink");
+
+                // A real uuid directory beside a leftover backup is an
+                // inconsistency: restore must refuse rather than clobber.
+                check([@"y" writeToFile:[[parentPath stringByAppendingPathComponent:backupName] stringByAppendingPathComponent:@"stale"] atomically:YES encoding:NSUTF8StringEncoding error:nil] == NO,
+                      @"backup absent so the stale write cannot land");
+                check([fm createDirectoryAtPath:[parentPath stringByAppendingPathComponent:backupName] withIntermediateDirectories:YES attributes:nil error:nil] &&
+                      !WQRootSwapRestore(parent, uuid, backupName) && errno == EEXIST, @"a real root beside a backup is refused");
+                check([fm removeItemAtPath:[parentPath stringByAppendingPathComponent:backupName] error:nil] &&
+                      WQRootSwapRestore(parent, uuid, backupName), @"restore works once the conflict is cleared");
+                close(parent);
+            }
         } @finally {
             [fm removeItemAtPath:base error:nil];
         }

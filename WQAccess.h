@@ -256,6 +256,10 @@ BOOL wq_delete_expecting(NSString *path, NSDictionary<NSString *, NSNumber *> *_
 NSString *_Nullable wq_sqlite_delete_refusal(NSString *path);
 BOOL wq_delete_set_expecting(NSString *path, NSDictionary<NSString *, NSNumber *> *_Nullable identity,
                              NSArray<NSString *> *_Nullable *_Nullable alsoDeleted, NSString *_Nullable *_Nullable errorText);
+// The same without a backup: for Delete Permanently, after its own question.
+// Every other check (changed since selected, locks, SQLite sets) stays.
+BOOL wq_delete_set_permanently(NSString *path, NSDictionary<NSString *, NSNumber *> *_Nullable identity,
+                               NSArray<NSString *> *_Nullable *_Nullable alsoDeleted, NSString *_Nullable *_Nullable errorText);
 // Deletes a file or a whole folder. Every regular file is backed up first, all
 // into one backup unit (*backupUnit), so Recently Deleted can restore them;
 // links and special files are removed without a backup. The folder is walked
@@ -269,6 +273,10 @@ BOOL wq_delete_tree_expecting(NSString *path, NSDictionary<NSString *, NSNumber 
                               BOOL (^_Nullable cancelled)(void), void (^_Nullable progress)(NSUInteger deleted),
                               NSUInteger *_Nullable deleted, NSString *_Nullable *_Nullable backupUnit,
                               NSString *_Nullable *_Nullable errorText);
+// The same without backups.
+BOOL wq_delete_tree_permanently(NSString *path, NSDictionary<NSString *, NSNumber *> *_Nullable identity,
+                                BOOL (^_Nullable cancelled)(void), void (^_Nullable progress)(NSUInteger deleted),
+                                NSUInteger *_Nullable deleted, NSString *_Nullable *_Nullable errorText);
 // Whether a folder delete refuses this path (container roots and above).
 BOOL wq_is_protected_folder(NSString *path);
 typedef NS_ENUM(NSInteger, WQTreeCountState) {
@@ -303,6 +311,13 @@ BOOL wq_rename_expecting(NSString *path, NSString *newName, NSDictionary<NSStrin
 // With `identity`, fails when the path no longer names the selected item.
 BOOL wq_chmod_expecting(NSString *path, mode_t mode, NSDictionary<NSString *, NSNumber *> *_Nullable identity,
                         NSString *_Nullable *_Nullable errorText);
+// Sets or clears the user immutable flag of a regular file (issue #101): while
+// it is set the kernel refuses to write, replace, rename or delete the file,
+// also for its owner and root, until someone clears the flag. Only the owner
+// may do this, and iOS's sandbox may refuse it even where writing works. Links,
+// folders and backup storage are refused.
+BOOL wq_set_locked_expecting(NSString *path, BOOL locked, NSDictionary<NSString *, NSNumber *> *_Nullable identity,
+                             NSString *_Nullable *_Nullable errorText);
 // Moves a file or folder into destDir (same volume), keeping its name. Never
 // replaces an existing item; refuses moves into itself and into backups.
 BOOL wq_move(NSString *path, NSString *destDir, NSString *_Nullable *_Nullable errorText);
@@ -318,6 +333,20 @@ BOOL wq_move_expecting(NSString *path, NSString *destDir, NSDictionary<NSString 
 // -wal that stayed behind after a name collision.
 NSUInteger wq_move_batch(NSArray<NSString *> *paths, NSArray *_Nullable identities, NSString *destDir,
                          NSString *_Nullable *_Nullable firstError);
+// The same, but the folders in `merge` (paths out of `paths`) go through
+// wq_move_merging. *replaced counts replaced files; `kept` receives the folders
+// in which something stayed.
+NSUInteger wq_move_batch_merging(NSArray<NSString *> *paths, NSArray *_Nullable identities, NSString *destDir,
+                                 NSSet<NSString *> *_Nullable merge, NSUInteger *_Nullable replaced,
+                                 NSMutableArray<NSString *> *_Nullable kept, NSString *_Nullable *_Nullable firstError);
+// Moves the folder `path` into destDir and merges it with the folder of the
+// same name there (issue #134), by the rules of wq_move_expecting and
+// wq_merge_tree: checked before the first change, replaced files backed up,
+// put back after a failure. Items that are new there are renamed into place.
+// The replaced files' sources are removed only once everything else is done
+// and only if unchanged; *kept says that something stayed in the old folder.
+BOOL wq_move_merging(NSString *path, NSString *destDir, NSDictionary<NSString *, NSNumber *> *_Nullable identity,
+                     NSUInteger *_Nullable replaced, BOOL *_Nullable kept, NSString *_Nullable *_Nullable errorText);
 // Read-only descriptor for a regular file (asks for access when refused), or -1.
 int wq_open_for_reading(NSString *path);
 
@@ -353,6 +382,12 @@ BOOL wq_system_areas_reachable(void);
 // one only hotd0g is used, which never reaches /private/var/containers (#103).
 // Reads the entitlement only, so it is cheap on the main thread.
 BOOL wq_system_areas_offered(void);
+// Diagnostic, only called by builds compiled with -DWQ_SPLORK_PROBE: tests
+// the legacy includePath query for App Bundles, System Data and SystemGroups
+// (iOS 26-27.2), and on iOS 27.3+ the App Group root swap for a system
+// group's Caches. It logs the result and reads/lists only, never writing to
+// any target. No-op below iOS 26 or without an App Group.
+void wq_probe_extended_scopes(NSArray<NSString *> *_Nullable extraTargets);
 NSArray<NSString *> *_Nullable wq_enumerate(NSString *dir, int64_t maxInode,
                                             WQScanCancellation *_Nullable cancellation,
                                             void (^_Nullable progress)(int64_t done, int64_t total, NSUInteger found));

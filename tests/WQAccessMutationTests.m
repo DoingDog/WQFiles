@@ -576,6 +576,63 @@ int main(void)
                       @"chmod refuses backup storage");
             }
 
+            // Lock (issue #101): the user immutable flag.
+            NSString *lockDir = [base stringByAppendingPathComponent:@"lock"], *lockFile = [lockDir stringByAppendingPathComponent:@"config.plist"];
+            NSString *lockTo = [base stringByAppendingPathComponent:@"lock-to"];
+            for (NSString *dir in @[lockDir, lockTo]) check([fm createDirectoryAtPath:dir withIntermediateDirectories:NO attributes:nil error:nil], @"create lock fixture");
+            put(lockFile, @"mine");
+            uint32_t (^flagsOf)(NSString *) = ^uint32_t(NSString *path) { struct stat fs; return lstat(path.fileSystemRepresentation, &fs) == 0 ? fs.st_flags : UINT32_MAX; };
+            check(chflags(lockFile.fileSystemRepresentation, UF_NODUMP) == 0, @"prepare another flag");
+            NSDictionary *lockIdentity = wq_item_identity(lockFile);
+            check(wq_set_locked_expecting(lockFile, YES, lockIdentity, &error) && flagsOf(lockFile) == (UF_IMMUTABLE | UF_NODUMP),
+                  @"a file is locked, and its other flags stay");
+            check(wq_set_locked_expecting(lockFile, YES, lockIdentity, &error), @"locking it again is fine");
+            NSUInteger lockBackups = backups().count;
+            void (^lockedOut)(BOOL, NSString *, NSString *) = ^(BOOL done, NSString *why, NSString *name) {
+                check(!done && [why containsString:@"is locked"] && has(lockFile, @"mine") && backups().count == lockBackups, name);
+            };
+            NSString *why = nil;
+            BOOL done = wq_write_from_file_if_unchanged(lockFile, modeFile, wq_file_version(lockFile), &why);
+            lockedOut(done, why, @"a locked file is not written, and says why");
+            why = nil; done = wq_delete(lockFile, &why);
+            lockedOut(done, why, @"... nor deleted, and no backup is left behind");
+            why = nil; done = wq_delete_set_expecting(lockFile, nil, NULL, &why);
+            lockedOut(done, why, @"... nor deleted as a set");
+            why = nil; done = wq_delete_tree(lockDir, nil, nil, NULL, NULL, &why);
+            lockedOut(done, why, @"... nor deleted with its folder");
+            why = nil; done = wq_rename(lockFile, @"other.plist", &why);
+            lockedOut(done, why, @"... nor renamed");
+            why = nil; done = wq_move(lockFile, lockTo, &why);
+            lockedOut(done, why, @"... nor moved");
+            why = nil; done = wq_chmod_expecting(lockFile, 0600, nil, &why);
+            lockedOut(done, why, @"... nor given other permissions");
+            lockedOut(NO, wq_write_refusal(lockFile), @"viewers open it read-only");
+            check(rename(modeFile.fileSystemRepresentation, lockFile.fileSystemRepresentation) != 0 && has(lockFile, @"mine"), @"another process can't replace it either");
+            // Copies aren't locked: they could not be put in place or removed.
+            check(wq_copy_batch(@[lockFile], nil, lockTo, nil, &error) == 0 && has([lockTo stringByAppendingPathComponent:@"config.plist"], @"mine") &&
+                  !(flagsOf([lockTo stringByAppendingPathComponent:@"config.plist"]) & UF_IMMUTABLE), @"a locked file is copied, the copy isn't locked");
+            NSString *lockTree = [base stringByAppendingPathComponent:@"lock-tree"], *lockDeep = [lockDir stringByAppendingPathComponent:@"deep"];
+            [fm createDirectoryAtPath:lockDeep withIntermediateDirectories:NO attributes:nil error:nil];
+            NSString *deepFile = [lockDeep stringByAppendingPathComponent:@"inner"];
+            put(deepFile, @"inner");
+            check(wq_set_locked_expecting(deepFile, YES, nil, &error), @"lock a file in a subfolder");
+            error = nil;
+            check(wq_copy_tree_new(lockDir, lockTree, nil, &error) && has([lockTree stringByAppendingPathComponent:@"config.plist"], @"mine") &&
+                  !(flagsOf([lockTree stringByAppendingPathComponent:@"config.plist"]) & UF_IMMUTABLE) &&
+                  !(flagsOf([lockTree stringByAppendingPathComponent:@"deep/inner"]) & UF_IMMUTABLE), @"a folder with locked files is copied, unlocked");
+            check((flagsOf(lockFile) & UF_IMMUTABLE) && (flagsOf(deepFile) & UF_IMMUTABLE), @"... and the originals stay locked");
+            // Refused.
+            NSString *lockLink = [base stringByAppendingPathComponent:@"lock-link"];
+            check(symlink(modeFile.fileSystemRepresentation, lockLink.fileSystemRepresentation) == 0, @"create lock link");
+            check(!wq_set_locked_expecting(lockLink, YES, nil, &error) && !(flagsOf(modeFile) & UF_IMMUTABLE), @"a link is not locked, nor is its target");
+            check(!wq_set_locked_expecting(lockTo, YES, nil, &error) && !(flagsOf(lockTo) & UF_IMMUTABLE), @"a folder is not locked");
+            check(!wq_set_locked_expecting(modeFile, YES, lockIdentity, &error) && !(flagsOf(modeFile) & UF_IMMUTABLE), @"a file replaced since it was selected is not locked");
+            if (backups().count) check(!wq_set_locked_expecting(backups().firstObject, YES, nil, &error) && !(flagsOf(backups().firstObject) & UF_IMMUTABLE), @"a backup is not locked");
+            // Unlocked, everything works again.
+            check(wq_set_locked_expecting(deepFile, NO, nil, &error) && wq_set_locked_expecting(lockFile, NO, lockIdentity, &error) &&
+                  flagsOf(lockFile) == UF_NODUMP, @"unlocking clears only the lock");
+            check(wq_delete_tree(lockDir, nil, nil, NULL, NULL, &error) && ![fm fileExistsAtPath:lockDir], @"an unlocked file can be deleted");
+
             // Wi-Fi Sharing's Replace Existing Files.
             NSString *replaceDir = [base stringByAppendingPathComponent:@"replace"];
             check([fm createDirectoryAtPath:replaceDir withIntermediateDirectories:NO attributes:nil error:nil], @"create replace fixture");
@@ -619,13 +676,13 @@ int main(void)
 
             // A regular file the sandbox lets us read without a token: the
             // first unlink is denied, so delete must ask for the entry's
-            // folder and retry (as rename does). A user-immutable flag gives
+            // folder and retry (as rename does). The append-only flag gives
             // the same EPERM the sandbox would; the test grant clears it.
             NSString *grantDir = [base stringByAppendingPathComponent:@"grant-delete"];
             check([fm createDirectoryAtPath:grantDir withIntermediateDirectories:NO attributes:nil error:nil], @"create grant delete fixture");
             NSString *lockedFile = [grantDir stringByAppendingPathComponent:@"locked.plist"];
             put(lockedFile, @"overlay");
-            check(chflags(lockedFile.fileSystemRepresentation, UF_IMMUTABLE) == 0, @"lock file to simulate a sandbox-denied unlink");
+            check(chflags(lockedFile.fileSystemRepresentation, UF_APPEND) == 0, @"lock file to simulate a sandbox-denied unlink");
             NSMutableArray<NSString *> *grantedPaths = [NSMutableArray new];
             wq_test_grant_hook = ^BOOL(NSString *path) {
                 [grantedPaths addObject:path];
@@ -643,7 +700,7 @@ int main(void)
             check([fm createDirectoryAtPath:grantTree withIntermediateDirectories:NO attributes:nil error:nil], @"create grant tree fixture");
             NSString *treeFile = [grantTree stringByAppendingPathComponent:@"locked2.plist"];
             put(treeFile, @"overlay2");
-            check(chflags(treeFile.fileSystemRepresentation, UF_IMMUTABLE) == 0, @"lock tree file to simulate a sandbox-denied unlink");
+            check(chflags(treeFile.fileSystemRepresentation, UF_APPEND) == 0, @"lock tree file to simulate a sandbox-denied unlink");
             [grantedPaths removeAllObjects];
             wq_test_grant_hook = ^BOOL(NSString *path) {
                 [grantedPaths addObject:path];
@@ -659,7 +716,7 @@ int main(void)
 
             NSString *refusedFile = [grantDir stringByAppendingPathComponent:@"refused.plist"];
             put(refusedFile, @"overlay3");
-            check(chflags(refusedFile.fileSystemRepresentation, UF_IMMUTABLE) == 0, @"lock refused fixture");
+            check(chflags(refusedFile.fileSystemRepresentation, UF_APPEND) == 0, @"lock refused fixture");
             [grantedPaths removeAllObjects];
             wq_test_grant_hook = ^BOOL(NSString *path) { [grantedPaths addObject:path]; return NO; };
             error = nil;

@@ -1,5 +1,6 @@
 build/
 *.ipa
+*.tipa
 .DS_Store
 tests/.build/
 __pycache__/

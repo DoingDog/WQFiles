@@ -421,6 +421,54 @@ int main(void)
         CHECK(modeOf(@"perm/private") == 0700, @"folder %o", modeOf(@"perm/private"));
         CHECK(modeOf(@"perm/private/inner.txt") == 0644, @"inner %o", modeOf(@"perm/private/inner.txt"));
 
+        // ZIP64 (#137), with the limit lowered so small files need it: sizes,
+        // offsets and the end record, read back here, by unzip, ditto and Python.
+        NSString *wideSrc = [tmpdir(@"widesrc") stringByAppendingPathComponent:@"wide"];
+        put([wideSrc stringByAppendingPathComponent:@"1-small.txt"], [@"small" dataUsingEncoding:NSUTF8StringEncoding]);
+        put([wideSrc stringByAppendingPathComponent:@"2-random.bin"], randomData(200000));
+        put([wideSrc stringByAppendingPathComponent:@"3-zeros.bin"], [NSMutableData dataWithLength:300000]);   // large, but small when compressed
+        put([wideSrc stringByAppendingPathComponent:@"4-just-below.bin"], randomData(94000));                  // room in its header, not needed
+        put([wideSrc stringByAppendingPathComponent:@"5-last.txt"], [@"after the limit" dataUsingEncoding:NSUTF8StringEncoding]);
+        for (NSNumber *from in @[@100000, @2, @0xFFFFFFFF]) {
+            wq_zip_test_zip64_from(from.unsignedLongLongValue);
+            NSString *wideZip = [tmpdir(@"widezip") stringByAppendingPathComponent:@"wide.zip"];
+            CHECK(wq_zip_write(@[wideSrc], wideZip, io, nil, nil, nil, &err), @"zip64 write %@: %@", from, err);
+            NSString *wide1 = tmpdir(@"wide1"), *wide2 = tmpdir(@"wide2"), *wide3 = tmpdir(@"wide3"), *wide4 = tmpdir(@"wide4");
+            CHECK(wq_zip_extract(wideZip, wide1, io, 1ull << 40, nil, nil, &files, nil, &err) && files == 5, @"zip64 read %@: %@", from, err);
+            CHECK(sameTree(wideSrc, [wide1 stringByAppendingPathComponent:@"wide"]));
+            CHECK(run(@"/usr/bin/unzip", @[@"-tq", wideZip], nil) == 0, @"unzip -t %@", from);
+            CHECK(run(@"/usr/bin/unzip", @[@"-q", wideZip, @"-d", wide2], nil) == 0 && sameTree(wideSrc, [wide2 stringByAppendingPathComponent:@"wide"]), @"unzip %@", from);
+            CHECK(run(@"/usr/bin/ditto", @[@"-xk", wideZip, wide3], nil) == 0 && sameTree(wideSrc, [wide3 stringByAppendingPathComponent:@"wide"]), @"ditto %@", from);
+            NSString *check = [NSString stringWithFormat:@"import zipfile\nz=zipfile.ZipFile('%@')\nassert z.testzip() is None\nz.extractall('%@')\n", wideZip, wide4];
+            CHECK(python(check, tmpdir(@"widepy")) != nil && sameTree(wideSrc, [wide4 stringByAppendingPathComponent:@"wide"]), @"python %@", from);
+            NSData *bytes = [NSData dataWithContentsOfFile:wideZip];
+            NSData *record = [NSData dataWithBytes:"PK\x06\x06" length:4];
+            CHECK(([bytes rangeOfData:record options:0 range:NSMakeRange(0, bytes.length)].location != NSNotFound) == (from.unsignedLongLongValue < 0xFFFFFFFF),
+                  @"end record %@", from);
+        }
+        // More than 65535 entries: the count needs ZIP64 as well. 100000 is the most.
+        __block NSUInteger fakeCount = 70000;
+        WQArchiveIO *manyIO = [WQArchiveIO new];
+        manyIO.stat = ^BOOL(NSString *path, struct stat *out) {
+            memset(out, 0, sizeof(*out));
+            out->st_mode = [path isEqualToString:@"/many"] ? S_IFDIR | 0755 : S_IFREG | 0644;
+            return YES;
+        };
+        manyIO.list = ^NSArray<NSString *> *(NSString *__unused d) {
+            NSMutableArray *names = [NSMutableArray new];
+            for (NSUInteger i = 0; i < fakeCount; i++) [names addObject:[NSString stringWithFormat:@"%lu", (unsigned long)i]];
+            return names;
+        };
+        manyIO.openRead = ^int(NSString *__unused p) { return open("/dev/null", O_RDONLY); };
+        NSString *countZip = [tmpdir(@"count") stringByAppendingPathComponent:@"count.zip"];
+        CHECK(wq_zip_write(@[@"/many"], countZip, manyIO, nil, nil, nil, &err), @"70000 entries: %@", err);
+        NSString *countCheck = [NSString stringWithFormat:@"import zipfile\nassert len(zipfile.ZipFile('%@').namelist())==70001\n", countZip];
+        CHECK(python(countCheck, tmpdir(@"countpy")) != nil, @"70000 entries in Python");
+        fakeCount = kWQZipMaxEntries;   // and the folder itself: one too many
+        NSString *overZip = [tmpdir(@"over") stringByAppendingPathComponent:@"over.zip"];
+        CHECK(!wq_zip_write(@[@"/many"], overZip, manyIO, nil, nil, nil, &err) && [err containsString:@"100000"], @"over the most: %@", err);
+        CHECK(![fm fileExistsAtPath:overZip], @"a refused ZIP is removed");
+
         // CR-17: entry count and path limits, refused before anything is written.
         NSString *many = [eo stringByAppendingPathComponent:@"many.zip"];
         put(many, manyEntries(kWQZipMaxEntries + 1, ^NSString *(NSUInteger i) { return [NSString stringWithFormat:@"%lu", (unsigned long)i]; }));
