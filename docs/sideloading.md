@@ -238,10 +238,12 @@ folder is only bookmarked, not read. iOS 15 to 17 don't need one.
 A sandbox token from another hotd0g app takes the place of the carrier. In
 [Facet](https://github.com/huami1314/Facet) or
 [GestaltX](https://github.com/huami1314/GestaltX), **About → Sandbox Token
-(blobswap) → Activate & Copy Token** (the app needs a signing profile with
-the `com.apple.developer.siri` entitlement for that); in WQ Files,
+(blobswap) → Activate & Copy Token** (each app's **Sandbox Token** screen
+asks for a signing profile with the `com.apple.developer.siri` entitlement);
+in WQ Files,
 **Settings → Troubleshooting → Sandbox Token → Paste from Clipboard**. WQ
-Files accepts a line for any path hotd0g reaches; Facet's and GestaltX's
+Files accepts a line for `/private/var/mobile` itself and anything under
+`Containers`, `Media` and `Library` there; Facet's and GestaltX's
 token covers App Data, Media and Library under every Access Route, including
 **worse_query only**. App Groups, Extension Data and Internal Daemons are
 not inside it and still need the carrier folder or the Siri Shortcuts

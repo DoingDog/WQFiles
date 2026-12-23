@@ -175,17 +175,20 @@ carrier bookmark.
 To get the token, install [Facet](https://github.com/huami1314/Facet) or
 [GestaltX](https://github.com/huami1314/GestaltX) and open
 **About → Sandbox Token (blobswap) → Activate & Copy Token**. Either app
-grants the three roots below with its own hotd0g access and copies the token
-text to the clipboard; this needs it to be signed with a profile that
-carries the `com.apple.developer.siri` entitlement. Then in WQ Files open
+grants the three roots below with its own file access and copies the token
+text to the clipboard. The **Sandbox Token** screen of each app says this
+needs a signing profile that carries the `com.apple.developer.siri`
+entitlement; GestaltX's `HOTD0G_ROUTE.md` also accepts the VoiceShortcuts
+mach-lookup exception in its place. Then in WQ Files open
 **Settings → Troubleshooting → Sandbox Token → Paste from Clipboard**. The
 row then shows **Active:** and the covered roots.
 
-WQ Files accepts a line when it is a read-write sandbox extension for a
-path hotd0g reaches ([What hotd0g reaches](#what-hotd0g-reaches)):
-`/private/var/mobile` itself and everything under `Containers`, `Media` and
-`Library`. Facet's and GestaltX's token has one line for each of these
-three roots:
+WQ Files accepts a line when it is a read-write sandbox extension for
+`/private/var/mobile` itself or anything under `Containers`, `Media` and
+`Library` there. That is the same set of paths whatever the iOS version: a
+pasted line does not go through hotd0g's XPC route, so the **Reachable**
+column of [What hotd0g reaches](#what-hotd0g-reaches) does not apply to it.
+Facet's and GestaltX's token has one line for each of these three roots:
 
 | Root | Contains |
 |---|---|
@@ -833,8 +836,9 @@ and only change what you understand.
   Troubleshooting → Sandbox Token → Paste from Clipboard**. Their token
   covers App Data, Media and Library under every Access Route, and not App
   Groups, Extension Data or Internal Daemons; a token for a wider path
-  (`Containers`, `/private/var/mobile`) would cover those as well. After a
-  device restart it shows as expired and has to be copied again.
+  (`Containers`, `/private/var/mobile`), which neither app issues today,
+  would cover those as well. After a device restart it shows as expired and
+  has to be copied again.
 - **hotd0g Ready but folders still empty**: open **Log** and look for
   `hotdog: grant failed …` (the Photos/LocalStorage/plain attempts and their
   reason). iOS 18 may refuse a specific path even though the container parent
@@ -938,11 +942,11 @@ faster direct listing.
 
 A [Sandbox Token](#sandbox-token) pasted from Facet or GestaltX takes the
 place of the carrier. WQ Files itself needs no extra entitlement for it;
-the app that issues the token has to be signed with a profile that carries
-`com.apple.developer.siri`. Their token covers App Data, Media and Library,
-which is less than the carrier (no App Groups, Extension Data or Internal
-Daemons); a token for a wider path would cover those too. It expires on the
-next device restart.
+the issuing app's own **Sandbox Token** screen asks for a profile that
+carries `com.apple.developer.siri`. Their token covers App Data, Media and
+Library, which is less than the carrier (no App Groups, Extension Data or
+Internal Daemons); a token for a wider path, which neither app issues
+today, would cover those too. It expires on the next device restart.
 
 Building locally:
 The default `entitlements.plist` is enough for both worse_query and hotd0g.
