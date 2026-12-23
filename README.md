@@ -79,7 +79,8 @@ hotd0g was tested with a free certificate, and with TrollStore Lite using
 WQFiles-trollstore.tipa (WQFiles.ipa has no application-identifier, which
 hotd0g needs at least on iOS 16 and 17). Users have also reported WQ Files
 working on iOS 26.5, 26.7.3, 27.2 and 27.3 beta 1, and with hotd0g on 27.3
-(per hotd0g's author) and 27.4 beta 1. On iOS 27.3 beta 2 or later,
+and 27.3.1 (iPhone 13 mini, inside LiveContainer, [#120](https://github.com/kolbicz/WQFiles/issues/120))
+and 27.4 beta 1. On iOS 27.3 beta 2 or later,
 and on iOS 15 to 18, hotd0g is used; see [Access routes](#access-routes) for
 its signing requirements.
 
@@ -137,7 +138,7 @@ used; the Log shows the choice.
 | Route | Works on | Needs |
 |---|---|---|
 | **worse_query** (default where available) | iOS 26.0–26.7.3, iOS 27.0–27.3 beta 1 | An App Group entitlement |
-| **hotd0g** | iOS 15.0 and later, including iOS 27.3 beta 2+ (tested up to iPadOS 27.0.1) | No special entitlement. A FileProvider carrier on iOS 18 and iOS 27 (iOS 15/16/17 need none), or a [sandbox token](#sandbox-token) pasted from another hotd0g app; where worse_query works, the carrier is optional and only speeds up listing |
+| **hotd0g** | iOS 15.0 and later, including iOS 27.3 beta 2+ (tested up to iPadOS 27.0.1, reported working up to 27.4 beta 1) | No special entitlement. A FileProvider carrier on iOS 18 and iOS 27 (iOS 15/16/17 need none), or a [sandbox token](#sandbox-token) pasted from another hotd0g app; where worse_query works, the carrier is optional and only speeds up listing |
 
 **Automatic** uses worse_query where it works and falls back to hotd0g.
 **Prefer hotd0g** tries hotd0g first. **worse_query only** disables hotd0g.
@@ -724,15 +725,15 @@ and only change what you understand.
   leave it partly usable (app names, an untested iOS version) are shown once as
   a warning. The result is in **Log** as `health: …`.
 
-- **iOS 27.3 beta 2 or later** (including the 27.3 RC and release): Apple
+- **iOS 27.3 beta 2 or later** (including the 27.3 release and 27.3.1): Apple
   patched worse_query there, so WQ Files recognizes these builds by their
   build number and uses hotd0g automatically, as on iOS 15 to 18; no setting
   needs changing. hotd0g needs a FileProvider carrier on iOS 27, or a pasted
   [Sandbox Token](#sandbox-token) (see
-  [Signing: hotd0g](#signing-hotd0g-ios-161718)). hotd0g's author reports it
-  unfixed in 27.3, and users report it working on 27.4 beta 1: if no folder
-  opens, restart the device, and if it still fails, please open an issue with
-  the Log.
+  [Signing: hotd0g](#signing-hotd0g-ios-161718)). Users report
+  it working on 27.3 and 27.3.1 ([#120](https://github.com/kolbicz/WQFiles/issues/120))
+  and on 27.4 beta 1: if no folder opens, restart the device, and if it still
+  fails, please open an issue with the Log.
 
 - **LiveContainer**: inside LiveContainer, iOS reports WQ Files' App Group as
   a stand-in folder in LiveContainer's own group, while access tokens are
