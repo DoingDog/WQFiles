@@ -10997,9 +10997,10 @@ static void wq_configure_sandbox_token_row(UITableViewCell *cell)
 // in meanwhile; only that one is closed afterwards (as the carrier test does),
 // never whatever else `host` shows. Then the lists that go through the token
 // are dropped so they fill again, `done` reloads the rows, and the result is
-// shown. At least one root covered afterwards: the alert lists the roots. No
-// accepted line: nothing changed, and the token is reported as invalid. At
-// least one accepted line, all refused by the consume (a token copied before
+// shown. At least one accepted line and at least one root covered
+// afterwards: the alert lists the roots. No accepted line: nothing
+// changed, and the token is reported as invalid. At least one accepted
+// line, all refused by the consume (a token copied before
 // a restart, or one this app's signature can't consume): nothing is covered,
 // and the token is reported as invalid or expired, as the row reports it
 // ("Not set" or "Expired: paste it again").
