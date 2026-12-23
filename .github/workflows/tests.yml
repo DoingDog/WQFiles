@@ -21,6 +21,11 @@ concurrency:
 # below and is skipped in the second (WQ_SKIP_IOS_CHECK=1), so that the
 # shortest and, so far, most fragile check reports first; every check runs
 # exactly once.
+#
+# The last step builds the IPA with build.sh. Its own preflight is
+# tests/run_all_tests.sh, which the step before has just run in full, so it
+# is skipped there (WQ_SKIP_PREFLIGHT=1); build.sh still validates the
+# packaged app after signing.
 jobs:
   tests:
     name: iOS check and regression tests
@@ -53,3 +58,36 @@ jobs:
           echo "iOS syntax and link checks: PASS"
       - name: Host suites, localization runtime and Python tests (tests/run_all_tests.sh)
         run: WQ_SKIP_IOS_CHECK=1 bash tests/run_all_tests.sh
+      - name: "Build the IPA (build.sh; its host test preflight is skipped because the previous step ran it)"
+        id: ipa
+        env:
+          IPA_DIR: ${{ runner.temp }}/ipa
+        run: |
+          VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Info.plist)
+          BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' Info.plist)
+          SHA=$(git rev-parse --short=7 HEAD)
+          mkdir -p "$IPA_DIR"
+          WQ_SKIP_PREFLIGHT=1 WQFILES_FINAL_IPA="$IPA_DIR/WQFiles-$VERSION-$BUILD-g$SHA.ipa" ./build.sh
+          echo "ipa_name=WQFiles-$VERSION-$BUILD-g$SHA.ipa" >> "$GITHUB_OUTPUT"
+          echo "ipa_path=$IPA_DIR/WQFiles-$VERSION-$BUILD-g$SHA.ipa" >> "$GITHUB_OUTPUT"
+          ls -l "$IPA_DIR"
+          shasum -a 256 "$IPA_DIR"/*.ipa
+      - name: Upload the IPA
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.ipa.outputs.ipa_name }}
+          path: ${{ steps.ipa.outputs.ipa_path }}
+          if-no-files-found: error
+      - name: Add the IPA to the job summary
+        env:
+          IPA_PATH: ${{ steps.ipa.outputs.ipa_path }}
+        run: |
+          {
+            echo "## IPA"
+            echo '```'
+            shasum -a 256 "$IPA_PATH"
+            echo '```'
+            echo "Built from $(git rev-parse --short=7 HEAD). The app is ad-hoc signed with the App Group"
+            echo "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.application-groups:0' entitlements.plist);"
+            echo "re-sign it with a sideloading tool that keeps an App Group to install it."
+          } >> "$GITHUB_STEP_SUMMARY"
