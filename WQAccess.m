@@ -142,6 +142,9 @@ extern CFTypeRef SecTaskCopyValueForEntitlement(SecTaskRef task, CFStringRef ent
 static const uint64_t kWQTokenFlagsStandard = 0x0000008000000000ULL;
 static const uint64_t kWQTokenFlagsAlt = 0x0000000800000000ULL;
 static const uint64_t kWQTokenFlagsIncludePath = 0x0000008100000000ULL;
+// The 27.3+ root-swap route adds includeInfo and includeCreator on top of
+// type3 + includePath (Splork). Used only by the opt-in Stage 2 probe.
+static const uint64_t kWQTokenFlagsRootSwap = 0x000000A300000000ULL;
 
 static int64_t wq_query_token_ex(NSString *group, uint64_t flags, BOOL consumeIt, NSString **covered);
 
@@ -987,9 +990,9 @@ static void wq_probe_one(NSString *target, uint64_t flags, NSString *kind)
 
     int listError = 0;
     int entries = -1;
-    if (handle >= 0) entries = wq_probe_count_entries(target, &listError);
-    NSString *listSuffix = handle < 0 ? @" (no token)"
-        : entries >= 0 ? @"" : [NSString stringWithFormat:@" (%@)", wq_errno(listError)];
+    if (handle >= 0 || fd >= 0) entries = wq_probe_count_entries(target, &listError);
+    NSString *listSuffix = entries >= 0 ? @""
+        : (handle < 0 && fd < 0) ? @" (no token)" : [NSString stringWithFormat:@" (%@)", wq_errno(listError)];
     wq_log(@"extended probe: [%@] %@ flags=0x%llx exists=%d%@ handle=%lld covered=%@ open=%d%@ entries=%d%@",
            kind, target, (unsigned long long)flags, exists,
            exists ? @"" : [NSString stringWithFormat:@" (%@)", wq_errno(statError)],
@@ -999,10 +1002,228 @@ static void wq_probe_one(NSString *target, uint64_t flags, NSString *kind)
     if (handle >= 0) wq_release_handle(handle);
 }
 
-// Stage 0 diagnostic. Compile with -DWQ_SPLORK_PROBE and launch; Health calls
-// this once. It tests the iOS 26-27.2 legacy includePath mode only, so on
-// 27.3+ the legacy probes are expected to fail (the Splork root-swap race is
-// not part of Stage 0).
+#pragma mark - Stage 2 extended-scope probe (iOS 27.3+ App Group root swap)
+
+// Where the probe records an in-progress root swap, so a crash is
+// recoverable. In the app's own Documents, which stays writable whatever the
+// group container is doing.
+static NSString *wq_rootswap_record_path(void)
+{
+    NSString *docs = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+    return docs.length ? [docs stringByAppendingPathComponent:@".wq-rootswap-recover.plist"] : nil;
+}
+
+// Restore a root swap left behind by an interrupted earlier run. Needs write
+// access to the App Group parent, which on 27.3+ is a hotd0g grant. Safe to
+// call when there is nothing to recover.
+static void wq_rootswap_recover(void)
+{
+    NSString *recordPath = wq_rootswap_record_path();
+    NSData *data = recordPath ? [NSData dataWithContentsOfFile:recordPath] : nil;
+    if (!data.length) return;
+    id record = [NSPropertyListSerialization propertyListWithData:data options:0 format:NULL error:nil];
+    NSString *parent = [record isKindOfClass:NSDictionary.class] ? record[@"Parent"] : nil;
+    NSString *uuid = [record isKindOfClass:NSDictionary.class] ? record[@"GroupID"] : nil;
+    NSString *backup = [record isKindOfClass:NSDictionary.class] ? record[@"Backup"] : nil;
+    if (![parent isKindOfClass:NSString.class] || ![uuid isKindOfClass:NSString.class] || ![backup isKindOfClass:NSString.class]) {
+        [NSFileManager.defaultManager removeItemAtPath:recordPath error:nil];
+        return;
+    }
+    int64_t grant = wq_hotdog_grant_handle(parent);
+    int dir = WQOpenDirectoryNoLinks(parent);
+    if (dir >= 0) {
+        BOOL ok = WQRootSwapRestore(dir, uuid, backup);
+        wq_log(@"root-swap probe: startup recovery of %@ in %@: %@", uuid, parent, ok ? @"restored" : wq_errno(errno));
+        if (ok) [NSFileManager.defaultManager removeItemAtPath:recordPath error:nil];
+        close(dir);
+    } else {
+        wq_log(@"root-swap probe: startup recovery could not open %@ (%@); the real container is kept as the backup", parent, wq_errno(errno));
+    }
+    if (grant >= 0) wq_release_handle(grant);
+}
+
+// One 27.3+ probe: point the group root at `container`, ask for a class-7
+// part-3 token with the root-swap flags, then restore the group root. Opens
+// and lists the target's Library/Caches read-only; never writes to it.
+static void wq_rootswap_probe_one(NSString *parent, NSString *uuid, NSString *group, NSString *container, NSString *kind)
+{
+    NSString *recordPath = wq_rootswap_record_path();
+    NSString *cachesPath = [container stringByAppendingPathComponent:@"Library/Caches"];
+    struct stat st;
+    BOOL exists = lstat(container.fileSystemRepresentation, &st) == 0;
+
+    int64_t handle = -1;
+    NSString *covered = nil, *backup = nil;
+    BOOL swapped = NO, restored = NO;
+    int dirError = 0, beginError = 0;
+    [gGrantAcquireLock lock];
+    // The swap renames the app's own group root, which needs write access to
+    // the App Group parent. On 27.3+ worse_query is patched, so that write
+    // comes from hotd0g: grant the parent first and hold it across the swap.
+    int64_t parentGrant = wq_hotdog_grant_handle(parent);
+    int dir = WQOpenDirectoryNoLinks(parent);
+    if (dir < 0) dirError = errno;
+    if (dir >= 0) {
+        backup = [uuid stringByAppendingString:[NSString stringWithUTF8String:WQRootSwapSuffix]];
+        (void)WQRootSwapRestore(dir, uuid, backup);   // clear any stale swap first
+        NSDictionary *record = @{ @"Format": @1, @"Parent": parent, @"GroupID": uuid, @"Backup": backup, @"Container": container };
+        NSData *recordData = [NSPropertyListSerialization dataWithPropertyList:record format:NSPropertyListBinaryFormat_v1_0 options:0 error:nil];
+        if (recordPath && recordData) [recordData writeToFile:recordPath options:NSDataWritingAtomic error:nil];
+        swapped = WQRootSwapBegin(dir, uuid, container, &backup);
+        if (!swapped) beginError = errno;
+        if (swapped) {
+            handle = wq_query_token_ex(group, kWQTokenFlagsRootSwap, YES, &covered);
+            restored = WQRootSwapRestore(dir, uuid, backup);
+            if (!restored)
+                wq_log(@"root-swap probe: COULD NOT RESTORE the group root %@ in %@ (%@); the real container is preserved as %@. Reset Access Cache or reinstall the probe build.",
+                       uuid, parent, wq_errno(errno), backup);
+        }
+        if ((restored || !swapped) && recordPath) [NSFileManager.defaultManager removeItemAtPath:recordPath error:nil];
+        close(dir);
+    }
+    if (parentGrant >= 0) wq_release_handle(parentGrant);
+    [gGrantAcquireLock unlock];
+
+    // Try to open and list the target's Caches whether or not a token was
+    // issued: some system groups (the lsd icon cache) are already reachable
+    // without one, and that is worth recording too.
+    int openError = 0;
+    int fd = open(cachesPath.fileSystemRepresentation, O_RDONLY | O_DIRECTORY | O_NONBLOCK | O_CLOEXEC);
+    if (fd >= 0) close(fd); else openError = errno ?: EIO;
+    int listError = 0, entries = -1;
+    if (fd >= 0 || handle >= 0) entries = wq_probe_count_entries(cachesPath, &listError);
+    if (handle >= 0) wq_release_handle(handle);
+
+    NSString *swapSuffix = swapped ? @"" : (dir < 0 ? [NSString stringWithFormat:@" (parent %@)", wq_errno(dirError)]
+                                                     : [NSString stringWithFormat:@" (begin %@)", wq_errno(beginError)]);
+    wq_log(@"root-swap probe: [%@] %@ exists=%d swap=%d%@ restore=%d handle=%lld covered=%@ cachesOpen=%d%@ entries=%d%@",
+           kind, container, exists, swapped, swapSuffix, restored, (long long)handle,
+           covered.length ? covered : @"-", fd >= 0,
+           fd >= 0 ? @"" : [NSString stringWithFormat:@" (%@)", wq_errno(openError)],
+           entries, entries >= 0 ? @"" : [NSString stringWithFormat:@" (%@)", wq_errno(listError)]);
+}
+
+// A short guess at a file's type from its first bytes, for the icon-cache
+// walk: enough to tell a SQLite store, a plist, a PNG or an asset catalog
+// apart so we know how the icon cache is laid out.
+static NSString *wq_sniff_magic(const unsigned char *b, ssize_t n)
+{
+    if (n <= 0) return @"empty";
+    if (n >= 15 && memcmp(b, "SQLite format 3", 15) == 0) return @"sqlite";
+    if (n >= 6 && memcmp(b, "bplist", 6) == 0) return @"bplist";
+    if (n >= 5 && memcmp(b, "<?xml", 5) == 0) return @"xml";
+    if (n >= 8 && memcmp(b, "\x89PNG\r\n\x1a\n", 8) == 0) return @"png";
+    if (n >= 8 && memcmp(b, "BOMStore", 8) == 0) return @"car/bom";
+    if (n >= 4 && memcmp(b, "\xfa\xde\x0c", 3) == 0) return @"signature";
+    NSMutableString *hex = [NSMutableString stringWithString:@"bytes "];
+    for (ssize_t i = 0; i < n && i < 8; i++) [hex appendFormat:@"%02x", b[i]];
+    return hex;
+}
+
+// Read-only walk of the LaunchServices icon cache, which is reachable on
+// 27.3.1 without any token (the extended probe shows open=1). Logs the tree,
+// file sizes and magic bytes so we can see how app icons are stored, without
+// swapping anything or writing. Bounded in entries and depth.
+static void wq_probe_icon_cache(void)
+{
+    NSString *root = @"/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.lsd.iconscache";
+    wq_log(@"icon-cache probe: walking %@ (read-only, no token)", root);
+    NSMutableArray<NSArray *> *stack = [NSMutableArray arrayWithObject:@[root, @0]];
+    int logged = 0;
+    const int kMaxEntries = 250, kMaxDepth = 5, kMaxChildren = 80;
+    while (stack.count && logged < kMaxEntries) {
+        NSArray *item = stack.lastObject;
+        [stack removeLastObject];
+        NSString *path = item[0];
+        int depth = [item[1] intValue];
+        struct stat st;
+        if (lstat(path.fileSystemRepresentation, &st) != 0) continue;
+        NSString *rel = path.length > root.length ? [path substringFromIndex:root.length + 1] : @".";
+        if (S_ISLNK(st.st_mode)) {
+            char link[1024];
+            ssize_t n = readlink(path.fileSystemRepresentation, link, sizeof(link) - 1);
+            link[n > 0 ? n : 0] = 0;
+            wq_log(@"icon-cache probe: [link] %@ -> %s", rel, link);
+            logged++;
+        } else if (S_ISDIR(st.st_mode)) {
+            // A refusal distinguishes the two walls: EPERM (sandbox), which a
+            // grant may lift, from EACCES (Unix permissions), which it cannot.
+            // Request the app's normal grant and retry, and say whether it got
+            // in, so we know if the icon files are reachable at all.
+            NSString *note = @"";
+            DIR *dir = opendir(path.fileSystemRepresentation);
+            if (!dir && (errno == EPERM || errno == EACCES)) {
+                int first = errno;
+                BOOL granted = wq_grant(path);
+                dir = opendir(path.fileSystemRepresentation);
+                note = dir ? @" (opened after grant)"
+                           : [NSString stringWithFormat:@" (%@; grant %@)", wq_errno(first), granted ? @"did not help" : @"refused"];
+            }
+            if (!dir) {
+                wq_log(@"icon-cache probe: [dir] %@%@", rel, note.length ? note : [NSString stringWithFormat:@" (%@)", wq_errno(errno)]);
+                logged++;
+                // Listing a folder needs read permission; opening a file inside
+                // it by name needs only search. A mode-711 cache folder blocks
+                // the list above yet may still hand over store.index/.isdata by
+                // name, which is how the icon-cache reader gets third-party
+                // icons. Test that directly with the names the reader uses.
+                for (NSString *known in @[@"store.index", @"store-source-registry.map"]) {
+                    NSString *child = [path stringByAppendingPathComponent:known];
+                    unsigned char head[16] = {0};
+                    int cfd = open(child.fileSystemRepresentation, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+                    if (cfd < 0 && (errno == EPERM || errno == EACCES) && wq_grant(child))
+                        cfd = open(child.fileSystemRepresentation, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+                    struct stat cst;
+                    BOOL haveSize = cfd >= 0 && fstat(cfd, &cst) == 0;
+                    ssize_t got = cfd >= 0 ? read(cfd, head, sizeof(head)) : -1;
+                    if (cfd >= 0) close(cfd);
+                    if (got >= 0)
+                        wq_log(@"icon-cache probe: [named] %@/%@ %lld bytes %@", rel, known, haveSize ? (long long)cst.st_size : -1LL, wq_sniff_magic(head, got));
+                    else
+                        wq_log(@"icon-cache probe: [named] %@/%@ (%@)", rel, known, wq_errno(errno));
+                    logged++;
+                }
+                continue;
+            }
+            NSMutableArray<NSString *> *children = [NSMutableArray new];
+            struct dirent *e;
+            while ((e = readdir(dir))) {
+                if (!strcmp(e->d_name, ".") || !strcmp(e->d_name, "..")) continue;
+                [children addObject:@(e->d_name)];
+            }
+            closedir(dir);
+            wq_log(@"icon-cache probe: [dir] %@ (%lu entries)%@", rel, (unsigned long)children.count, note);
+            logged++;
+            if (depth < kMaxDepth) {
+                NSUInteger pushed = MIN(children.count, (NSUInteger)kMaxChildren);
+                for (NSUInteger i = 0; i < pushed; i++)
+                    [stack addObject:@[[path stringByAppendingPathComponent:children[i]], @(depth + 1)]];
+            }
+        } else if (S_ISREG(st.st_mode)) {
+            unsigned char head[16] = {0};
+            NSString *note = @"";
+            int fd = open(path.fileSystemRepresentation, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+            if (fd < 0 && (errno == EPERM || errno == EACCES)) {
+                int first = errno;
+                BOOL granted = wq_grant(path);
+                fd = open(path.fileSystemRepresentation, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
+                note = fd >= 0 ? @" (read after grant)"
+                               : [NSString stringWithFormat:@" (%@; grant %@)", wq_errno(first), granted ? @"did not help" : @"refused"];
+            }
+            ssize_t got = fd >= 0 ? read(fd, head, sizeof(head)) : -1;
+            if (fd >= 0) close(fd);
+            NSString *kind = got >= 0 ? wq_sniff_magic(head, got) : (note.length ? @"-" : wq_errno(errno));
+            wq_log(@"icon-cache probe: [file] %@ %lld bytes %@%@", rel, (long long)st.st_size, kind, note);
+            logged++;
+        }
+    }
+    wq_log(@"icon-cache probe: done (%d entries logged%@)", logged, logged >= kMaxEntries ? @", truncated" : @"");
+}
+
+// Stage 0/2 diagnostic. Compile with -DWQ_SPLORK_PROBE and launch; Health
+// calls this once. The legacy includePath probes cover iOS 26-27.2; on 27.3+
+// those are expected to fail and the Stage 2 App Group root swap is tried
+// instead. Read-only throughout: it never writes to any probed target.
 void wq_probe_extended_scopes(NSArray<NSString *> *extraTargets)
 {
     static dispatch_once_t once;
@@ -1067,6 +1288,39 @@ void wq_probe_extended_scopes(NSArray<NSString *> *extraTargets)
                     kWQTokenFlagsIncludePath, @"lsd icon caches");
         wq_probe_one(@"/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.osanalytics/Library/Logs/CrashReporter",
                     kWQTokenFlagsIncludePath, @"crash logs");
+
+        // The LaunchServices icon cache opens without a token (open=1 above),
+        // so walk it directly to see how app icons are stored.
+        wq_probe_icon_cache();
+
+        // Stage 2: the iOS 27.3+ App Group root swap. The legacy probes above
+        // fail there (the Caches symlink is canonicalized away), so this is
+        // the only route that can reach a system group's Caches on 27.3+. It
+        // briefly replaces WQ Files' own group root, so it never runs under
+        // LiveContainer (whose active group must not be swapped) and recovers
+        // any interrupted earlier run first.
+        if (os.majorVersion == 27 && os.minorVersion >= 3) {
+            wq_rootswap_recover();
+            NSString *root = WQCanonicalVarPath(wq_group_root(group));
+            NSString *parent = root.stringByDeletingLastPathComponent;
+            NSString *uuid = root.lastPathComponent;
+            if (getenv("LC_HOME_PATH")) {
+                wq_log(@"root-swap probe: skipped under LiveContainer (the active App Group must not be swapped)");
+            } else if (!root.length || ![parent hasSuffix:@"/Containers/Shared/AppGroup"] || uuid.length < 1) {
+                wq_log(@"root-swap probe: skipped (group root %@ is not a plain App Group container)", root ?: @"(none)");
+            } else {
+                wq_log(@"root-swap probe: start iOS %ld.%ld.%ld; class-7/part-3 flags=0x%llx, read-only; group root %@",
+                       (long)os.majorVersion, (long)os.minorVersion, (long)os.patchVersion,
+                       (unsigned long long)kWQTokenFlagsRootSwap, root);
+                for (NSString *name in @[@"systemgroup.com.apple.mobilegestaltcache",
+                                         @"systemgroup.com.apple.lsd.iconscache",
+                                         @"systemgroup.com.apple.osanalytics",
+                                         @"systemgroup.com.apple.configurationprofiles"]) {
+                    NSString *container = [@"/private/var/containers/Shared/SystemGroup" stringByAppendingPathComponent:name];
+                    wq_rootswap_probe_one(parent, uuid, group, container, name);
+                }
+            }
+        }
         wq_log(@"extended probe: done");
     });
 }

@@ -383,6 +383,64 @@ static inline BOOL WQCacheSwapBegin(int library, NSString *target)
     return symlinkat(target.fileSystemRepresentation, library, "Caches") == 0;
 }
 
+// --- Diagnostic App Group root swap (opt-in -DWQ_SPLORK_PROBE builds only) --
+// Splork's iOS 27.3+ route needs the App Group container ROOT (not just
+// Library/Caches, whose symlink 27.3 canonicalizes away) to resolve to the
+// target while containermanagerd issues a class-7/part-3 token. These two
+// helpers rename the app's own group root aside to a deterministic backup and
+// put a symlink in its place, then restore it. Because an interruption would
+// otherwise strand the app's own container, every step is fail-closed and the
+// backup is never removed: WQRootSwapRestore puts it back, and recovery after
+// a crash runs the same restore from a record the probe writes to Documents.
+static const char *const WQRootSwapSuffix = ".wq-rootswap-backup";
+
+// In directory `parent` (fd), rename entry `uuid` (which must be a real
+// directory) to `uuid<suffix>` and put a symlink `uuid -> target` in its
+// place. `backupName` returns the backup entry's name. Leaves the directory
+// unchanged on any error (if the symlink can't be made, the rename is undone).
+static inline BOOL WQRootSwapBegin(int parent, NSString *uuid, NSString *target, NSString **backupName)
+{
+    if (!uuid.length || !target.length) { errno = EINVAL; return NO; }
+    NSString *backup = [uuid stringByAppendingString:[NSString stringWithUTF8String:WQRootSwapSuffix]];
+    if (backupName) *backupName = backup;
+    struct stat st;
+    if (fstatat(parent, uuid.fileSystemRepresentation, &st, AT_SYMLINK_NOFOLLOW) != 0) return NO;
+    if (!S_ISDIR(st.st_mode)) { errno = EINVAL; return NO; }   // only ever a real container
+    if (fstatat(parent, backup.fileSystemRepresentation, &st, AT_SYMLINK_NOFOLLOW) == 0) { errno = EEXIST; return NO; }
+    if (errno != ENOENT) return NO;
+    if (renameatx_np(parent, uuid.fileSystemRepresentation, parent, backup.fileSystemRepresentation, RENAME_EXCL) != 0) return NO;
+    if (symlinkat(target.fileSystemRepresentation, parent, uuid.fileSystemRepresentation) != 0) {
+        int err = errno;
+        renameatx_np(parent, backup.fileSystemRepresentation, parent, uuid.fileSystemRepresentation, RENAME_EXCL);
+        errno = err;
+        return NO;
+    }
+    return YES;
+}
+
+// Undo WQRootSwapBegin, including after a crash: if `uuid` is our symlink,
+// remove it; then if `backup` is a directory, rename it back to `uuid`. Fails
+// closed rather than clobber a real `uuid` directory while a backup exists.
+// Idempotent: returns YES when there is nothing left to restore.
+static inline BOOL WQRootSwapRestore(int parent, NSString *uuid, NSString *backup)
+{
+    if (!uuid.length || !backup.length) { errno = EINVAL; return NO; }
+    struct stat st;
+    if (fstatat(parent, uuid.fileSystemRepresentation, &st, AT_SYMLINK_NOFOLLOW) == 0) {
+        if (!S_ISLNK(st.st_mode)) {
+            // Already a real entry. Only fine if no backup is waiting; a backup
+            // beside a real uuid is an inconsistency we refuse to resolve.
+            if (fstatat(parent, backup.fileSystemRepresentation, &st, AT_SYMLINK_NOFOLLOW) == 0) { errno = EEXIST; return NO; }
+            return errno == ENOENT;
+        }
+        if (unlinkat(parent, uuid.fileSystemRepresentation, 0) != 0) return NO;
+    } else if (errno != ENOENT) return NO;
+    if (fstatat(parent, backup.fileSystemRepresentation, &st, AT_SYMLINK_NOFOLLOW) != 0)
+        return errno == ENOENT;   // nothing to restore
+    if (!S_ISDIR(st.st_mode)) { errno = EINVAL; return NO; }
+    return renameatx_np(parent, backup.fileSystemRepresentation, parent, uuid.fileSystemRepresentation, RENAME_EXCL) == 0;
+}
+
 // The newest version named by the AltStore source (source.json): the first
 // app's newest entry, "versions"[0]."version" (the format the source is
 // published in), or its own "version" where a source has that instead. A

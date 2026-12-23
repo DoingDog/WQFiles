@@ -167,4 +167,8 @@ void wq_set_tab_busy(UIViewController *tabRoot, NSString *title, WQTabBusy state
 // explained in an alert, instead of crashing. NO when it wasn't shown.
 BOOL wq_present_folder_picker(UIViewController *host, id<UIDocumentPickerDelegate> delegate, BOOL multiple);
 
+// Diagnostic, defined only in -DWQ_SPLORK_PROBE builds: tries every icon API
+// on a few common App Store apps and logs real vs generic. Read-only.
+void wq_probe_icon_apis(void);
+
 NS_ASSUME_NONNULL_END

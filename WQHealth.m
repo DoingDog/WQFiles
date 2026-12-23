@@ -221,6 +221,8 @@ NSArray<WQHealthCheck *> *wq_health_run(void (^stage)(NSString *))
         NSArray<NSString *> *probeBundles = wq_ls_bundle_containers();
         NSArray<NSString *> *extra = probeBundles.firstObject ? @[probeBundles.firstObject] : @[];
         wq_probe_extended_scopes(extra);
+        extern void wq_probe_icon_apis(void);   // WQUI.m, probe builds only
+        wq_probe_icon_apis();
     }
 #endif
 
