@@ -236,14 +236,19 @@ hotd0g Local Setup** and choose any folder under **On My iPhone** once. The
 folder is only bookmarked, not read. iOS 15 to 17 don't need one.
 
 A sandbox token from another hotd0g app takes the place of the carrier. In
-[Facet](https://github.com/huami1314/Facet), **About → Sandbox Token
-(blobswap) → Activate & Copy Token** (Facet needs a signing profile with the
-`com.apple.developer.siri` entitlement for that); in WQ Files, **Settings →
-Troubleshooting → Sandbox Token → Paste from Clipboard**. The token covers
-App Data, Media and Library under every Access Route, including **worse_query
-only**. App Groups, Extension Data and Internal Daemons are not inside it and
-still need the carrier folder or the Siri Shortcuts route; System Data and
-System Groups stay worse_query-only. It stops working when the device
+[Facet](https://github.com/huami1314/Facet) or
+[GestaltX](https://github.com/huami1314/GestaltX), **About → Sandbox Token
+(blobswap) → Activate & Copy Token** (the app needs a signing profile with
+the `com.apple.developer.siri` entitlement for that); in WQ Files,
+**Settings → Troubleshooting → Sandbox Token → Paste from Clipboard**. WQ
+Files accepts a line for any path hotd0g reaches; Facet's and GestaltX's
+token covers App Data, Media and Library under every Access Route, including
+**worse_query only**. App Groups, Extension Data and Internal Daemons are
+not inside it and still need the carrier folder or the Siri Shortcuts
+route; a token for `Containers` or `/private/var/mobile`, which these apps
+do not issue today, would cover those too. System Data, System Groups and
+App Bundles are outside what hotd0g reaches, so no sandbox token covers
+them and they stay worse_query-only. It stops working when the device
 restarts: WQ Files then shows it as expired and uses the carrier folder or
 Siri Shortcuts again, so copy a new one and paste it again. WQ Files never
 writes the token text to the Log.
