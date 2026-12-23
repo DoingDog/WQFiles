@@ -13501,8 +13501,9 @@ UITabBarController *wq_windows_testing_tabs(BOOL atLaunch)
 // The buttons under the checks: 0 Try Again, 1 Log, 3 Signing Help (when
 // the App Group is missing), 4 Reset Access Cache (when no folder opens),
 // 5 hotd0g Local Setup (where worse_query does not exist), 6 Sandbox Token
-// (where hotd0g is the only route, and whenever a saved token does not cover
-// the app folders: expired, or copied without that root), 2 Continue Anyway.
+// (whenever a saved token does not cover the app folders: expired, or copied
+// without that root; otherwise where hotd0g is the only route and the App
+// Group check passed), 2 Continue Anyway.
 - (NSArray<NSNumber *> *)actions
 {
     BOOL noGroup = _checks.count && _checks[0].state == WQHealthFailed;

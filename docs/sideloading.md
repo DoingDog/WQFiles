@@ -238,9 +238,10 @@ folder is only bookmarked, not read. iOS 15 to 17 don't need one.
 A sandbox token from another hotd0g app takes the place of the carrier. In
 [Facet](https://github.com/huami1314/Facet) or
 [GestaltX](https://github.com/huami1314/GestaltX), **About → Sandbox Token
-(blobswap) → Activate & Copy Token** (each app's **Sandbox Token** screen
-asks for a signing profile with the `com.apple.developer.siri` entitlement);
-in WQ Files,
+(blobswap) → Activate & Copy Token** (GestaltX's **Sandbox Token** screen
+asks for a signing profile with the `com.apple.developer.siri` entitlement;
+Facet's asks for working hotd0g XPC access, normally such a profile); in
+WQ Files,
 **Settings → Troubleshooting → Sandbox Token → Paste from Clipboard**. WQ
 Files accepts a line for `/private/var/mobile` itself and anything under
 `Containers`, `Media` and `Library` there; Facet's and GestaltX's
@@ -272,7 +273,9 @@ See [ios-deploy and ideviceinstaller](#ios-deploy-and-ideviceinstaller).
 worse_query is patched there and WQ Files uses hotd0g automatically. It
 hasn't been confirmed on 27.3 yet, and one report from the 27.3 RC shows the
 service cutting WQ Files off ([#96](https://github.com/kolbicz/WQFiles/issues/96)).
-If no folder opens, restart once and open an issue with the Log.
+If no folder opens, restart once and open an issue with the Log. On iOS 27
+hotd0g needs a [carrier folder or a sandbox
+token](#hotd0g-carrier-ios-18-and-27).
 
 ## Updating without losing data
 

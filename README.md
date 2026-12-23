@@ -39,11 +39,12 @@ The container parents can
 be listed directly after hotd0g grants them, so App Data, Extension Data,
 Internal Daemons and App Groups appear without the hours-long
 "Scan all files?" pass. App names come from the LaunchServices database, which
-hotd0g can read on these releases. This support is experimental: it needs,
-on iOS 18, a FileProvider carrier (iOS 15/16/17 reach the folders without one)
-or a pasted sandbox token ([Sandbox Token](#sandbox-token)). It was tested
-with a free certificate on iOS 16, 17 and 18; on iOS 15, 16 and 17 apps also
-show their own icons.
+hotd0g can read on these releases. This support is experimental: on iOS 18
+all four need a FileProvider carrier (iOS 15/16/17 reach the folders
+without one), and a pasted sandbox token ([Sandbox Token](#sandbox-token))
+takes the carrier's place for App Data only. It was tested with a free
+certificate on iOS 16, 17 and 18; on iOS 15, 16 and 17 apps also show
+their own icons.
 
 **iOS 15:** supported the same way; hotd0g was tested on an iPad (iPad5,3)
 with iOS 15.8.8. lsd keeps the app database under `/private/var/containers`
@@ -177,10 +178,11 @@ To get the token, install [Facet](https://github.com/huami1314/Facet) or
 [GestaltX](https://github.com/huami1314/GestaltX) and open
 **About → Sandbox Token (blobswap) → Activate & Copy Token**. Either app
 grants the three roots below with its own file access and copies the token
-text to the clipboard. The **Sandbox Token** screen of each app says this
-needs a signing profile that carries the `com.apple.developer.siri`
-entitlement; GestaltX's `HOTD0G_ROUTE.md` also accepts the VoiceShortcuts
-mach-lookup exception in its place. Then in WQ Files open
+text to the clipboard. GestaltX's **Sandbox Token** screen says this needs
+a signing profile with the `com.apple.developer.siri` entitlement (its
+`HOTD0G_ROUTE.md` also accepts the VoiceShortcuts mach-lookup exception in
+its place); Facet's screen says it needs working hotd0g XPC access,
+normally a signing profile with that entitlement. Then in WQ Files open
 **Settings → Troubleshooting → Sandbox Token → Paste from Clipboard**. The
 row then shows **Active:** and the covered roots.
 
@@ -189,7 +191,8 @@ WQ Files accepts a line when it is a read-write sandbox extension for
 `Library` there. That is the same set of paths whatever the iOS version: a
 pasted line does not go through hotd0g's XPC route, so the **Reachable**
 column of [What hotd0g reaches](#what-hotd0g-reaches) does not apply to it.
-Facet's and GestaltX's token has one line for each of these three roots:
+Facet's and GestaltX's token has a line for each of the three roots that
+the app could grant:
 
 | Root | Contains |
 |---|---|
@@ -200,30 +203,37 @@ Facet's and GestaltX's token has one line for each of these three roots:
 A token for a wider path (`Containers`, or `/private/var/mobile`), which
 these apps do not issue today, would also cover App Groups, Extension Data
 and Internal Daemons. With Facet's and GestaltX's token these are outside
-the covered roots: they still need the carrier folder or the Siri Shortcuts
-route. System Data, System Groups and App Bundles (`/private/var/containers`)
+the covered roots. Where hotd0g is the only route (iOS 15 to 18, no App
+Group, and patched iOS 27.3 and later) they need the carrier folder or the
+Siri Shortcuts route; where worse_query works, no carrier is needed for
+them. System Data, System Groups and App Bundles (`/private/var/containers`)
 are outside what hotd0g reaches, so no Sandbox Token covers them; they stay
 worse_query-only, as before. The token is used first under every
 **Access Route**, including **worse_query only**, and switching the route
 neither releases nor clears it; it is independent of the route.
 
-A token only lasts until the device restarts. WQ Files keeps the text and
-tries it again on every launch; when it no longer works, the row shows
-**Expired**. The startup check reports it only where nothing else lists the
-app folders and the check for them was not skipped: where hotd0g didn't
-list them (it needs a folder bookmark on iOS 18 or later, and a connection)
-and worse_query didn't either (it doesn't exist on iOS 15 to 18 and patched
-iOS 27.3+, has no App Group on iOS 26/27, or its own listing fails). The
-startup check reports the missing App Group first: on iOS 26 and 27 before
-27.3 beta 2, with no App Group and hotd0g unable to connect (or **worse_query
-only** selected), the check reports the missing App Group and does not
-mention the token, but the startup check screen still offers
-**Sandbox Token**. Where hotd0g lists
-them, through a folder bookmark or on iOS 15 to 17 without one, or where
-worse_query does, the startup check says nothing about the token, and only
-the row and the Log mention it. WQ Files reaches the same folders the way it
-would without a token. Copy a new token from Facet or GestaltX and paste it again.
-Pasting a token replaces the saved one; **Clear Sandbox Token** removes it.
+A token only lasts until the device restarts. WQ Files keeps the text and tries
+it again on every launch; when it no longer works, the row shows **Expired**.
+The startup check reports it only where nothing else lists the app folders and
+the check for them was not skipped: where hotd0g didn't list them (it needs a
+folder bookmark on iOS 18 or later, and a connection) and worse_query didn't
+either (it doesn't exist on iOS 15 to 18 and patched iOS 27.3+, has no App
+Group on iOS 26/27, or its own listing fails). There the check says that the
+saved sandbox token no longer works, or, when the token is still active but
+none of its lines covers the app folders (`Containers/Data/Application`), that
+"The sandbox token doesn't cover the app folders". The startup check screen
+offers **Sandbox Token** whenever a saved token doesn't cover the app folders.
+With no such token it offers it only where hotd0g is the only route and the
+check does not report the missing App Group: on iOS 26 and 27 before 27.3 beta
+2, with no App Group and hotd0g unable to connect (or **worse_query only**
+selected), the check reports the missing App Group and does not mention the
+token; its screen offers **Sandbox Token** only for a saved token that is
+expired or lacks that root. Where hotd0g lists them, through a folder bookmark
+or on iOS 15 to 17 without one, or where worse_query does, the startup check
+says nothing about the token, and only the row and the Log mention it. WQ
+Files reaches the same folders the way it would without a token. Copy a new
+token from Facet or GestaltX and paste it again. Pasting a token replaces the
+saved one; **Clear Sandbox Token** removes it.
 
 The token text is never written to the Log, which only says how many lines
 were consumed and which roots they cover (`hotdog: sandbox token: …`,
@@ -797,7 +807,7 @@ and only change what you understand.
   (and its **Try Again**) say so: on iOS 26 and 27 before 27.3 beta 2, with
   no App Group and hotd0g unable to connect (or **worse_query only**
   selected) the check reports the missing App Group instead. The startup
-  check screen offers **Sandbox Token** whenever it is shown. On iOS 15 to
+  check screen offers **Sandbox Token** in each of these cases. On iOS 15 to
   18 and patched iOS 27.3+ the reason on the Apps screen is then the hotd0g
   one, since the app falls back to that route.
 - **hotd0g can't connect** (`hotdog: VoiceShortcuts XPC interrupted` three
@@ -960,11 +970,12 @@ faster direct listing.
 
 A [Sandbox Token](#sandbox-token) pasted from Facet or GestaltX takes the
 place of the carrier. WQ Files itself needs no extra entitlement for it;
-the issuing app's own **Sandbox Token** screen asks for a profile that
-carries `com.apple.developer.siri`. Their token covers App Data, Media and
-Library, which is less than the carrier (no App Groups, Extension Data or
-Internal Daemons); a token for a wider path, which neither app issues
-today, would cover those too. It expires on the next device restart.
+GestaltX's **Sandbox Token** screen asks for a profile that carries
+`com.apple.developer.siri`, and Facet's asks for working hotd0g XPC access,
+normally such a profile. Their token covers App Data, Media and Library,
+which is less than the carrier (no App Groups, Extension Data or Internal
+Daemons); a token for a wider path, which neither app issues today, would
+cover those too. It expires on the next device restart.
 
 Building locally:
 The default `entitlements.plist` is enough for both worse_query and hotd0g.
