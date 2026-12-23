@@ -127,15 +127,20 @@ BOOL wq_hotdog_has_carrier(void);
 // below is not touched: it is independent of the route.
 void wq_hotdog_reset(void);
 
-// A sandbox token from another hotd0g app (Facet: About > Sandbox Token >
-// Activate & Copy Token) is an alternative to the carrier bookmark: either
-// one valid is enough for hotd0g. The text is one to three lines, each a
-// sandbox-extension token for /private/var/mobile/Containers/Data/Application,
-// /private/var/mobile/Media or /private/var/mobile/Library (read-write). Each
-// line WQ Files accepts is consumed; a path a line covers needs neither the
-// XPC route nor worse_query, under every Access Route. Lines are saved in
-// NSUserDefaults and consumed again on every launch; one that fails then stays
-// saved and is shown as expired (copy a new one from Facet).
+// A sandbox token from another hotd0g app (Facet and GestaltX: About >
+// Sandbox Token (blobswap) > Activate & Copy Token) is an alternative to the
+// carrier bookmark: either one valid is enough for hotd0g. Each line of the
+// text is a read-write sandbox-extension token for a path hotd0g itself
+// reaches (wq_hotdog_supports: /private/var/mobile, and what is under
+// Containers, Media and Library there). Facet and GestaltX issue lines for
+// App Data, Media and Library, so their text has up to three lines; a token
+// for a wider path also covers App Groups, Extension Data and Internal
+// Daemons. /private/var/containers is not reached by hotd0g, so a line for
+// it is refused. Each line WQ Files accepts is consumed; a path a line covers
+// needs neither the XPC route nor worse_query, under every Access Route.
+// Lines are saved in NSUserDefaults and consumed again on every launch; one
+// that fails then stays saved and is shown as expired (copy a new one from
+// Facet or GestaltX).
 //
 // Whether `path`, normalized like every hotd0g path, equals or is inside a
 // covered root. Memory only: safe on the main thread.
@@ -148,7 +153,8 @@ BOOL wq_hotdog_token_active(void);
 BOOL wq_hotdog_token_saved(void);
 
 // The user's Paste action: `raw` is the clipboard text. A line is accepted
-// when it is valid, read-write and under the three roots. After it, a root
+// when it is valid, read-write and for a path hotd0g reaches (see the
+// comment above wq_hotdog_token_covers). After it, a root
 // is covered when it holds an extension: a line whose root is covered
 // already keeps its handle, any other accepted line is consumed and covers
 // its root when that succeeds (a refused consume leaves the root uncovered,
