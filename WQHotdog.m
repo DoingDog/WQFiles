@@ -394,25 +394,8 @@ static BOOL wq_hd_under(NSString *path, NSString *root)
     return [path isEqualToString:root] || [path hasPrefix:[root stringByAppendingString:@"/"]];
 }
 
-// Facet 的 activation helper 签发 token 的三个根（Facet/Sources/Core/Hotd0g.swift 的
-// helperRoots）：应用容器、Media 和 Library。粘贴的 token 只在路径等于其中之一或在
-// 其中以内时才被接受，所以覆盖范围更宽的 token（整个 Containers、/private/var/mobile）
-// 不会把访问范围扩大到 helper 签发的范围之外。App Groups、Extension Data、Internal
-// Daemons 不在其中，仍然需要 carrier bookmark 或 worse_query。
-static NSArray<NSString *> *wq_hd_token_helper_roots(void)
-{
-    static NSArray<NSString *> *roots;
-    static dispatch_once_t once;
-    dispatch_once(&once, ^{
-        roots = @[@"/private/var/mobile/Containers/Data/Application",
-                  @"/private/var/mobile/Media",
-                  @"/private/var/mobile/Library"];
-    });
-    return roots;
-}
-
-// 从 Facet 粘贴的 token 文本：一到三行。按换行拆分（LF、CRLF、CR），每段去掉首尾空白，
-// 丢弃空段。
+// 从另一个 hotd0g app 粘贴的 token 文本：Facet 和 GestaltX 签发的是一到三行。按换行拆分
+// （LF、CRLF、CR），每段去掉首尾空白，丢弃空段。
 static NSArray<NSString *> *wq_hd_split_token_text(NSString *raw)
 {
     NSMutableArray<NSString *> *lines = [NSMutableArray array];
@@ -426,8 +409,8 @@ static NSArray<NSString *> *wq_hd_split_token_text(NSString *raw)
 // 一行 token 覆盖的路径：最后一个 ";" 之后的内容（签名字段之后依次是扩展类、flags、
 // inode 和路径），去掉首尾空白，再用与其他路径相同的方式规范化。这段不以 "/" 开头时返回
 // nil。token 格式没有转义：路径本身含有 ";" 的行取到的是最后一个 ";" 之后的那一段，它不以
-// "/" 开头时返回 nil，以 "/" 开头时返回的是这一段而不是原来的路径。Facet 的 helper 签发的
-// 三个根都不含 ";"。
+// "/" 开头时返回 nil，以 "/" 开头时返回的是这一段而不是原来的路径。Facet 和 GestaltX 签发
+// 的三个根（应用容器、Media、Library）都不含 ";"。
 static NSString *wq_hd_token_path(NSString *token)
 {
     NSString *path = [token componentsSeparatedByString:@";"].lastObject;
@@ -444,19 +427,6 @@ static BOOL wq_hd_token_read_write(NSString *token)
     return [token containsString:@"com.apple.app-sandbox.read-write"];
 }
 
-// 一行 token 是否被接受，返回值是它覆盖的根：非空、read-write、路径等于 helper 三个根
-// 之一或在其中以内。其余情况返回 nil，这一行既不 consume 也不保存。
-static NSString *wq_hd_token_acceptable_root(NSString *token)
-{
-    if (!token.length || !wq_hd_token_read_write(token)) return nil;
-    NSString *path = wq_hd_token_path(token);
-    if (!path) return nil;
-    for (NSString *root in wq_hd_token_helper_roots()) {
-        if (wq_hd_under(path, root)) return path;
-    }
-    return nil;
-}
-
 BOOL wq_hotdog_supports(NSString *path)
 {
     NSString *canonical = wq_hd_norm(path);
@@ -469,6 +439,24 @@ BOOL wq_hotdog_supports(NSString *path)
     if (!supported && ([canonical hasPrefix:@"/private/var/mobile"] || [canonical hasPrefix:@"/var/mobile"]))
         wq_log(@"hotdog: %@ (canonical %@) is outside the reachable roots", path, canonical);
     return supported;
+}
+
+// 一行 token 是否被接受，返回值是它覆盖的根：非空、read-write、路径是 hotd0g 自己能到达的
+// 路径（wq_hotdog_supports：/private/var/mobile 本身，以及其下 Containers、Media、Library
+// 之内的路径）。其余情况返回 nil，这一行既不 consume 也不保存。
+// 以这个范围为准，是因为签发 token 的是另一个 app：Facet 和 GestaltX（About >
+// Sandbox Token (blobswap) > Activate & Copy Token）的 activation helper 为其中的三个
+// 根（App Data、Media、Library）签发；某个 app 为更宽的路径签发时（整个 Containers、
+// /private/var/mobile），这行 token 同时覆盖 App Groups、Extension Data 和 Internal
+// Daemons，这些路径本来要走 carrier bookmark 或 worse_query。/private/var/containers
+// （System Data、System Groups、App Bundles）hotd0g 到不了，所以仍然不接受，只能走
+// worse_query。
+static NSString *wq_hd_token_acceptable_root(NSString *token)
+{
+    if (!token.length || !wq_hd_token_read_write(token)) return nil;
+    NSString *path = wq_hd_token_path(token);
+    if (!path) return nil;
+    return wq_hotdog_supports(path) ? path : nil;
 }
 
 // PhotosFileProvider's own tree sits four levels under Containers. Climbing
@@ -1182,10 +1170,10 @@ void wq_hotdog_reset(void)
 
 #pragma mark - sandbox token from another hotd0g app
 
-// 另一个 hotd0g app（Facet：About > Sandbox Token > Activate & Copy Token）签发的
-// sandbox token 是 carrier bookmark 之外的第二种方式：consume 之后，它为自身路径解除
-// 沙盒限制，被覆盖的路径既不走 XPC，也不走 worse_query。token 是用户的凭据，与
-// wq_hotdog_reset 清掉的内容分开保存：切换 Access Route 既不释放它，也不清除它。
+// 另一个 hotd0g app（Facet、GestaltX：About > Sandbox Token (blobswap) > Activate & Copy
+// Token）签发的 sandbox token 是 carrier bookmark 之外的第二种方式：consume 之后，它为
+// 自身路径解除沙盒限制，被覆盖的路径既不走 XPC，也不走 worse_query。token 是用户的
+// 凭据，与 wq_hotdog_reset 清掉的内容分开保存：切换 Access Route 既不释放它，也不清除它。
 //
 // 状态（由 wq_hd_lock 保护）：被覆盖的根，以及每个根 consume 返回的 handle，这样一个根
 // 不再被覆盖时只释放它自己的 handle。被覆盖的根都持有扩展，consume 被拒绝的根不算（见
@@ -1250,8 +1238,8 @@ BOOL wq_hotdog_token_saved(void)
 }
 
 // 用户的 Paste 操作，在主线程之外调用。粘贴之后被覆盖的根由文本决定：一行被接受（有效、
-// read-write、路径在三个根之内）时，根已被覆盖的保留已有的 handle，其余的 consume，成功
-// 才覆盖该根；consume 被拒绝的根不被覆盖，下次粘贴时再试。文本中没有的根释放其 handle。
+// read-write、路径是 hotd0g 能到达的）时，根已被覆盖的保留已有的 handle，其余的 consume，
+// 成功才覆盖该根；consume 被拒绝的根不被覆盖，下次粘贴时再试。文本中没有的根释放其 handle。
 // 保存的行换成文本中被接受、之后持有扩展的那些行；被拒绝的根只有原先保存过行时才保留那
 // 一行，下次启动时再试，原先没有保存过行的根之后不保存任何行，下次启动时没有东西可重试。
 // 文本里没有被接受的行时什么都不改：原有的行和根保持原状。accepted 不为 NULL 时写入文本
@@ -1303,8 +1291,8 @@ static NSArray<NSString *> *wq_hd_token_import_locked(NSString *raw, BOOL *accep
         [keptLines addObject:line];
     }
     if (accepted) *accepted = wanted.count > 0;
-    // 文本里没有被接受的行（全部无效，或路径不在三个根之内）：这次粘贴不表达任何覆盖
-    // 范围，原有的行和根保持原样。
+    // 文本里没有被接受的行（全部无效，或路径不是 hotd0g 能到达的）：这次粘贴不表达任何
+    // 覆盖范围，原有的行和根保持原样。
     if (!wanted.count) return wq_hd_token_sorted_roots(covered);
 
     // 根被文本接受、但它的行这次 consume 失败、原先也没有 handle 的，只保留它原有的已保存行
@@ -1372,8 +1360,8 @@ static NSArray<NSString *> *wq_hd_token_restore_locked(void)
     // 会与之矛盾。只有没有任何根被覆盖时才写，此时 WQApps.m 和 WQHealth.m 的本地化消息
     // 用 %@ 把它带给用户，所以这里要经 WQLocalized。
     if (failed && !roots.count) {
-        wq_hd_set_status(WQLocalized(@"the saved sandbox token no longer works; copy a new one from Facet "
-                                     "(About > Sandbox Token > Activate & Copy Token)"));
+        wq_hd_set_status(WQLocalized(@"the saved sandbox token no longer works; copy a new one from Facet or GestaltX "
+                                     "(About > Sandbox Token (blobswap) > Activate & Copy Token)"));
     }
     [lock lock];
     NSMutableDictionary<NSString *, NSNumber *> *handles = [gHDTokenHandles mutableCopy] ?: [NSMutableDictionary new];
